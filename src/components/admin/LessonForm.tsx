@@ -159,7 +159,9 @@ export function LessonForm({
         )}
         {errors.content && <p className="mt-1 text-sm text-red-600">{errors.content}</p>}
         <p className="mt-1 text-xs text-gray-500">
-          Video, audio và phụ đề không chỉnh sửa ở đây.
+          {lessonId
+            ? "Video/audio và phụ đề được quản lý ở các mục bên dưới."
+            : "Lưu bài học trước, sau đó có thể thêm video/audio và phụ đề."}
         </p>
       </div>
 

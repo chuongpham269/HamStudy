@@ -21,7 +21,8 @@ export const PROFILE_MSG = {
 export const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 export const VIDEO_TYPES = ["video/mp4", "video/webm"] as const;
-export const AUDIO_TYPES = ["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/ogg"] as const;
+// Lesson media: MP4/WEBM video, MP3 audio.
+export const AUDIO_TYPES = ["audio/mpeg"] as const;
 export const MEDIA_MAX_BYTES = 500 * 1024 * 1024;
 
 export const profileSchema = z.object({
@@ -65,7 +66,7 @@ export const uploadSignSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("audio"),
-    contentType: z.enum(AUDIO_TYPES, { error: "Định dạng audio không được hỗ trợ." }),
+    contentType: z.enum(AUDIO_TYPES, { error: "Audio phải là MP3." }),
     size: z.number().int().positive().max(MEDIA_MAX_BYTES, { error: "File tối đa 500MB." }),
   }),
 ]);

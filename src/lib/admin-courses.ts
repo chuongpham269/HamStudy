@@ -2,7 +2,11 @@
 // that the user is an ADMIN.
 import { isValidObjectId, Types } from "mongoose";
 import { connection } from "next/server";
+import { parseYouTubeId } from "@/lib/courses";
 import { connectDB } from "@/lib/db";
+import { validateCues } from "@/lib/lesson-cues";
+import type { BilingualCue } from "@/lib/srt";
+import { deleteObject, headObject } from "@/lib/storage";
 import type { CourseInput, LessonInput } from "@/lib/validation/admin";
 import { Course, Exam, Lesson, Result } from "@/models";
 
@@ -89,17 +93,46 @@ export async function getLessonAdmin(id: string) {
   if (!isValidObjectId(id)) return null;
   await connection();
   await connectDB();
-  const lesson = await Lesson.findById(id, { cues: 0 }).select("courseId title lessonType order content").lean();
+  // Count cues in the database and only bring back the first few for preview.
+  const [lesson] = await Lesson.aggregate([
+    { $match: { _id: new Types.ObjectId(id) } },
+    {
+      $project: {
+        courseId: 1,
+        title: 1,
+        lessonType: 1,
+        order: 1,
+        content: 1,
+        media: 1,
+        cueCount: { $size: { $ifNull: ["$cues", []] } },
+        firstCues: { $slice: [{ $ifNull: ["$cues", []] }, 5] },
+      },
+    },
+  ]);
   if (!lesson) return null;
   const course = await Course.findById(lesson.courseId).select("title").lean();
   return {
     id: String(lesson._id),
     courseId: String(lesson.courseId),
     courseTitle: course?.title ?? "",
-    title: lesson.title,
-    lessonType: lesson.lessonType,
-    order: lesson.order,
-    content: lesson.content ?? "",
+    title: lesson.title as string,
+    lessonType: lesson.lessonType as string,
+    order: lesson.order as number,
+    content: (lesson.content as string | undefined) ?? "",
+    media: lesson.media
+      ? {
+          kind: lesson.media.kind as "FILE" | "YOUTUBE",
+          url: lesson.media.url as string,
+          key: (lesson.media.key as string | undefined) ?? undefined,
+        }
+      : null,
+    cueCount: lesson.cueCount as number,
+    firstCues: (lesson.firstCues as { startMs: number; endMs: number; en: string; vi?: string }[]).map((c) => ({
+      startMs: c.startMs,
+      endMs: c.endMs,
+      en: c.en,
+      ...(c.vi ? { vi: c.vi } : {}),
+    })),
   };
 }
 
@@ -187,4 +220,84 @@ export async function deleteCourse(id: string): Promise<boolean> {
   await deleteLessonsById(lessons.map((l) => l._id));
   await Course.deleteOne({ _id: id });
   return true;
+}
+
+// ---------- media & cues ----------
+
+/** Keys issued by /api/uploads/sign for lesson media. */
+const MEDIA_KEY_RE = /^(videos|audio)\/[0-9a-f]{24}\/[0-9a-f-]{36}\.(mp4|webm|mp3)$/;
+const MEDIA_CONTENT_TYPES = new Set(["video/mp4", "video/webm", "audio/mpeg"]);
+export const MEDIA_MAX_BYTES = 500 * 1024 * 1024;
+
+export class AdminInputError extends Error {
+  constructor(
+    public status: number,
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+/** Remove the previous uploaded file once the lesson no longer points to it. */
+async function deleteOldFile(oldKey: string | undefined | null, newKey?: string) {
+  if (!oldKey || oldKey === newKey) return;
+  try {
+    await deleteObject(oldKey);
+  } catch (err) {
+    console.warn("old media delete failed", oldKey, err);
+  }
+}
+
+async function findLessonMedia(id: string) {
+  if (!isValidObjectId(id)) return null;
+  await connectDB();
+  return Lesson.findById(id).select("media").lean();
+}
+
+/** Point the lesson at an uploaded file after checking it really is in storage. */
+export async function setLessonMediaFile(id: string, key: string) {
+  if (!MEDIA_KEY_RE.test(key)) throw new AdminInputError(400, "Khóa file không hợp lệ.");
+  const lesson = await findLessonMedia(id);
+  if (!lesson) throw new AdminInputError(404, "Không tìm thấy bài học.");
+
+  const object = await headObject(key);
+  if (!object) throw new AdminInputError(400, "Chưa tìm thấy file trên kho lưu trữ. Vui lòng tải lên lại.");
+  if (object.size > MEDIA_MAX_BYTES) throw new AdminInputError(400, "File tối đa 500MB.");
+  if (!MEDIA_CONTENT_TYPES.has(object.contentType ?? "")) {
+    throw new AdminInputError(400, "Chỉ hỗ trợ MP4, MP3 hoặc WEBM.");
+  }
+
+  // The bucket is private; the page signs a read URL from the key on each view.
+  await Lesson.updateOne({ _id: lesson._id }, { $set: { media: { url: key, key, kind: "FILE" } } });
+  await deleteOldFile(lesson.media?.key, key);
+}
+
+export async function setLessonMediaYouTube(id: string, url: string) {
+  const videoId = parseYouTubeId(url.trim());
+  if (!videoId) throw new AdminInputError(400, "Link YouTube không hợp lệ.");
+  const lesson = await findLessonMedia(id);
+  if (!lesson) throw new AdminInputError(404, "Không tìm thấy bài học.");
+
+  await Lesson.updateOne(
+    { _id: lesson._id },
+    { $set: { media: { url: `https://www.youtube.com/watch?v=${videoId}`, kind: "YOUTUBE" } } }
+  );
+  await deleteOldFile(lesson.media?.key);
+}
+
+export async function clearLessonMedia(id: string) {
+  const lesson = await findLessonMedia(id);
+  if (!lesson) throw new AdminInputError(404, "Không tìm thấy bài học.");
+  await Lesson.updateOne({ _id: lesson._id }, { $unset: { media: 1 } });
+  await deleteOldFile(lesson.media?.key);
+}
+
+/** Replace all cues with a single $set (no transaction needed). */
+export async function replaceLessonCues(id: string, cues: BilingualCue[]) {
+  const problem = validateCues(cues);
+  if (problem) throw new AdminInputError(400, problem);
+  if (!isValidObjectId(id)) throw new AdminInputError(404, "Không tìm thấy bài học.");
+  await connectDB();
+  const res = await Lesson.updateOne({ _id: id }, { $set: { cues } }, { runValidators: true });
+  if (!res.matchedCount) throw new AdminInputError(404, "Không tìm thấy bài học.");
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CuesManager } from "@/components/admin/CuesManager";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { LessonForm } from "@/components/admin/LessonForm";
+import { MediaManager } from "@/components/admin/MediaManager";
 import { requireAdminPage } from "@/lib/admin";
 import { getLessonAdmin } from "@/lib/admin-courses";
 
@@ -41,6 +43,16 @@ export default async function EditLessonPage({ params }: PageProps<"/admin/lesso
           content: lesson.content,
         }}
       />
+
+      <div className="mt-6 space-y-6">
+        {lesson.lessonType === "VIDEO" && <MediaManager lessonId={lesson.id} media={lesson.media} />}
+        <CuesManager
+          lessonId={lesson.id}
+          lessonType={lesson.lessonType}
+          cueCount={lesson.cueCount}
+          firstCues={lesson.firstCues}
+        />
+      </div>
     </main>
   );
 }
