@@ -6,12 +6,13 @@ import { rateLimit } from "@/lib/ratelimit";
 import { addDailyStat, type DailyStatField } from "@/lib/stats";
 
 const activitySchema = z.object({
-  type: z.enum(["WATCH"]),
+  type: z.enum(["WATCH", "READ"]),
   minutes: z.number().int().min(1).max(1),
 });
 
 const FIELD_BY_TYPE: Record<z.infer<typeof activitySchema>["type"], DailyStatField> = {
   WATCH: "watchMin",
+  READ: "readMin",
 };
 
 export async function POST(req: Request) {
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return jsonError(400, "Dữ liệu không hợp lệ.");
   const { type, minutes } = parsed.data;
 
-  // Clients report one minute per 60s of playback; allow a little slack, no more.
+  // Clients report one minute per 60s of watching/reading; allow a little slack, no more.
   const limit = await rateLimit(`activity:${type}:${user.id}`, 2, 60 * 1000);
   if (!limit.ok) return jsonError(429, "Quá nhiều yêu cầu.");
 

@@ -4,7 +4,8 @@ import { LESSON_TYPE_LABEL, LessonTypeIcon } from "@/components/courses/LessonTy
 import { Markdown } from "@/components/Markdown";
 import { getCurrentUser } from "@/lib/auth";
 import { VideoLesson } from "@/components/video/VideoLesson";
-import { getLesson, resolveVideoSource, type LessonType, type VideoSource } from "@/lib/courses";
+import { ReadingLesson } from "@/components/reading/ReadingLesson";
+import { getLesson, resolveVideoSource, type Cue, type VideoSource } from "@/lib/courses";
 
 // Resolve the lesson before streaming starts so a bad id returns a real 404.
 export const instant = false;
@@ -14,18 +15,16 @@ export async function generateMetadata({ params }: PageProps<"/lessons/[id]">) {
   return { title: lesson?.title ?? "Bài học" };
 }
 
-function ComingSoon({ type }: { type: LessonType }) {
-  return (
-    <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-gray-200">
-      <p className="text-4xl" aria-hidden>
-        🚧
-      </p>
-      <p className="mt-3 font-medium text-gray-900">Đang phát triển</p>
-      <p className="mt-1 text-sm text-gray-500">
-        Giao diện học dạng {LESSON_TYPE_LABEL[type].toLowerCase()} sẽ sớm ra mắt.
-      </p>
-    </div>
-  );
+/**
+ * Fallback for reading lessons stored as markdown without cues: one English-only
+ * block per paragraph, dropping a heading that just repeats the lesson title.
+ */
+function paragraphsToCues(content: string, title: string): Cue[] {
+  return content
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/^#+\s*/, "").replace(/\*\*|__/g, "").replace(/\s+/g, " ").trim())
+    .filter((p) => p && p.toLowerCase() !== title.toLowerCase())
+    .map((en, i) => ({ startMs: i, endMs: i + 1, en }));
 }
 
 export default async function LessonPage({ params }: PageProps<"/lessons/[id]">) {
@@ -35,6 +34,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   if (!lesson) notFound();
 
   const isVideo = lesson.lessonType === "VIDEO";
+  const isReading = lesson.lessonType === "STORY" || lesson.lessonType === "READING";
   let video: VideoSource | null = null;
   let videoError = "";
   if (isVideo) {
@@ -47,7 +47,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   }
 
   return (
-    <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isVideo ? "max-w-6xl" : "max-w-3xl"}`}>
+    <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isVideo ? "max-w-6xl" : isReading ? "max-w-5xl" : "max-w-3xl"}`}>
       {lesson.course && (
         <Link href={`/courses/${lesson.course.id}`} className="text-sm text-blue-600 hover:underline">
           ← {lesson.course.title}
@@ -69,7 +69,12 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
             {videoError || "Bài học này chưa có video."}
           </p>
         )
-      ) : lesson.lessonType === "GRAMMAR" ? (
+      ) : isReading ? (
+        <ReadingLesson
+          lessonId={lesson.id}
+          cues={lesson.cues.length ? lesson.cues : paragraphsToCues(lesson.content, lesson.title)}
+        />
+      ) : (
         <article className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-8">
           {lesson.content ? (
             <Markdown>{lesson.content}</Markdown>
@@ -77,8 +82,6 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
             <p className="text-gray-500">Bài học chưa có nội dung.</p>
           )}
         </article>
-      ) : (
-        <ComingSoon type={lesson.lessonType} />
       )}
     </main>
   );
