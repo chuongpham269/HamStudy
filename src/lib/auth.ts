@@ -86,17 +86,19 @@ export async function rotateSession(): Promise<boolean> {
   }
 
   await connectDB();
-  const consumed = await Session.findOneAndDelete({
-    tokenHash: sha256(token),
-    expiresAt: { $gt: new Date() },
-  })
+  const tokenHash = sha256(token);
+  const consumed = await Session.findOneAndUpdate(
+    { tokenHash, rotated: { $ne: true }, expiresAt: { $gt: new Date() } },
+    { $set: { rotated: true } }
+  )
     .select("userId")
     .lean();
 
   if (!consumed || String(consumed.userId) !== payload.sub) {
-    // A validly signed token with no session means it was already used:
-    // treat as theft and revoke every session of that user.
-    if (Types.ObjectId.isValid(payload.sub)) {
+    // A token that was already rotated is being replayed: treat as theft and
+    // revoke every session of that user. A missing session just means it was
+    // revoked (logout, password change, lock).
+    if (await Session.exists({ tokenHash, rotated: true })) {
       await Session.deleteMany({ userId: payload.sub });
     }
     await clearAuthCookies();

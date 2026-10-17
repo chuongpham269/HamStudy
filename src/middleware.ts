@@ -25,5 +25,6 @@ export const config = {
     "/speaking/:path*",
     "/profile/:path*",
     "/admin/:path*",
+    "/coming-soon/:path*",
   ],
 };

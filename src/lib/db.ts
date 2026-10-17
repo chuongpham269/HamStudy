@@ -26,8 +26,12 @@ export async function connectDB(): Promise<typeof mongoose> {
     // Optional override for hosts where Node cannot read the system DNS
     // (e.g. IPv6 link-local resolvers on Windows), which breaks mongodb+srv.
     const dnsServers = process.env.MONGODB_DNS_SERVERS;
+    // dns.promises (used by the MongoDB driver) can hold its own resolver, so
+    // set both explicitly.
     if (dnsServers) {
-      dns.setServers(dnsServers.split(",").map((s) => s.trim()).filter(Boolean));
+      const servers = dnsServers.split(",").map((s) => s.trim()).filter(Boolean);
+      dns.setServers(servers);
+      dns.promises.setServers(servers);
     }
 
     cache.promise = mongoose.connect(uri, {
