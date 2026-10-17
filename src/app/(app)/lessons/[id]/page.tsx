@@ -63,7 +63,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
 
       {isVideo ? (
         video ? (
-          <VideoLesson source={video} cues={lesson.cues} />
+          <VideoLesson source={video} cues={lesson.cues} lessonId={lesson.id} />
         ) : (
           <p role="alert" className="rounded-2xl bg-white p-8 text-center text-gray-600 ring-1 ring-gray-200">
             {videoError || "Bài học này chưa có video."}

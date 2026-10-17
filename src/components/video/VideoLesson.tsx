@@ -84,7 +84,7 @@ function subscribeCcMode(listener: () => void) {
   };
 }
 
-export function VideoLesson({ source, cues }: { source: VideoSource; cues: Cue[] }) {
+export function VideoLesson({ source, cues, lessonId }: { source: VideoSource; cues: Cue[]; lessonId: string }) {
   const playerRef = useRef<PlayerHandle>(null);
   const [playing, setPlaying] = useState(false);
   const mode = useSyncExternalStore(subscribeCcMode, readCcMode, () => "BOTH" as CcMode);
@@ -106,7 +106,7 @@ export function VideoLesson({ source, cues }: { source: VideoSource; cues: Cue[]
 
   return (
     // Looking up a word pauses the video.
-    <WordLookupProvider onOpen={() => playerRef.current?.pause()}>
+    <WordLookupProvider lessonId={lessonId} onOpen={() => playerRef.current?.pause()}>
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <VideoPlayer

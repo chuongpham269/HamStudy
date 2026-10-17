@@ -7,6 +7,8 @@ import { WordPopup } from "@/components/dictionary/WordPopup";
 export type LookupTarget = {
   word: string;
   context: string;
+  /** The sentence containing the word (saved with flashcards). */
+  sentence: string;
   /** Viewport rect of the clicked word, used to place the desktop popup. */
   rect: DOMRect;
 };
@@ -23,9 +25,12 @@ export function useWordLookup() {
 export function WordLookupProvider({
   children,
   onOpen,
+  lessonId,
 }: {
   children: React.ReactNode;
   onOpen?: () => void;
+  /** Recorded as the source lesson of saved cards. */
+  lessonId?: string;
 }) {
   const [target, setTarget] = useState<LookupTarget | null>(null);
   const [cache] = useState(() => new Map<string, WordEntry>());
@@ -49,6 +54,7 @@ export function WordLookupProvider({
           key={`${target.word}|${target.rect.top}|${target.rect.left}`}
           target={target}
           cache={cache}
+          lessonId={lessonId}
           onClose={() => setTarget(null)}
         />
       )}

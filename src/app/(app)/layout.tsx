@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { ToastProvider } from "@/components/ui/Toast";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -21,7 +22,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
         }
       />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <ToastProvider>
+        <div className="flex flex-1 flex-col">{children}</div>
+      </ToastProvider>
     </div>
   );
 }

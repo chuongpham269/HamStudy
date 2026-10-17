@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { createPortal } from "react-dom";
 import type { WordEntry } from "@/lib/dictionary";
 import type { LookupTarget } from "@/components/dictionary/WordLookupProvider";
+import { SaveToDeck } from "@/components/dictionary/SaveToDeck";
 
 const POPUP_WIDTH = 340;
 const MOBILE_QUERY = "(max-width: 639px)";
@@ -22,10 +23,11 @@ type State =
 type Props = {
   target: LookupTarget;
   cache: Map<string, WordEntry>;
+  lessonId?: string;
   onClose: () => void;
 };
 
-export function WordPopup({ target, cache, onClose }: Props) {
+export function WordPopup({ target, cache, lessonId, onClose }: Props) {
   const isMobile = useSyncExternalStore(
     subscribeMobile,
     () => window.matchMedia(MOBILE_QUERY).matches,
@@ -179,8 +181,7 @@ export function WordPopup({ target, cache, onClose }: Props) {
             <p className="border-l-2 border-gray-200 pl-3 text-sm italic text-gray-600">{state.entry.example}</p>
           )}
 
-          {/* Reserved for the "Lưu từ" (save to flashcards) button in a later step. */}
-          <div data-slot="save-word" />
+          <SaveToDeck headword={state.entry.headword} sentence={target.sentence} lessonId={lessonId} />
 
           <div className="flex items-center justify-between border-t border-gray-100 pt-2">
             {state.entry.source === "AI" && !state.entry.verified ? (

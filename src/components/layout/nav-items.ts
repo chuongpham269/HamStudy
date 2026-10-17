@@ -6,7 +6,7 @@ const comingSoon = (label: string) => `/coming-soon?f=${encodeURIComponent(label
 export const NAV_ITEMS: NavItem[] = [
   { label: "Trang chủ", href: "/dashboard" },
   { label: "Khóa học", href: "/courses" },
-  { label: "Flashcard", href: comingSoon("Flashcard") },
+  { label: "Flashcard", href: "/flashcards" },
   { label: "Luyện thi", href: comingSoon("Luyện thi") },
   { label: "Luyện nói", href: comingSoon("Luyện nói") },
 ];
