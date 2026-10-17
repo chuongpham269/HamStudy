@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ITEMS = [{ href: "/admin/courses", label: "Khóa học & bài học" }];
+const ITEMS = [
+  { href: "/admin/courses", label: "Khóa học & bài học" },
+  { href: "/admin/exams", label: "Đề thi" },
+  { href: "/admin/scoring", label: "Bảng quy đổi điểm" },
+];
 
 export function AdminNav() {
   const pathname = usePathname();

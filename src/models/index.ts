@@ -10,3 +10,4 @@ export * from "./Attempt";
 export * from "./Result";
 export * from "./DailyStat";
 export * from "./RateLimit";
+export * from "./Setting";

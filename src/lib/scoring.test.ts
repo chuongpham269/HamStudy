@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import config from "../config/scoring.json";
-import { ieltsBand, lookup, scaleRaw, scoreExam, toeicSectionScore } from "./scoring";
+import { ieltsBand, lookup, scaleRaw, scoreExam, toeicSectionScore, type ScoringConfig } from "./scoring";
 
 describe("lookup", () => {
   it("uses the highest row whose minimum is <= raw", () => {
@@ -99,5 +99,28 @@ describe("scoreExam", () => {
 
   it("keeps the estimate note in the config", () => {
     expect(config._note).toMatch(/ESTIMATED/);
+  });
+});
+
+describe("default scoring config", () => {
+  it("passes the same validation the admin editor uses", async () => {
+    const { scoringConfigSchema } = await import("./validation/scoring");
+    const { DEFAULT_SCORING } = await import("./scoring");
+    const r = scoringConfigSchema.safeParse(DEFAULT_SCORING);
+    expect(r.success, r.success ? "" : r.error.issues[0].message).toBe(true);
+  });
+
+  it("rejects a table whose score drops as correct answers increase", async () => {
+    const { scoringConfigSchema } = await import("./validation/scoring");
+    const { DEFAULT_SCORING } = await import("./scoring");
+    const broken = structuredClone(DEFAULT_SCORING);
+    broken.ielts.reading = [[0, 0], [10, 5], [20, 4]];
+    expect(scoringConfigSchema.safeParse(broken).success).toBe(false);
+  });
+
+  it("uses a custom config when one is passed in", () => {
+    const custom = structuredClone(config) as unknown as ScoringConfig;
+    custom.ielts.reading = [[0, 0], [20, 5], [40, 9]];
+    expect(scoreExam({ type: "IELTS", skill: "READING", correct: 5, total: 10 }, custom).estimated?.value).toBe(5);
   });
 });

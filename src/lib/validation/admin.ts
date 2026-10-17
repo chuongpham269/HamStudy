@@ -20,5 +20,17 @@ export const lessonSchema = z.object({
   content: z.string().max(50_000, { error: "Nội dung tối đa 50.000 ký tự." }),
 });
 
+export const examMetaSchema = z.object({
+  title: z.string().trim().min(1, { error: "Vui lòng nhập tên đề thi." }).max(200, { error: "Tên tối đa 200 ký tự." }),
+  type: z.enum(["IELTS", "TOEIC", "QUIZ"], { error: "Vui lòng chọn dạng đề." }),
+  skill: z.enum(["LISTENING", "READING", "GRAMMAR"], { error: "Vui lòng chọn kỹ năng." }),
+  durationMin: z
+    .number({ error: "Thời gian phải là số." })
+    .int({ error: "Thời gian phải là số nguyên." })
+    .min(1, { error: "Thời gian từ 1 đến 300 phút." })
+    .max(300, { error: "Thời gian từ 1 đến 300 phút." }),
+});
+export type ExamMeta = z.infer<typeof examMetaSchema>;
+
 export type CourseInput = z.infer<typeof courseSchema>;
 export type LessonInput = z.infer<typeof lessonSchema>;

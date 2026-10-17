@@ -1,12 +1,20 @@
-// Exam scoring. IELTS/TOEIC conversions use the ESTIMATED reference tables in
-// src/config/scoring.json (not official scoring); the UI labels them
-// "Điểm ước tính". QUIZ exams only get a percentage.
-import config from "@/config/scoring.json";
+// Exam scoring. IELTS/TOEIC conversions use ESTIMATED reference tables (not
+// official scoring); the UI labels them "Điểm ước tính". QUIZ exams only get a
+// percentage. Tables come from the Setting "scoring" (editable at
+// /admin/scoring), falling back to src/config/scoring.json.
+import defaults from "@/config/scoring.json";
+import { connectDB } from "@/lib/db";
+import { scoringConfigSchema, type ScoringConfig } from "@/lib/validation/scoring";
+import { Setting } from "@/models";
 
 export type ExamType = "IELTS" | "TOEIC" | "QUIZ";
 export type ExamSkill = "LISTENING" | "READING" | "GRAMMAR";
+export type { ScoringConfig };
 
 type Table = readonly (readonly number[])[];
+
+export const SCORING_SETTING_KEY = "scoring";
+export const DEFAULT_SCORING = defaults as unknown as ScoringConfig;
 
 export type ScoreResult = {
   correct: number;
@@ -40,26 +48,47 @@ export function scaleRaw(correct: number, total: number, rawTotal: number): numb
 // Grammar has no section of its own: treat it as reading (TOEIC Part 5 is in Reading).
 const section = (skill: ExamSkill) => (skill === "LISTENING" ? "listening" : "reading");
 
-export function ieltsBand(correct: number, total: number, skill: ExamSkill): number {
-  const raw = scaleRaw(correct, total, config.ielts.rawTotal);
-  return lookup(config.ielts[section(skill)], raw);
+export function ieltsBand(correct: number, total: number, skill: ExamSkill, config: ScoringConfig = DEFAULT_SCORING) {
+  return lookup(config.ielts[section(skill)], scaleRaw(correct, total, config.ielts.rawTotal));
 }
 
-export function toeicSectionScore(correct: number, total: number, skill: ExamSkill): number {
-  const raw = scaleRaw(correct, total, config.toeic.rawTotal);
-  return lookup(config.toeic[section(skill)], raw);
+export function toeicSectionScore(
+  correct: number,
+  total: number,
+  skill: ExamSkill,
+  config: ScoringConfig = DEFAULT_SCORING
+) {
+  return lookup(config.toeic[section(skill)], scaleRaw(correct, total, config.toeic.rawTotal));
 }
 
-export function scoreExam(input: { type: ExamType; skill: ExamSkill; correct: number; total: number }): ScoreResult {
+export function scoreExam(
+  input: { type: ExamType; skill: ExamSkill; correct: number; total: number },
+  config: ScoringConfig = DEFAULT_SCORING
+): ScoreResult {
   const { type, skill, total } = input;
   const correct = Math.max(0, Math.min(input.correct, total));
   const percent = total > 0 ? Math.round((correct / total) * 1000) / 10 : 0;
   const result: ScoreResult = { correct, total, percent };
 
   if (type === "IELTS") {
-    result.estimated = { value: ieltsBand(correct, total, skill), scale: "IELTS_BAND", max: 9 };
+    result.estimated = { value: ieltsBand(correct, total, skill, config), scale: "IELTS_BAND", max: 9 };
   } else if (type === "TOEIC") {
-    result.estimated = { value: toeicSectionScore(correct, total, skill), scale: "TOEIC_SECTION", max: 495 };
+    result.estimated = { value: toeicSectionScore(correct, total, skill, config), scale: "TOEIC_SECTION", max: 495 };
   }
   return result;
+}
+
+/**
+ * Tables in effect: the Setting "scoring" if present and valid, otherwise the
+ * defaults from src/config/scoring.json.
+ */
+export async function loadScoringConfig(): Promise<{ config: ScoringConfig; source: "setting" | "default" }> {
+  await connectDB();
+  const doc = await Setting.findOne({ key: SCORING_SETTING_KEY }).select("value").lean();
+  if (doc) {
+    const parsed = scoringConfigSchema.safeParse(doc.value);
+    if (parsed.success) return { config: parsed.data, source: "setting" };
+    console.warn("Invalid scoring Setting; using defaults", parsed.error.issues[0]?.message);
+  }
+  return { config: DEFAULT_SCORING, source: "default" };
 }

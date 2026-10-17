@@ -4,7 +4,7 @@ import { isValidObjectId, Types } from "mongoose";
 import { connection } from "next/server";
 import { connectDB } from "@/lib/db";
 import { gradeAnswers, TAKE_PROJECTION, toPublicQuestion, type GradedAnswer, type PublicQuestion } from "@/lib/exam-public";
-import { scoreExam, type ExamSkill, type ExamType } from "@/lib/scoring";
+import { loadScoringConfig, scoreExam, type ExamSkill, type ExamType } from "@/lib/scoring";
 import { addDailyStat } from "@/lib/stats";
 import { Attempt, Exam, Result } from "@/models";
 
@@ -217,12 +217,11 @@ async function finalizeAttempt(userId: string, attemptId: Types.ObjectId) {
   if (!exam) return;
 
   const graded = gradeAnswers(exam.questions ?? [], attempt.answers ?? []);
-  const score = scoreExam({
-    type: exam.type as ExamType,
-    skill: exam.skill as ExamSkill,
-    correct: graded.correct,
-    total: graded.total,
-  });
+  const { config } = await loadScoringConfig();
+  const score = scoreExam(
+    { type: exam.type as ExamType, skill: exam.skill as ExamSkill, correct: graded.correct, total: graded.total },
+    config
+  );
 
   try {
     await Result.create({

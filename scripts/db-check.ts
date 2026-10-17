@@ -12,12 +12,13 @@ import {
   RateLimit,
   Result,
   Session,
+  Setting,
   User,
   Word,
 } from "../src/models";
 
 const allModels: mongoose.Model<never>[] = [
-  User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit,
+  User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit, Setting,
 ] as unknown as mongoose.Model<never>[];
 
 async function main() {
