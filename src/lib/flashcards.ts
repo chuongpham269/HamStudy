@@ -160,6 +160,9 @@ export async function createCard(
         reps: empty.reps,
         lapses: empty.lapses,
         state: empty.state,
+        elapsedDays: empty.elapsed_days,
+        scheduledDays: empty.scheduled_days,
+        learningSteps: empty.learning_steps,
       },
       status: "NEW",
     });

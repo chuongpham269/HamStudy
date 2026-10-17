@@ -118,6 +118,12 @@ export function DeckHeader({ id, name, cardCount }: { id: string; name: string; 
           <h1 className="min-w-0 truncate text-2xl font-semibold text-gray-900 sm:text-3xl">{name}</h1>
           <span className="text-sm text-gray-500">{cardCount} từ</span>
           <div className="ml-auto flex gap-2">
+            <Link
+              href={`/flashcards/${id}/review`}
+              className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              Ôn tập
+            </Link>
             <button
               type="button"
               onClick={() => {

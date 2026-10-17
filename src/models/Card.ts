@@ -23,6 +23,10 @@ const fsrsSchema = new Schema(
     lapses: { type: Number, default: 0 },
     state: { type: Number, default: 0, min: 0, max: 3 },
     lastReview: { type: Date },
+    elapsedDays: { type: Number, default: 0 },
+    scheduledDays: { type: Number, default: 0 },
+    // Position in the learning/relearning steps; needed to resume short-term scheduling.
+    learningSteps: { type: Number, default: 0 },
   },
   { _id: false }
 );
