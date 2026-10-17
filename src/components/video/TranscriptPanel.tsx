@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Cue } from "@/lib/courses";
+import { ClickableText } from "@/components/dictionary/ClickableText";
 import { formatTime, type CcMode } from "@/components/video/cues";
 
 // After the user scrolls the list themselves, leave it alone for this long.
@@ -78,7 +79,7 @@ export function TranscriptPanel({ cues, activeIndex, mode, onSelect }: Props) {
                   <span className="min-w-0">
                     {(mode === "EN" || mode === "BOTH") && (
                       <span className={`block text-sm ${active ? "font-medium text-gray-900" : "text-gray-800"}`}>
-                        {cue.en}
+                        <ClickableText text={cue.en} />
                       </span>
                     )}
                     {(mode === "VI" || mode === "BOTH") && cue.vi && (

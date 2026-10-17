@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Cue, VideoSource } from "@/lib/courses";
+import { WordLookupProvider } from "@/components/dictionary/WordLookupProvider";
 import { CC_LABEL, CC_MODES, findCueIndex, type CcMode } from "@/components/video/cues";
 import { SubtitleOverlay } from "@/components/video/SubtitleOverlay";
 import { TranscriptPanel } from "@/components/video/TranscriptPanel";
@@ -104,34 +105,37 @@ export function VideoLesson({ source, cues }: { source: VideoSource; cues: Cue[]
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <div className="lg:col-span-2">
-        <VideoPlayer
-          ref={playerRef}
-          source={source}
-          onPlayingChange={(p) => {
-            setPlaying(p);
-            if (!p) syncActive();
-          }}
-          overlay={<SubtitleOverlay cue={activeIndex >= 0 ? cues[activeIndex] : null} mode={mode} />}
-        />
-      </div>
-
-      <aside className="flex h-[50vh] flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 lg:h-[min(70vh,560px)]">
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5">
-          <h2 className="text-sm font-semibold text-gray-900">Phụ đề</h2>
-          <button
-            type="button"
-            onClick={cycleMode}
-            title="Đổi chế độ phụ đề"
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ring-1 ring-gray-300 hover:bg-gray-50"
-          >
-            <span className="rounded bg-gray-800 px-1 text-[10px] leading-4 text-white">CC</span>
-            {CC_LABEL[mode]}
-          </button>
+    // Looking up a word pauses the video.
+    <WordLookupProvider onOpen={() => playerRef.current?.pause()}>
+      <div className="grid gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <VideoPlayer
+            ref={playerRef}
+            source={source}
+            onPlayingChange={(p) => {
+              setPlaying(p);
+              if (!p) syncActive();
+            }}
+            overlay={<SubtitleOverlay cue={activeIndex >= 0 ? cues[activeIndex] : null} mode={mode} />}
+          />
         </div>
-        <TranscriptPanel cues={cues} activeIndex={activeIndex} mode={mode} onSelect={seekToCue} />
-      </aside>
-    </div>
+
+        <aside className="flex h-[50vh] flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 lg:h-[min(70vh,560px)]">
+          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5">
+            <h2 className="text-sm font-semibold text-gray-900">Phụ đề</h2>
+            <button
+              type="button"
+              onClick={cycleMode}
+              title="Đổi chế độ phụ đề"
+              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ring-1 ring-gray-300 hover:bg-gray-50"
+            >
+              <span className="rounded bg-gray-800 px-1 text-[10px] leading-4 text-white">CC</span>
+              {CC_LABEL[mode]}
+            </button>
+          </div>
+          <TranscriptPanel cues={cues} activeIndex={activeIndex} mode={mode} onSelect={seekToCue} />
+        </aside>
+      </div>
+    </WordLookupProvider>
   );
 }

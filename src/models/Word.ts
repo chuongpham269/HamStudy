@@ -21,6 +21,8 @@ const wordSchema = new Schema(
         return !!this?.source && this.source !== "AI";
       },
     },
+    // Number of "wrong meaning" reports from learners.
+    reportedCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

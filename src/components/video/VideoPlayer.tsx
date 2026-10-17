@@ -9,6 +9,7 @@ export type PlayerHandle = {
   getTimeMs(): number;
   seekTo(ms: number): void;
   play(): void;
+  pause(): void;
 };
 
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5] as const;
@@ -85,6 +86,10 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange }: Props) {
       play() {
         if (source.kind === "FILE") void videoRef.current?.play().catch(() => {});
         else ytRef.current?.playVideo();
+      },
+      pause() {
+        if (source.kind === "FILE") videoRef.current?.pause();
+        else ytRef.current?.pauseVideo();
       },
     }),
     [source.kind]
