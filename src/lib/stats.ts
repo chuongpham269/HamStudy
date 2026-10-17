@@ -1,5 +1,9 @@
 import { connectDB } from "@/lib/db";
+import { touchActivity, vnDate } from "@/lib/streak";
 import { DailyStat } from "@/models";
+
+// Re-exported for existing callers.
+export { vnDate };
 
 export type DailyStatField =
   | "watchMin"
@@ -9,19 +13,10 @@ export type DailyStatField =
   | "speakingCount"
   | "loginCount";
 
-const VN_DATE = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-/** Calendar date in Asia/Ho_Chi_Minh as YYYY-MM-DD. */
-export function vnDate(at: Date = new Date()): string {
-  return VN_DATE.format(at);
-}
-
-/** Atomically add `amount` to today's counter for the user (upserting the day). */
+/**
+ * Atomically add `amount` to today's counter for the user (upserting the day)
+ * and update the streak. All learning activity goes through here.
+ */
 export async function addDailyStat(userId: string, field: DailyStatField, amount = 1) {
   await connectDB();
   const filter = { userId, date: vnDate() };
@@ -33,4 +28,5 @@ export async function addDailyStat(userId: string, field: DailyStatField, amount
     if ((err as { code?: number }).code !== 11000) throw err;
     await DailyStat.updateOne(filter, update);
   }
+  await touchActivity(userId);
 }
