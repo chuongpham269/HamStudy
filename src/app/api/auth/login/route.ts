@@ -1,0 +1,42 @@
+import { NextResponse } from "next/server";
+import { startSession, verifyPassword } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import { forbiddenOrigin, getClientIp, isSameOrigin, jsonError, zodFieldErrors } from "@/lib/http";
+import { rateLimit } from "@/lib/ratelimit";
+import { loginSchema, MSG } from "@/lib/validation/auth";
+import { User } from "@/models";
+
+// Compared against when the email is unknown so response time doesn't reveal it.
+const DUMMY_HASH = "$2b$10$eGrZOviGcbbf413Hb1nZquPzQSLQUsLf.d3BVFhWf/p87n2FNEzhu";
+
+export async function POST(req: Request) {
+  if (!isSameOrigin(req)) return forbiddenOrigin();
+
+  const limit = await rateLimit(`login:${getClientIp(req)}`, 10, 15 * 60 * 1000);
+  if (!limit.ok) {
+    return jsonError(429, MSG.tooManyRequests, undefined, {
+      "Retry-After": String(limit.retryAfterSec),
+    });
+  }
+
+  const parsed = loginSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    const fieldErrors = zodFieldErrors(parsed.error);
+    return jsonError(400, Object.values(fieldErrors)[0], fieldErrors);
+  }
+  const { email, password } = parsed.data;
+
+  await connectDB();
+  const user = await User.findOne({ email })
+    .select("passwordHash status role fullName email")
+    .lean();
+
+  const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !valid) return jsonError(401, MSG.invalidCredentials);
+  if (user.status !== "ACTIVE") return jsonError(403, MSG.locked);
+
+  await startSession(String(user._id), user.role);
+  return NextResponse.json({
+    user: { id: String(user._id), email: user.email, fullName: user.fullName, role: user.role },
+  });
+}
