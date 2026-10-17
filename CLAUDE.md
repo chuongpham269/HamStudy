@@ -15,4 +15,4 @@ Phân hệ: tài khoản, học video/truyện có phụ đề song ngữ + tra 
 - Trả lời ngắn gọn; chỉ liệt kê file đã tạo/sửa.
 
 ## Tiến độ
-(Cập nhật dòng này sau mỗi bước: Bước đã xong = 0,1)
+(Cập nhật dòng này sau mỗi bước: Bước đã xong = 0,1,2,3)
