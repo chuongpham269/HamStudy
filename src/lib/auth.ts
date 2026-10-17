@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { cache } from "react";
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
@@ -142,6 +143,9 @@ export type CurrentUser = {
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const store = await cookies();
+  // Token expiry checks and DB reads depend on the current time; keep them
+  // out of (runtime) prerendering.
+  await connection();
   const payload = await verifyAccessToken(store.get(ACCESS_COOKIE)?.value);
   if (!payload || !Types.ObjectId.isValid(payload.sub)) return null;
 
