@@ -1,23 +1,46 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AdminNav } from "@/components/admin/AdminNav";
+import { ToastProvider } from "@/components/ui/Toast";
 import { getCurrentUser } from "@/lib/auth";
 
+// Admin pages read the session and fresh data on every request; they are
+// allowed to block navigation rather than show an instant static shell.
+export const instant = false;
+
 // The session is read at request time, so the guard streams in behind Suspense
-// (required with cacheComponents). Children render only after the role check.
+// (required with cacheComponents). Children render only after the role check;
+// admin pages and APIs check the role again themselves.
 async function AdminGuard({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin");
   if (user.role !== "ADMIN") redirect("/dashboard");
-  return <>{children}</>;
+  return (
+    <div className="flex min-h-full flex-1 flex-col bg-gray-50 md:flex-row">
+      <aside className="shrink-0 bg-gray-900 px-3 py-3 md:w-60 md:px-4 md:py-6">
+        <div className="mb-2 flex items-center justify-between md:mb-6 md:block">
+          <p className="px-3 text-lg font-bold text-white">EngWeb Admin</p>
+          <p className="hidden truncate px-3 text-xs text-gray-400 md:block">{user.fullName}</p>
+        </div>
+        <AdminNav />
+      </aside>
+      <ToastProvider>
+        <div className="min-w-0 flex-1">{children}</div>
+      </ToastProvider>
+    </div>
+  );
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto w-full max-w-4xl px-4 py-10">
-          <div className="h-8 w-56 animate-pulse rounded bg-gray-200" />
-        </main>
+        <div className="flex min-h-full flex-1">
+          <div className="hidden w-60 bg-gray-900 md:block" />
+          <div className="flex-1 p-8">
+            <div className="h-8 w-56 animate-pulse rounded bg-gray-200" />
+          </div>
+        </div>
       }
     >
       <AdminGuard>{children}</AdminGuard>
