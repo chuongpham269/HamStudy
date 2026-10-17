@@ -8,6 +8,8 @@ const resultSchema = new Schema(
     kind: { type: String, enum: RESULT_KINDS, required: true },
     // Exam id or speaking task id, depending on kind.
     refId: { type: Schema.Types.ObjectId, required: true },
+    // The graded attempt (EXAM results); one result per attempt.
+    attemptId: { type: Schema.Types.ObjectId, ref: "Attempt" },
     score: { type: Number, required: true },
     bandScore: { type: Number },
     feedback: { type: Schema.Types.Mixed },
@@ -17,6 +19,10 @@ const resultSchema = new Schema(
 );
 
 resultSchema.index({ userId: 1, createdAt: -1 });
+resultSchema.index(
+  { attemptId: 1 },
+  { unique: true, partialFilterExpression: { attemptId: { $exists: true } } }
+);
 
 export type IResult = InferSchemaType<typeof resultSchema>;
 

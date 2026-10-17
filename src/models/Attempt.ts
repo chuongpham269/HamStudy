@@ -23,6 +23,11 @@ const attemptSchema = new Schema(
 );
 
 attemptSchema.index({ userId: 1, examId: 1, status: 1 });
+// At most one in-progress attempt per user and exam (concurrent starts can't duplicate).
+attemptSchema.index(
+  { userId: 1, examId: 1 },
+  { unique: true, partialFilterExpression: { status: "IN_PROGRESS" }, name: "one_in_progress_per_exam" }
+);
 
 export type IAttempt = InferSchemaType<typeof attemptSchema>;
 
