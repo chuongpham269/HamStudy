@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Markdown } from "@/components/Markdown";
 import { useToast } from "@/components/ui/Toast";
+import { defaultSection, defaultSkill, LESSON_SKILLS, LEVELS, SECTION_LABEL, SECTIONS, SKILL_LABEL } from "@/lib/taxonomy";
 import { LESSON_TYPES, lessonSchema } from "@/lib/validation/admin";
 
 const TYPE_LABEL: Record<(typeof LESSON_TYPES)[number], string> = {
@@ -16,7 +17,8 @@ const TYPE_LABEL: Record<(typeof LESSON_TYPES)[number], string> = {
 const input =
   "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
 
-type Values = { title: string; lessonType: string; order: string; content: string };
+type Values = { title: string; lessonType: string; order: string; content: string; section: string; skill: string; level: string };
+type Initial = Omit<Values, "order"> & { order: number };
 
 export function LessonForm({
   courseId,
@@ -25,21 +27,28 @@ export function LessonForm({
 }: {
   courseId: string;
   lessonId?: string;
-  initial?: { title: string; lessonType: string; order: number; content: string };
+  initial: Initial;
 }) {
   const router = useRouter();
   const toast = useToast();
-  const [values, setValues] = useState<Values>(
-    initial
-      ? { ...initial, order: String(initial.order) }
-      : { title: "", lessonType: "GRAMMAR", order: "1", content: "" }
-  );
+  const [values, setValues] = useState<Values>({ ...initial, order: String(initial.order) });
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   const set = (key: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [key]: e.target.value }));
+
+  // Suggest section/skill from the lesson type unless the admin already changed them.
+  function changeType(e: React.ChangeEvent<HTMLSelectElement>) {
+    const lessonType = e.target.value;
+    setValues((v) => ({
+      ...v,
+      lessonType,
+      section: v.section === defaultSection(v.lessonType) ? defaultSection(lessonType) : v.section,
+      skill: v.skill === defaultSkill(v.lessonType) ? defaultSkill(lessonType) : v.skill,
+    }));
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -95,7 +104,7 @@ export function LessonForm({
           <label htmlFor="l-type" className="mb-1 block text-sm font-medium text-gray-700">
             Loại bài
           </label>
-          <select id="l-type" value={values.lessonType} onChange={set("lessonType")} className={input}>
+          <select id="l-type" value={values.lessonType} onChange={changeType} className={input}>
             {LESSON_TYPES.map((t) => (
               <option key={t} value={t}>
                 {TYPE_LABEL[t]}
@@ -120,6 +129,51 @@ export function LessonForm({
           {errors.order && <p className="mt-1 text-sm text-red-600">{errors.order}</p>}
         </div>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label htmlFor="l-section" className="mb-1 block text-sm font-medium text-gray-700">
+            Mục hiển thị
+          </label>
+          <select id="l-section" value={values.section} onChange={set("section")} className={input}>
+            {SECTIONS.map((s) => (
+              <option key={s} value={s}>
+                {SECTION_LABEL[s]}
+              </option>
+            ))}
+          </select>
+          {errors.section && <p className="mt-1 text-sm text-red-600">{errors.section}</p>}
+        </div>
+        <div>
+          <label htmlFor="l-skill" className="mb-1 block text-sm font-medium text-gray-700">
+            Kỹ năng
+          </label>
+          <select id="l-skill" value={values.skill} onChange={set("skill")} className={input}>
+            {LESSON_SKILLS.map((s) => (
+              <option key={s} value={s}>
+                {SKILL_LABEL[s]}
+              </option>
+            ))}
+          </select>
+          {errors.skill && <p className="mt-1 text-sm text-red-600">{errors.skill}</p>}
+        </div>
+        <div>
+          <label htmlFor="l-level" className="mb-1 block text-sm font-medium text-gray-700">
+            Cấp độ
+          </label>
+          <select id="l-level" value={values.level} onChange={set("level")} className={input}>
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          {errors.level && <p className="mt-1 text-sm text-red-600">{errors.level}</p>}
+        </div>
+      </div>
+      <p className="-mt-2 text-xs text-gray-500">
+        Mục và kỹ năng được gợi ý theo loại bài; “Giải trí” chỉ hiển thị phim (Video) và truyện.
+      </p>
 
       <div>
         <div className="mb-1 flex items-center justify-between">

@@ -41,6 +41,9 @@ export default async function EditLessonPage({ params }: PageProps<"/admin/lesso
           lessonType: lesson.lessonType,
           order: lesson.order,
           content: lesson.content,
+          section: lesson.section,
+          skill: lesson.skill,
+          level: lesson.level,
         }}
       />
 

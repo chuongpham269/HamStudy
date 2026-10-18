@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { NAV_ITEMS, type NavItem } from "@/components/layout/nav-items";
 
-function isActive(pathname: string, href: string) {
-  const path = href.split("?")[0];
-  return path !== "/coming-soon" && (pathname === path || pathname.startsWith(`${path}/`));
+function isActive(pathname: string, item: NavItem) {
+  return [item.href.split("?")[0], ...(item.match ?? [])].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
 }
 
 export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
@@ -40,7 +41,7 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
               key={item.label}
               href={item.href}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                isActive(pathname, item.href)
+                isActive(pathname, item)
                   ? "bg-blue-50 text-blue-700"
                   : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               }`}
@@ -61,7 +62,7 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
               href={item.href}
               onClick={() => setOpen(false)}
               className={`block rounded-lg px-3 py-2.5 text-base font-medium ${
-                isActive(pathname, item.href) ? "bg-blue-50 text-blue-700" : "text-gray-700 hover:bg-gray-100"
+                isActive(pathname, item) ? "bg-blue-50 text-blue-700" : "text-gray-700 hover:bg-gray-100"
               }`}
             >
               {item.label}

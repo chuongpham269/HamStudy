@@ -3,22 +3,27 @@ import mongoose from "mongoose";
 import { connectDB } from "../src/lib/db";
 import {
   Attempt,
+  BundleAttempt,
   Card,
   Course,
   DailyStat,
   Deck,
   Exam,
+  ExamBundle,
   Lesson,
+  LessonProgress,
   RateLimit,
   Result,
   Session,
   Setting,
+  SpeakingTopic,
   User,
   Word,
+  WritingPrompt,
 } from "../src/models";
 
 const allModels: mongoose.Model<never>[] = [
-  User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit, Setting,
+  User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit, Setting, SpeakingTopic, WritingPrompt, ExamBundle, BundleAttempt, LessonProgress,
 ] as unknown as mongoose.Model<never>[];
 
 async function main() {

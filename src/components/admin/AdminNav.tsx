@@ -8,6 +8,8 @@ const ITEMS = [
   { href: "/admin/users", label: "Tài khoản" },
   { href: "/admin/courses", label: "Khóa học & bài học" },
   { href: "/admin/exams", label: "Đề thi" },
+  { href: "/admin/bundles", label: "Bộ đề 4 kỹ năng" },
+  { href: "/admin/writing", label: "Đề Viết" },
   { href: "/admin/scoring", label: "Bảng quy đổi điểm" },
   { href: "/admin/words", label: "Duyệt từ vựng" },
 ];

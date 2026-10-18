@@ -29,6 +29,7 @@ export async function listExamsAdmin(): Promise<AdminExamRow[]> {
         type: 1,
         skill: 1,
         durationMin: 1,
+        level: 1,
         questionCount: { $size: { $ifNull: ["$questions", []] } },
       },
     },
@@ -40,6 +41,7 @@ export async function listExamsAdmin(): Promise<AdminExamRow[]> {
     type: e.type,
     skill: e.skill,
     durationMin: e.durationMin,
+    level: e.level ?? "",
     questionCount: e.questionCount,
     submissionCount: counts.get(String(e._id)) ?? 0,
   }));
@@ -49,7 +51,7 @@ export async function getExamAdmin(id: string) {
   if (!isValidObjectId(id)) return null;
   await connection();
   await connectDB();
-  const exam = await Exam.findById(id).select("title type skill durationMin questions").lean();
+  const exam = await Exam.findById(id).select("title type skill durationMin level questions").lean();
   if (!exam) return null;
   const counts = await submissionCounts([exam._id]);
   return {
@@ -58,6 +60,7 @@ export async function getExamAdmin(id: string) {
     type: exam.type,
     skill: exam.skill,
     durationMin: exam.durationMin,
+    level: exam.level ?? "",
     submissionCount: counts.get(String(exam._id)) ?? 0,
     questions: (exam.questions ?? [])
       .slice()
@@ -73,16 +76,23 @@ export async function getExamAdmin(id: string) {
   };
 }
 
+/** "" level means "every level": stored as absent. */
+function metaUpdate(meta: ExamMeta) {
+  const { level, ...rest } = meta;
+  return level ? { $set: { ...rest, level } } : { $set: rest, $unset: { level: 1 } };
+}
+
 export async function createExam(meta: ExamMeta): Promise<string> {
   await connectDB();
-  const exam = await Exam.create({ ...meta, questions: [] });
+  const { level, ...rest } = meta;
+  const exam = await Exam.create({ ...rest, ...(level ? { level } : {}), questions: [] });
   return String(exam._id);
 }
 
 export async function updateExamMeta(id: string, meta: ExamMeta) {
   if (!isValidObjectId(id)) throw new AdminInputError(404, "Không tìm thấy đề thi.");
   await connectDB();
-  const res = await Exam.updateOne({ _id: id }, { $set: meta }, { runValidators: true });
+  const res = await Exam.updateOne({ _id: id }, metaUpdate(meta), { runValidators: true });
   if (!res.matchedCount) throw new AdminInputError(404, "Không tìm thấy đề thi.");
 }
 

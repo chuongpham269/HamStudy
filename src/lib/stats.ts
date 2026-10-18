@@ -11,6 +11,7 @@ export type DailyStatField =
   | "reviewCount"
   | "examCount"
   | "speakingCount"
+  | "writingCount"
   | "loginCount";
 
 /**

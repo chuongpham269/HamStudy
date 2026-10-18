@@ -21,7 +21,7 @@ export default async function SpeakingTopicPage({ params }: PageProps<"/speaking
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
-      <Link href="/speaking" className="text-sm text-blue-600 hover:underline">
+      <Link href="/skills/speaking" className="text-sm text-blue-600 hover:underline">
         ← Tất cả chủ đề
       </Link>
       <div className="mb-4 mt-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">

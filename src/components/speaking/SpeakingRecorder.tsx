@@ -40,7 +40,17 @@ function scoreColor(n: number) {
   return "text-red-600";
 }
 
-export function SpeakingRecorder({ topicId }: { topicId: string }) {
+export function SpeakingRecorder({
+  topicId,
+  bundleAttemptId,
+  onGraded,
+}: {
+  topicId: string;
+  /** Set when recording the Speaking part of a full test. */
+  bundleAttemptId?: string;
+  /** Called after a successful grading (e.g. to return to the full test). */
+  onGraded?: () => void;
+}) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [micIssue, setMicIssue] = useState<MicIssue>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -96,6 +106,7 @@ export function SpeakingRecorder({ topicId }: { topicId: string }) {
     }
     const form = new FormData();
     form.append("topicId", topicId);
+    if (bundleAttemptId) form.append("bundleAttemptId", bundleAttemptId);
     form.append("audio", new File([blob], `recording.${extFor(blob.type)}`, { type: blob.type }));
     try {
       const res = await fetch("/api/speaking/submit", { method: "POST", body: form });
@@ -108,6 +119,7 @@ export function SpeakingRecorder({ topicId }: { topicId: string }) {
         setFeedback(data.feedback);
         setRemaining(data.remaining ?? null);
         setPhase("done");
+        onGraded?.();
         return;
       }
       setError(data.error ?? "Không thể chấm bài. Vui lòng thử lại.");
@@ -118,7 +130,7 @@ export function SpeakingRecorder({ topicId }: { topicId: string }) {
       setCanRetry(true);
     }
     setPhase("failed");
-  }, [topicId]);
+  }, [topicId, bundleAttemptId, onGraded]);
 
   const drawWaveform = useCallback((analyser: AnalyserNode) => {
     const canvas = canvasRef.current;

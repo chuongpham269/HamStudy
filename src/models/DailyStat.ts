@@ -10,6 +10,7 @@ const dailyStatSchema = new Schema(
     reviewCount: { type: Number, default: 0, min: 0 },
     examCount: { type: Number, default: 0, min: 0 },
     speakingCount: { type: Number, default: 0, min: 0 },
+    writingCount: { type: Number, default: 0, min: 0 },
     loginCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }

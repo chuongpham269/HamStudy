@@ -20,7 +20,18 @@ function formatClock(ms: number) {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export function ExamTaker({ examId, title, data }: { examId: string; title: string; data: TakeData }) {
+export function ExamTaker({
+  examId,
+  title,
+  data,
+  afterSubmitHref,
+}: {
+  examId: string;
+  title: string;
+  data: TakeData;
+  /** Inside a full test: go back to the run page instead of the exam result. */
+  afterSubmitHref?: string;
+}) {
   const router = useRouter();
   const questions = data.questions;
   const [answers, setAnswers] = useState<Record<string, number>>(data.answers);
@@ -70,14 +81,14 @@ export function ExamTaker({ examId, title, data }: { examId: string; title: stri
       const res = await fetch(`/api/exams/${examId}/submit`, { method: "POST" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error);
-      router.replace(`/exams/${examId}/result/${body.attemptId}`);
+      router.replace(afterSubmitHref ?? `/exams/${examId}/result/${body.attemptId}`);
     } catch (err) {
       submitted.current = false;
       setSubmitting(false);
       setConfirmOpen(false);
       setSubmitError((err as Error).message || "Nộp bài thất bại. Vui lòng thử lại.");
     }
-  }, [examId, router, saveNow]);
+  }, [afterSubmitHref, examId, router, saveNow]);
 
   // Countdown from the server deadline (corrected for client clock skew).
   useEffect(() => {

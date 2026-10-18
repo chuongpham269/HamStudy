@@ -1,4 +1,6 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { LESSON_SKILLS, SECTIONS } from "@/lib/taxonomy";
+import { LEVELS } from "@/lib/validation/profile";
 
 export const LESSON_TYPES = ["VIDEO", "STORY", "READING", "GRAMMAR"] as const;
 export const MEDIA_KINDS = ["FILE", "YOUTUBE"] as const;
@@ -29,6 +31,12 @@ const lessonSchema = new Schema(
     title: { type: String, required: true, trim: true },
     order: { type: Number, required: true, default: 0 },
     lessonType: { type: String, enum: LESSON_TYPES, required: true },
+    // Where the lesson is listed (Giải trí / Kỹ năng) and which skill it trains;
+    // defaults come from lessonType (see src/lib/taxonomy.ts).
+    section: { type: String, enum: SECTIONS },
+    skill: { type: String, enum: LESSON_SKILLS },
+    // Denormalised from the course for fast filtering; admins may override.
+    level: { type: String, enum: LEVELS },
     content: { type: String }, // markdown
     media: { type: mediaSchema },
     // Subtitles are always read with the lesson, so they are embedded.
@@ -45,6 +53,7 @@ const lessonSchema = new Schema(
 );
 
 lessonSchema.index({ courseId: 1, order: 1 });
+lessonSchema.index({ section: 1, level: 1, skill: 1, order: 1 });
 
 export type ILesson = InferSchemaType<typeof lessonSchema>;
 

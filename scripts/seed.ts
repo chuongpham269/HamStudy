@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDB } from "../src/lib/db";
 import { mergeBilingual, parseSrt, type BilingualCue } from "../src/lib/srt";
+import { defaultSection, defaultSkill } from "../src/lib/taxonomy";
 import {
   Attempt,
   Card,
@@ -17,6 +18,8 @@ import {
   Result,
   Session,
   SpeakingTopic,
+  WritingPrompt,
+  ExamBundle,
   User,
   Word,
 } from "../src/models";
@@ -175,6 +178,47 @@ const SPEAKING_TOPICS = [
   { title: "Công nghệ và giáo dục", level: "B2", prompt: "Do you think technology makes learning easier or more difficult? Give reasons and examples to support your opinion." },
 ];
 
+// Questions about the "Thói quen buổi sáng" video (its transcript is the source).
+const LISTENING_QUESTIONS = [
+  { content: "What time does the speaker usually wake up?", options: ["At five o'clock", "At six o'clock", "At seven o'clock", "At seven thirty"], correctIndex: 1, explanation: "\"I usually wake up at six o'clock.\"" },
+  { content: "What is the first thing the speaker does?", options: ["Takes a shower", "Drinks a glass of water", "Makes coffee", "Goes for a run"], correctIndex: 1, explanation: "\"First, I drink a glass of water and open the window.\"" },
+  { content: "How long does the speaker exercise?", options: ["Five minutes", "Ten minutes", "Fifteen minutes", "Thirty minutes"], correctIndex: 2, explanation: "\"light exercise for fifteen minutes\"" },
+  { content: "What does the speaker often have for breakfast?", options: ["Rice and soup", "Bread, eggs and coffee", "Cereal and milk", "Fruit and tea"], correctIndex: 1, explanation: "\"bread, eggs and coffee\"" },
+  { content: "How does the speaker get to work?", options: ["By car", "By bike", "On foot", "By bus"], correctIndex: 3, explanation: "\"take the bus to work\"" },
+];
+
+const WRITING_PROMPTS = [
+  {
+    title: "Email cảm ơn bạn bè", level: "A2", kind: "EMAIL", minWords: 60, maxWords: 120,
+    prompt: [
+      "Your friend helped you move to a new flat last weekend.",
+      "",
+      "Write an **email** to your friend. In your email:",
+      "- thank your friend",
+      "- describe your new flat",
+      "- invite your friend to dinner",
+    ].join("\n"),
+    rubric: "The email must cover all three bullet points and use an informal tone.",
+  },
+  {
+    title: "Mô tả nơi bạn sống", level: "B1", kind: "DESCRIPTION", minWords: 100, maxWords: 180,
+    prompt: [
+      "Describe the place where you live (your town or neighbourhood).",
+      "",
+      "Write about what it looks like, what people do there, and what you like or dislike about it.",
+    ].join("\n"),
+  },
+  {
+    title: "Học trực tuyến hay học trên lớp?", level: "B2", kind: "ESSAY", minWords: 200, maxWords: 300,
+    prompt: [
+      "Some people think online learning is more effective than learning in a classroom. Others disagree.",
+      "",
+      "Write an **essay** discussing both views and give your own opinion.",
+    ].join("\n"),
+    sampleAnswer: "Online learning has grown rapidly in recent years...",
+  },
+];
+
 // ---------- main ----------
 
 async function main() {
@@ -211,13 +255,15 @@ async function main() {
 
   // Lessons (upsert by courseId + title)
   const story = loadStoryCues();
+  // section/skill/level: films and stories go to Giải trí, the café dialogue is
+  // used for listening practice under Kỹ năng (see src/lib/taxonomy.ts).
   const lessons = [
     {
       courseId: basic._id, title: "Thói quen buổi sáng", order: 1, lessonType: "VIDEO",
       media: { url: "/sample/sample.mp4", kind: "FILE" }, cues: loadVideoCues("video1"),
     },
     {
-      courseId: basic._id, title: "Gọi đồ ở quán cà phê", order: 2, lessonType: "VIDEO",
+      courseId: basic._id, title: "Gọi đồ ở quán cà phê", order: 2, lessonType: "VIDEO", section: "SKILLS",
       media: { url: "/sample/sample.mp4", kind: "FILE" }, cues: loadVideoCues("video2"),
     },
     {
@@ -232,10 +278,22 @@ async function main() {
       content: GRAMMAR_CONTENT,
     },
   ];
+  const courseLevel = new Map([[String(basic._id), basic.level], [String(skills._id), skills.level]]);
   const lessonIds: Record<string, mongoose.Types.ObjectId> = {};
   for (const { courseId, title, ...rest } of lessons) {
-    const doc = await Lesson.findOneAndUpdate({ courseId, title }, { $set: rest }, upsertOpts);
-    lessonIds[rest.lessonType] = doc._id;
+    const doc = await Lesson.findOneAndUpdate(
+      { courseId, title },
+      {
+        $set: {
+          section: defaultSection(rest.lessonType),
+          skill: defaultSkill(rest.lessonType),
+          level: courseLevel.get(String(courseId)),
+          ...rest,
+        },
+      },
+      upsertOpts
+    );
+    lessonIds[title === "Thói quen buổi sáng" ? "VIDEO_MORNING" : rest.lessonType] = doc._id;
   }
 
   // Words (upsert by headword)
@@ -261,24 +319,57 @@ async function main() {
     },
     upsertOpts
   );
-  await Exam.findOneAndUpdate(
+  const readingExam = await Exam.findOneAndUpdate(
     { title: "IELTS Reading: Urban Rooftop Gardens" },
     {
       $set: {
-        lessonId: lessonIds.READING, type: "IELTS", skill: "READING", durationMin: 20,
+        lessonId: lessonIds.READING, type: "IELTS", skill: "READING", level: "B1", durationMin: 20,
         questions: withOrder(READING_QUESTIONS),
       },
     },
     upsertOpts
   );
+  const listeningExam = await Exam.findOneAndUpdate(
+    { title: "IELTS Listening: Thói quen buổi sáng" },
+    {
+      $set: {
+        lessonId: lessonIds.VIDEO_MORNING, type: "IELTS", skill: "LISTENING", level: "A2", durationMin: 10,
+        questions: withOrder(LISTENING_QUESTIONS),
+      },
+    },
+    upsertOpts
+  );
 
-  // Speaking topics (upsert by title)
-  for (const { title, ...rest } of SPEAKING_TOPICS) {
-    await SpeakingTopic.findOneAndUpdate({ title }, { $set: rest }, upsertOpts);
+  // Writing prompts (upsert by title)
+  const writingIds: Record<string, mongoose.Types.ObjectId> = {};
+  for (const { title, ...rest } of WRITING_PROMPTS) {
+    const doc = await WritingPrompt.findOneAndUpdate({ title }, { $set: rest }, upsertOpts);
+    writingIds[rest.level] = doc._id;
   }
 
+  // Speaking topics (upsert by title)
+  const speakingIds: Record<string, mongoose.Types.ObjectId> = {};
+  for (const { title, ...rest } of SPEAKING_TOPICS) {
+    const doc = await SpeakingTopic.findOneAndUpdate({ title }, { $set: rest }, upsertOpts);
+    speakingIds[title] = doc._id;
+  }
+
+  // Full 4-skill test (upsert by title)
+  await ExamBundle.findOneAndUpdate(
+    { title: "IELTS trọn bộ mẫu (B1)" },
+    {
+      $set: {
+        type: "IELTS", level: "B1",
+        listeningExamId: listeningExam._id, readingExamId: readingExam._id,
+        writingPromptId: writingIds.B1, writingMin: 30,
+        speakingTopicId: speakingIds["Thành phố quê hương"], speakingMin: 5,
+      },
+    },
+    upsertOpts
+  );
+
   // Report
-  const all = [User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit, SpeakingTopic] as unknown as mongoose.Model<never>[];
+  const all = [User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit, SpeakingTopic, WritingPrompt, ExamBundle] as unknown as mongoose.Model<never>[];
   console.log("\nSố document mỗi collection:");
   for (const m of all) {
     console.log(`  ${m.collection.collectionName.padEnd(12)} ${await m.countDocuments()}`);

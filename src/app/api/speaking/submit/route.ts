@@ -14,6 +14,7 @@ import {
   MAX_AUDIO_BYTES,
 } from "@/lib/speaking";
 import { addDailyStat } from "@/lib/stats";
+import { BundleError, completePart, requireOpenPart, type PartContext } from "@/lib/bundles";
 import { MSG } from "@/lib/validation/auth";
 import { Result } from "@/models";
 
@@ -28,6 +29,8 @@ const submitSchema = z.object({
     .refine((f) => f.size >= 1024, "Bản ghi âm quá ngắn.")
     .refine((f) => f.size <= MAX_AUDIO_BYTES, "Bản ghi âm vượt quá 2MB.")
     .refine((f) => AUDIO_TYPES.includes(baseType(f.type)), "Định dạng âm thanh không được hỗ trợ."),
+  /** Set when the recording is the Speaking part of a full test. */
+  bundleAttemptId: z.string().refine(isValidObjectId).optional(),
 });
 
 /** Grade a recording with Gemini. The audio is only held in memory, never stored. */
@@ -46,11 +49,21 @@ export async function POST(req: Request) {
   } catch {
     return jsonError(400, "Dữ liệu gửi lên không hợp lệ.");
   }
-  const parsed = submitSchema.safeParse({ topicId: form.get("topicId"), audio: form.get("audio") });
+  const parsed = submitSchema.safeParse({
+    topicId: form.get("topicId"),
+    audio: form.get("audio"),
+    bundleAttemptId: form.get("bundleAttemptId") ?? undefined,
+  });
   if (!parsed.success) return jsonError(400, parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ.");
-  const { topicId, audio } = parsed.data;
+  const { topicId, audio, bundleAttemptId } = parsed.data;
 
   try {
+    let bundle: PartContext | null = null;
+    if (bundleAttemptId) {
+      bundle = await requireOpenPart(user.id, bundleAttemptId, "SPEAKING");
+      if (bundle.refId !== topicId) return jsonError(400, "Chủ đề không thuộc bài thi này.");
+    }
+
     const topic = await getTopic(topicId);
     if (!topic) return jsonError(404, "Không tìm thấy chủ đề.");
 
@@ -73,7 +86,7 @@ export async function POST(req: Request) {
     }
 
     // `summary` gives text-only views (admin history) a readable line.
-    await Result.create({
+    const result = await Result.create({
       userId: user.id,
       kind: "SPEAKING",
       refId: topic.id,
@@ -81,9 +94,11 @@ export async function POST(req: Request) {
       feedback: { ...feedback, summary: feedback.comments.join(" ") },
     });
     await addDailyStat(user.id, "speakingCount");
+    if (bundle) await completePart(user.id, bundle, String(result._id));
 
     return NextResponse.json({ feedback, remaining: limit.remaining });
   } catch (err) {
+    if (err instanceof BundleError) return jsonError(err.status, err.message);
     console.error("speaking submit failed", err);
     return jsonError(500, MSG.serverError);
   }

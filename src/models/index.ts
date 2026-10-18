@@ -12,3 +12,7 @@ export * from "./DailyStat";
 export * from "./RateLimit";
 export * from "./Setting";
 export * from "./SpeakingTopic";
+export * from "./WritingPrompt";
+export * from "./ExamBundle";
+export * from "./BundleAttempt";
+export * from "./LessonProgress";

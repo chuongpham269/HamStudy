@@ -3,24 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
+import { LEVELS } from "@/lib/taxonomy";
 import { examMetaSchema } from "@/lib/validation/admin";
 
 const input =
   "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
 
-type Values = { title: string; type: string; skill: string; durationMin: string };
+type Values = { title: string; type: string; skill: string; durationMin: string; level: string };
 
 export function ExamMetaForm({
   examId,
   initial,
 }: {
   examId?: string;
-  initial?: { title: string; type: string; skill: string; durationMin: number };
+  initial?: { title: string; type: string; skill: string; durationMin: number; level?: string };
 }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState<Values>(
-    initial ? { ...initial, durationMin: String(initial.durationMin) } : { title: "", type: "QUIZ", skill: "GRAMMAR", durationMin: "15" }
+    initial
+      ? { ...initial, durationMin: String(initial.durationMin), level: initial.level ?? "" }
+      : { title: "", type: "QUIZ", skill: "GRAMMAR", durationMin: "15", level: "" }
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -77,7 +80,7 @@ export function ExamMetaForm({
         <input id="e-title" value={values.title} onChange={set("title")} className={input} aria-invalid={!!errors.title} />
         {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
         <div>
           <label htmlFor="e-type" className="mb-1 block text-sm font-medium text-gray-700">
             Dạng đề
@@ -113,6 +116,19 @@ export function ExamMetaForm({
             aria-invalid={!!errors.durationMin}
           />
           {errors.durationMin && <p className="mt-1 text-sm text-red-600">{errors.durationMin}</p>}
+        </div>
+        <div>
+          <label htmlFor="e-level" className="mb-1 block text-sm font-medium text-gray-700">
+            Cấp độ
+          </label>
+          <select id="e-level" value={values.level} onChange={set("level")} className={input}>
+            <option value="">Mọi cấp độ</option>
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
       <button

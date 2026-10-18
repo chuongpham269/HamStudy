@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { ExamTaker } from "@/components/exams/ExamTaker";
 import { getCurrentUser } from "@/lib/auth";
+import { bundleForExamAttempt } from "@/lib/bundles";
 import { getActiveAttempt, getExamSummary } from "@/lib/exams";
 
 // Resolve the exam and attempt before streaming so redirects/404s are real.
@@ -11,8 +12,9 @@ export async function generateMetadata({ params }: PageProps<"/exams/[id]/take">
   return { title: exam ? `Làm bài: ${exam.title}` : "Làm bài" };
 }
 
-export default async function TakeExamPage({ params }: PageProps<"/exams/[id]/take">) {
+export default async function TakeExamPage({ params, searchParams }: PageProps<"/exams/[id]/take">) {
   const { id } = await params;
+  const { bundle } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=/exams/${encodeURIComponent(id)}/take`);
   const exam = await getExamSummary(id);
@@ -20,14 +22,19 @@ export default async function TakeExamPage({ params }: PageProps<"/exams/[id]/ta
 
   // Resume the in-progress attempt (deadline comes from the server, so a
   // reload doesn't reset the timer). No attempt -> back to the intro page.
+  // ?bundle= must be the user's own full test that contains this exam.
+  const bundleId = typeof bundle === "string" ? await bundleForExamAttempt(user.id, bundle, exam.id) : null;
+  if (typeof bundle === "string" && !bundleId) notFound();
+  const runHref = bundleId ? `/exams/bundles/run/${bundleId}` : undefined;
+
   const attempt = await getActiveAttempt(user.id, exam.id);
-  if (!attempt) redirect(`/exams/${exam.id}`);
+  if (!attempt) redirect(runHref ?? `/exams/${exam.id}`);
   // Time ran out while away: it has just been graded from the saved answers.
-  if ("expired" in attempt) redirect(`/exams/${exam.id}/result/${attempt.expired}`);
+  if ("expired" in attempt) redirect(runHref ?? `/exams/${exam.id}/result/${attempt.expired}`);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-10">
-      <ExamTaker examId={exam.id} title={exam.title} data={attempt.active} />
+      <ExamTaker examId={exam.id} title={exam.title} data={attempt.active} afterSubmitHref={runHref} />
     </main>
   );
 }

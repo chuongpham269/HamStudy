@@ -33,7 +33,7 @@ export default async function EditExamPage({ params }: PageProps<"/admin/exams/[
 
       <ExamMetaForm
         examId={exam.id}
-        initial={{ title: exam.title, type: exam.type, skill: exam.skill, durationMin: exam.durationMin }}
+        initial={{ title: exam.title, type: exam.type, skill: exam.skill, durationMin: exam.durationMin, level: exam.level }}
       />
 
       <CsvImport examId={exam.id} />

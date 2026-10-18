@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SKILL_LABEL, TYPE_LABEL } from "@/components/exams/labels";
 import { getCurrentUser } from "@/lib/auth";
+import { listBundles, PART_LABEL } from "@/lib/bundles";
 import { EXAM_SKILLS, EXAM_TYPES, listExams } from "@/lib/exams";
 import type { ExamSkill, ExamType } from "@/lib/scoring";
 
@@ -55,6 +56,13 @@ async function ExamList({ searchParams }: { searchParams: Search }) {
               {SKILL_LABEL[s]}
             </Link>
           ))}
+          {/* Writing/speaking are AI-graded tasks, practised from the Skills pages. */}
+          <Link href="/skills/writing" className={chip(false)}>
+            Viết ↗
+          </Link>
+          <Link href="/skills/speaking" className={chip(false)}>
+            Nói ↗
+          </Link>
         </nav>
       </div>
 
@@ -87,6 +95,57 @@ async function ExamList({ searchParams }: { searchParams: Search }) {
   );
 }
 
+async function BundleList() {
+  if (!(await getCurrentUser())) redirect("/login?next=/exams?mode=full");
+  const bundles = await listBundles();
+  if (bundles.length === 0) {
+    return (
+      <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">Chưa có bộ đề trọn bộ nào.</p>
+    );
+  }
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2">
+      {bundles.map((b) => (
+        <li key={b.id}>
+          <Link
+            href={`/exams/bundles/${b.id}`}
+            className="block h-full rounded-2xl bg-white p-5 ring-1 ring-gray-200 transition hover:shadow-md hover:ring-blue-300"
+          >
+            <div className="flex gap-2 text-xs font-medium">
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{b.type}</span>
+              {b.level && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{b.level}</span>}
+            </div>
+            <h2 className="mt-2 font-semibold text-gray-900">{b.title}</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              {b.parts.map((p) => PART_LABEL[p.skill]).join(" → ")} · {b.totalMin} phút
+            </p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function ModeContent({ searchParams }: { searchParams: Search }) {
+  const full = (await searchParams).mode === "full";
+  return (
+    <>
+      <nav aria-label="Chế độ luyện thi" className="mb-5 inline-flex rounded-xl bg-gray-100 p-1">
+        <Link href="/exams" aria-current={!full ? "page" : undefined} className={tab(!full)}>
+          Từng kỹ năng
+        </Link>
+        <Link href="/exams?mode=full" aria-current={full ? "page" : undefined} className={tab(full)}>
+          Trọn bộ 4 kỹ năng
+        </Link>
+      </nav>
+      {full ? <BundleList /> : <ExamList searchParams={searchParams} />}
+    </>
+  );
+}
+
+const tab = (active: boolean) =>
+  `rounded-lg px-4 py-2 text-sm font-medium transition ${active ? "bg-white text-blue-700 shadow-sm" : "text-gray-600 hover:text-gray-900"}`;
+
 export default function ExamsPage({ searchParams }: PageProps<"/exams">) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10">
@@ -100,7 +159,7 @@ export default function ExamsPage({ searchParams }: PageProps<"/exams">) {
           </div>
         }
       >
-        <ExamList searchParams={searchParams} />
+        <ModeContent searchParams={searchParams} />
       </Suspense>
     </main>
   );

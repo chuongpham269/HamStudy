@@ -19,6 +19,8 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/courses/:path*",
+    "/entertainment/:path*",
+    "/skills/:path*",
     "/lessons/:path*",
     "/flashcards/:path*",
     "/exams/:path*",

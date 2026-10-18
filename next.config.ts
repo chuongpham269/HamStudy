@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Old entry points from before the Giải trí / Kỹ năng restructure (308).
+  // /courses/[id] needs a database lookup and redirects from its page instead.
+  async redirects() {
+    return [
+      { source: "/courses", destination: "/skills", permanent: true },
+      { source: "/speaking", destination: "/skills/speaking", permanent: true },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

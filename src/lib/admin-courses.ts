@@ -6,6 +6,7 @@ import { parseYouTubeId } from "@/lib/courses";
 import { connectDB } from "@/lib/db";
 import { validateCues } from "@/lib/lesson-cues";
 import type { BilingualCue } from "@/lib/srt";
+import { defaultSection, defaultSkill, normalizeLevel } from "@/lib/taxonomy";
 import { deleteObject, headObject } from "@/lib/storage";
 import type { CourseInput, LessonInput } from "@/lib/validation/admin";
 import { Course, Exam, Lesson, Result } from "@/models";
@@ -103,6 +104,9 @@ export async function getLessonAdmin(id: string) {
         lessonType: 1,
         order: 1,
         content: 1,
+        section: 1,
+        skill: 1,
+        level: 1,
         media: 1,
         cueCount: { $size: { $ifNull: ["$cues", []] } },
         firstCues: { $slice: [{ $ifNull: ["$cues", []] }, 5] },
@@ -110,7 +114,7 @@ export async function getLessonAdmin(id: string) {
     },
   ]);
   if (!lesson) return null;
-  const course = await Course.findById(lesson.courseId).select("title").lean();
+  const course = await Course.findById(lesson.courseId).select("title level").lean();
   return {
     id: String(lesson._id),
     courseId: String(lesson.courseId),
@@ -119,6 +123,9 @@ export async function getLessonAdmin(id: string) {
     lessonType: lesson.lessonType as string,
     order: lesson.order as number,
     content: (lesson.content as string | undefined) ?? "",
+    section: (lesson.section as string | undefined) ?? defaultSection(lesson.lessonType as string),
+    skill: (lesson.skill as string | undefined) ?? defaultSkill(lesson.lessonType as string),
+    level: (lesson.level as string | undefined) ?? normalizeLevel(course?.level) ?? "A1",
     media: lesson.media
       ? {
           kind: lesson.media.kind as "FILE" | "YOUTUBE",
@@ -145,8 +152,16 @@ export async function createCourse(input: CourseInput) {
 export async function updateCourse(id: string, input: CourseInput): Promise<boolean> {
   if (!isValidObjectId(id)) return false;
   await connectDB();
-  const res = await Course.updateOne({ _id: id }, { $set: input }, { runValidators: true });
-  return res.matchedCount > 0;
+  const before = await Course.findOneAndUpdate({ _id: id }, { $set: input }, { runValidators: true })
+    .select("level")
+    .lean();
+  if (!before) return false;
+  // Lessons copy the course level; keep the ones that still follow it in sync
+  // (lessons an admin set to a different level are left alone).
+  if (before.level !== input.level) {
+    await Lesson.updateMany({ courseId: id, level: { $in: [before.level, null] } }, { $set: { level: input.level } });
+  }
+  return true;
 }
 
 export async function createLesson(courseId: string, input: LessonInput): Promise<string | null> {

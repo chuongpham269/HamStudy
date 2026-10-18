@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LessonForm } from "@/components/admin/LessonForm";
 import { requireAdminPage } from "@/lib/admin";
 import { getCourseAdmin } from "@/lib/admin-courses";
+import { defaultSection, defaultSkill, normalizeLevel } from "@/lib/taxonomy";
 
 // Admin pages block on fresh, per-request data.
 export const instant = false;
@@ -25,7 +26,15 @@ export default async function NewLessonPage({ params }: PageProps<"/admin/course
       <h1 className="mt-2 mb-5 text-2xl font-semibold text-gray-900">Thêm bài học</h1>
       <LessonForm
         courseId={course.id}
-        initial={{ title: "", lessonType: "GRAMMAR", order: nextOrder, content: "" }}
+        initial={{
+          title: "",
+          lessonType: "GRAMMAR",
+          order: nextOrder,
+          content: "",
+          section: defaultSection("GRAMMAR"),
+          skill: defaultSkill("GRAMMAR"),
+          level: normalizeLevel(course.level) ?? "A1",
+        }}
       />
     </main>
   );

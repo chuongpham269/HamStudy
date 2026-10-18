@@ -1,78 +1,32 @@
-// Read-only data access for course browsing (server only).
-import { isValidObjectId, Types } from "mongoose";
+// Read-only lesson data for learner pages (server only).
+import { isValidObjectId } from "mongoose";
 import { connection } from "next/server";
 import { cache } from "react";
 import { connectDB } from "@/lib/db";
 import { getReadUrl } from "@/lib/storage";
+import { defaultSection, defaultSkill, slugForSkill, type LessonSkill, type Section } from "@/lib/taxonomy";
 import { Course, Lesson, LESSON_TYPES } from "@/models";
 
 export type LessonType = (typeof LESSON_TYPES)[number];
 
-export type CourseCard = {
-  id: string;
-  title: string;
-  description: string;
-  level: string;
-  thumbnailUrl?: string | null;
-  lessonCount: number;
-};
-
-export async function listCourseLevels(): Promise<string[]> {
-  await connection(); // request-time data: keep out of prerendering
-  await connectDB();
-  const levels: string[] = await Course.distinct("level");
-  return levels.sort();
-}
-
-export async function listCourses(level?: string): Promise<CourseCard[]> {
-  await connection(); // request-time data: keep out of prerendering
-  await connectDB();
-  const courses = await Course.find(level ? { level } : {})
-    .select("title description level thumbnailUrl")
-    .sort({ createdAt: 1 })
-    .lean();
-  if (!courses.length) return [];
-
-  // Count lessons per course in the database; cues are never loaded.
-  const counts = await Lesson.aggregate<{ _id: Types.ObjectId; count: number }>([
-    { $match: { courseId: { $in: courses.map((c) => c._id) } } },
-    { $group: { _id: "$courseId", count: { $sum: 1 } } },
-  ]);
-  const countById = new Map(counts.map((c) => [String(c._id), c.count]));
-
-  return courses.map((c) => ({
-    id: String(c._id),
-    title: c.title,
-    description: c.description ?? "",
-    level: c.level,
-    thumbnailUrl: c.thumbnailUrl,
-    lessonCount: countById.get(String(c._id)) ?? 0,
-  }));
-}
-
-export async function getCourseWithLessons(id: string) {
+/**
+ * Where an old /courses/[id] link should go now: Giải trí when every lesson of
+ * the course is entertainment, otherwise the skill of its first skill lesson.
+ */
+export async function courseRedirectTarget(id: string): Promise<string | null> {
   if (!isValidObjectId(id)) return null;
-  await connection(); // request-time data: keep out of prerendering
+  await connection();
   await connectDB();
-  const course = await Course.findById(id).select("title description level thumbnailUrl").lean();
-  if (!course) return null;
-
-  const lessons = await Lesson.find({ courseId: course._id }, { cues: 0, content: 0, media: 0 })
-    .sort({ order: 1 })
-    .lean();
-
-  return {
-    id: String(course._id),
-    title: course.title,
-    description: course.description ?? "",
-    level: course.level,
-    lessons: lessons.map((l) => ({
-      id: String(l._id),
-      title: l.title,
-      order: l.order,
-      lessonType: l.lessonType as LessonType,
-    })),
-  };
+  if (!(await Course.exists({ _id: id }))) return null;
+  const lessons = await Lesson.find({ courseId: id }).select("section skill lessonType").sort({ order: 1 }).lean();
+  const skillLesson = lessons.find((l) => (l.section ?? defaultSection(l.lessonType)) === "SKILLS");
+  if (!skillLesson) {
+    if (lessons.some((l) => l.lessonType === "STORY") && !lessons.some((l) => l.lessonType === "VIDEO")) {
+      return "/entertainment/stories";
+    }
+    return lessons.length ? "/entertainment" : "/skills";
+  }
+  return `/skills/${slugForSkill((skillLesson.skill ?? defaultSkill(skillLesson.lessonType)) as LessonSkill)}`;
 }
 
 export type Cue = { startMs: number; endMs: number; en: string; vi?: string };
@@ -91,6 +45,9 @@ export const getLesson = cache(async (id: string) => {
     id: String(lesson._id),
     title: lesson.title,
     lessonType: lesson.lessonType as LessonType,
+    section: (lesson.section ?? defaultSection(lesson.lessonType)) as Section,
+    skill: (lesson.skill ?? defaultSkill(lesson.lessonType)) as LessonSkill,
+    level: lesson.level ?? null,
     content: lesson.content ?? "",
     media: lesson.media
       ? { url: lesson.media.url, key: lesson.media.key ?? undefined, kind: lesson.media.kind }

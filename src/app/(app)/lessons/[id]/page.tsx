@@ -5,6 +5,8 @@ import { Markdown } from "@/components/Markdown";
 import { getCurrentUser } from "@/lib/auth";
 import { VideoLesson } from "@/components/video/VideoLesson";
 import { ReadingLesson } from "@/components/reading/ReadingLesson";
+import { recordLessonView } from "@/lib/catalog";
+import { SKILL_LABEL, slugForSkill, type LessonSkill } from "@/lib/taxonomy";
 import { getLesson, resolveVideoSource, type Cue, type VideoSource } from "@/lib/courses";
 
 // Resolve the lesson before streaming starts so a bad id returns a real 404.
@@ -27,11 +29,26 @@ function paragraphsToCues(content: string, title: string): Cue[] {
     .map((en, i) => ({ startMs: i, endMs: i + 1, en }));
 }
 
+/** Back to the list the lesson belongs to (Giải trí or the skill), at its level. */
+function backLink(lesson: { section: string; skill: LessonSkill; lessonType: string; level: string | null }) {
+  const query = lesson.level ? `?level=${lesson.level}` : "";
+  if (lesson.section === "ENTERTAINMENT") {
+    const story = lesson.lessonType === "STORY";
+    return { href: `/entertainment/${story ? "stories" : "movies"}${query}`, label: `Giải trí · ${story ? "Truyện" : "Phim"}` };
+  }
+  return { href: `/skills/${slugForSkill(lesson.skill)}${query}`, label: `Kỹ năng · ${SKILL_LABEL[lesson.skill]}` };
+}
+
 export default async function LessonPage({ params }: PageProps<"/lessons/[id]">) {
   const { id } = await params;
-  if (!(await getCurrentUser())) redirect(`/login?next=/lessons/${encodeURIComponent(id)}`);
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?next=/lessons/${encodeURIComponent(id)}`);
   const lesson = await getLesson(id);
   if (!lesson) notFound();
+
+  // Opening a lesson counts towards skill progress ("đã học").
+  await recordLessonView(user.id, lesson.id);
+  const back = backLink(lesson);
 
   const isVideo = lesson.lessonType === "VIDEO";
   const isReading = lesson.lessonType === "STORY" || lesson.lessonType === "READING";
@@ -48,11 +65,9 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
 
   return (
     <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isVideo ? "max-w-6xl" : isReading ? "max-w-5xl" : "max-w-3xl"}`}>
-      {lesson.course && (
-        <Link href={`/courses/${lesson.course.id}`} className="text-sm text-blue-600 hover:underline">
-          ← {lesson.course.title}
-        </Link>
-      )}
+      <Link href={back.href} className="text-sm text-blue-600 hover:underline">
+        ← {back.label}
+      </Link>
       <div className="mt-3 mb-6 flex items-center gap-3">
         <LessonTypeIcon type={lesson.lessonType} size={44} />
         <div className="min-w-0">
