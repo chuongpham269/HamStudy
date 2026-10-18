@@ -26,6 +26,14 @@ export async function POST(req: Request) {
   }
   const { email, password } = parsed.data;
 
+  // Per-account limit too, so guessing one account's password from many IPs is throttled.
+  const accountLimit = await rateLimit(`login-email:${email}`, 20, 15 * 60 * 1000);
+  if (!accountLimit.ok) {
+    return jsonError(429, MSG.tooManyRequests, undefined, {
+      "Retry-After": String(accountLimit.retryAfterSec),
+    });
+  }
+
   await connectDB();
   const user = await User.findOne({ email })
     .select("passwordHash status role fullName email")

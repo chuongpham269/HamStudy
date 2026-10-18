@@ -36,10 +36,17 @@ export function forbiddenOrigin() {
   return jsonError(403, "Yêu cầu không hợp lệ.");
 }
 
+/**
+ * Client IP for rate limiting. x-real-ip is set by the platform proxy; the
+ * left-most x-forwarded-for entry is client-controlled, so fall back to the
+ * right-most one (appended by the nearest proxy) to stop header spoofing.
+ */
 export function getClientIp(req: Request): string {
+  const real = req.headers.get("x-real-ip")?.trim();
+  if (real) return real;
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") ?? "unknown";
+  const last = fwd?.split(",").pop()?.trim();
+  return last || "unknown";
 }
 
 /** Only allow same-site relative redirect targets. */

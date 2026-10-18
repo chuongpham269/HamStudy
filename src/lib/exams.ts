@@ -173,6 +173,7 @@ export async function saveAnswers(
   examId: string,
   answers: { questionId: string; chosenIndex: number }[]
 ) {
+  if (!isValidObjectId(examId)) throw new ExamError(404, "Không tìm thấy đề thi.");
   await connectDB();
   const attempt = await findInProgress(userId, examId);
   if (!attempt) throw new ExamError(404, "Không có bài làm đang diễn ra.");
