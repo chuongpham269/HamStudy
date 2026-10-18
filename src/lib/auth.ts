@@ -16,6 +16,7 @@ import {
   verifyRefreshToken,
   type Role,
 } from "@/lib/jwt";
+import { classifyReuse } from "@/lib/refresh-reuse";
 import { Session, User } from "@/models";
 
 const BCRYPT_ROUNDS = 10;
@@ -73,17 +74,23 @@ export async function startSession(userId: string, role: Role) {
   await setAuthCookies(accessToken, refreshToken);
 }
 
+export type RotateResult = "ok" | "race" | "fail";
+
 /**
  * Rotate the refresh token from the cookie: the old Session is consumed and a
- * new one issued. Returns false (and clears cookies) when refresh is not allowed.
+ * new one issued.
+ * - "ok": new cookies were set.
+ * - "race": the token was rotated moments ago by a parallel request, which
+ *   sets the new cookies; nothing is revoked and cookies are left untouched.
+ * - "fail": refresh is not allowed; cookies are cleared.
  */
-export async function rotateSession(): Promise<boolean> {
+export async function rotateSession(): Promise<RotateResult> {
   const store = await cookies();
   const token = store.get(REFRESH_COOKIE)?.value;
   const payload = await verifyRefreshToken(token);
   if (!token || !payload) {
     await clearAuthCookies();
-    return false;
+    return "fail";
   }
 
   await connectDB();
@@ -96,24 +103,34 @@ export async function rotateSession(): Promise<boolean> {
     .lean();
 
   if (!consumed || String(consumed.userId) !== payload.sub) {
-    // A token that was already rotated is being replayed: treat as theft and
-    // revoke every session of that user. A missing session just means it was
-    // revoked (logout, password change, lock).
-    if (await Session.exists({ tokenHash, rotated: true })) {
+    // A token that was already rotated is being replayed. Within the grace
+    // window this is a parallel refresh racing the one that rotated it;
+    // otherwise treat it as theft and revoke every session of that user.
+    // A missing session just means it was revoked (logout, password change, lock).
+    const tombstone = await Session.findOne({ tokenHash, rotated: true })
+      .select("userId updatedAt")
+      .lean();
+    if (tombstone) {
+      if (
+        String(tombstone.userId) === payload.sub &&
+        classifyReuse(tombstone.updatedAt) === "race"
+      ) {
+        return "race";
+      }
       await Session.deleteMany({ userId: payload.sub });
     }
     await clearAuthCookies();
-    return false;
+    return "fail";
   }
 
   const user = await User.findById(payload.sub).select("role status").lean();
   if (!user || user.status !== "ACTIVE") {
     await clearAuthCookies();
-    return false;
+    return "fail";
   }
 
   await startSession(payload.sub, user.role);
-  return true;
+  return "ok";
 }
 
 /** Delete the Session behind the current refresh cookie and clear cookies. */
