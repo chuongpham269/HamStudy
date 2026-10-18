@@ -11,3 +11,4 @@ export * from "./Result";
 export * from "./DailyStat";
 export * from "./RateLimit";
 export * from "./Setting";
+export * from "./SpeakingTopic";

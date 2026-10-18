@@ -1,12 +1,9 @@
 export type NavItem = { label: string; href: string };
 
-// Sections without a page yet point at the shared "coming soon" page.
-const comingSoon = (label: string) => `/coming-soon?f=${encodeURIComponent(label)}`;
-
 export const NAV_ITEMS: NavItem[] = [
   { label: "Trang chủ", href: "/dashboard" },
   { label: "Khóa học", href: "/courses" },
   { label: "Flashcard", href: "/flashcards" },
   { label: "Luyện thi", href: "/exams" },
-  { label: "Luyện nói", href: comingSoon("Luyện nói") },
+  { label: "Luyện nói", href: "/speaking" },
 ];

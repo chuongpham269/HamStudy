@@ -16,6 +16,7 @@ import {
   RateLimit,
   Result,
   Session,
+  SpeakingTopic,
   User,
   Word,
 } from "../src/models";
@@ -166,6 +167,14 @@ const READING_QUESTIONS = [
   { content: "How do some city governments support green roofs?", options: ["By building them for free", "By offering money to building owners", "By banning air conditioners", "By closing old buildings"], correctIndex: 1, explanation: "Đoạn 4: Some offer money to building owners." },
 ];
 
+const SPEAKING_TOPICS = [
+  { title: "Giới thiệu bản thân", level: "A1", prompt: "Introduce yourself. Say your name, where you are from, what you do and one thing you like doing in your free time." },
+  { title: "Một ngày bình thường", level: "A2", prompt: "Describe a typical day in your life, from the moment you wake up until you go to bed." },
+  { title: "Thành phố quê hương", level: "B1", prompt: "Talk about your hometown. What is it famous for, what do you like about it, and what would you change?" },
+  { title: "Một chuyến đi đáng nhớ", level: "B1", prompt: "Describe a memorable trip you have taken. Where did you go, who were you with, and why was it memorable?" },
+  { title: "Công nghệ và giáo dục", level: "B2", prompt: "Do you think technology makes learning easier or more difficult? Give reasons and examples to support your opinion." },
+];
+
 // ---------- main ----------
 
 async function main() {
@@ -263,8 +272,13 @@ async function main() {
     upsertOpts
   );
 
+  // Speaking topics (upsert by title)
+  for (const { title, ...rest } of SPEAKING_TOPICS) {
+    await SpeakingTopic.findOneAndUpdate({ title }, { $set: rest }, upsertOpts);
+  }
+
   // Report
-  const all = [User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit] as unknown as mongoose.Model<never>[];
+  const all = [User, Session, Course, Lesson, Word, Deck, Card, Exam, Attempt, Result, DailyStat, RateLimit, SpeakingTopic] as unknown as mongoose.Model<never>[];
   console.log("\nSố document mỗi collection:");
   for (const m of all) {
     console.log(`  ${m.collection.collectionName.padEnd(12)} ${await m.countDocuments()}`);
