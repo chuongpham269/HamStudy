@@ -34,3 +34,32 @@ export type ExamMeta = z.infer<typeof examMetaSchema>;
 
 export type CourseInput = z.infer<typeof courseSchema>;
 export type LessonInput = z.infer<typeof lessonSchema>;
+
+export const userActionSchema = z.discriminatedUnion(
+  "action",
+  [
+    z.object({ action: z.literal("lock") }),
+    z.object({ action: z.literal("unlock") }),
+    z.object({ action: z.literal("setRole"), role: z.enum(["STUDENT", "ADMIN"], { error: "Vai trò không hợp lệ." }) }),
+  ],
+  { error: "Thao tác không hợp lệ." }
+);
+export type UserAction = z.infer<typeof userActionSchema>;
+
+export const userListQuerySchema = z.object({
+  q: z.string().trim().max(100).catch(""),
+  page: z.coerce.number().int().min(1).max(10_000).catch(1),
+});
+
+export const wordReviewSchema = z
+  .object({
+    meaningVi: z
+      .string()
+      .trim()
+      .min(1, { error: "Vui lòng nhập nghĩa tiếng Việt." })
+      .max(500, { error: "Nghĩa tối đa 500 ký tự." })
+      .optional(),
+    verified: z.literal(true).optional(),
+  })
+  .refine((v) => v.meaningVi !== undefined || v.verified, { error: "Không có thay đổi nào." });
+export type WordReview = z.infer<typeof wordReviewSchema>;

@@ -4,15 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
+  { href: "/admin", label: "Tổng quan" },
+  { href: "/admin/users", label: "Tài khoản" },
   { href: "/admin/courses", label: "Khóa học & bài học" },
   { href: "/admin/exams", label: "Đề thi" },
   { href: "/admin/scoring", label: "Bảng quy đổi điểm" },
+  { href: "/admin/words", label: "Duyệt từ vựng" },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
   const active = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`) || (href === "/admin/courses" && pathname.startsWith("/admin/lessons"));
+    pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`)) || (href === "/admin/courses" && pathname.startsWith("/admin/lessons"));
 
   return (
     <nav aria-label="Quản trị" className="flex gap-1 overflow-x-auto md:flex-col">
