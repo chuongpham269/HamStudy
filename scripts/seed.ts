@@ -84,8 +84,8 @@ function loadStoryCues(): { title: string; cues: BilingualCue[] } {
 // ---------- data ----------
 
 const USERS = [
-  { email: "admin@demo.com", password: "Admin123", fullName: "Quản trị viên", role: "ADMIN" },
-  { email: "hocvien@demo.com", password: "Hocvien123", fullName: "Học viên Demo", role: "STUDENT" },
+  { email: "admin@demo.com", username: "admin", phone: "0900000001", password: "Admin123", fullName: "Quản trị viên", role: "ADMIN" },
+  { email: "hocvien@demo.com", username: "hocvien", phone: "0900000002", password: "Hocvien123", fullName: "Học viên Demo", role: "STUDENT" },
 ] as const;
 
 const READING_PASSAGE = `# Urban Rooftop Gardens
@@ -236,7 +236,17 @@ async function main() {
     const passwordHash = await bcrypt.hash(u.password, 10);
     await User.findOneAndUpdate(
       { email: u.email },
-      { $set: { passwordHash, fullName: u.fullName, role: u.role, status: "ACTIVE" } },
+      {
+        $set: {
+          passwordHash,
+          fullName: u.fullName,
+          username: u.username,
+          phone: u.phone,
+          emailVerified: true,
+          role: u.role,
+          status: "ACTIVE",
+        },
+      },
       upsertOpts
     );
   }

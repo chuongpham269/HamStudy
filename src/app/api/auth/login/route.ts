@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { loginSchema, MSG } from "@/lib/validation/auth";
 import { User } from "@/models";
 
-// Compared against when the email is unknown so response time doesn't reveal it.
+// Compared against when the account is unknown so response time doesn't reveal it.
 const DUMMY_HASH = "$2b$10$eGrZOviGcbbf413Hb1nZquPzQSLQUsLf.d3BVFhWf/p87n2FNEzhu";
 
 export async function POST(req: Request) {
@@ -24,10 +24,10 @@ export async function POST(req: Request) {
     const fieldErrors = zodFieldErrors(parsed.error);
     return jsonError(400, Object.values(fieldErrors)[0], fieldErrors);
   }
-  const { email, password } = parsed.data;
+  const { identifier, password } = parsed.data;
 
   // Per-account limit too, so guessing one account's password from many IPs is throttled.
-  const accountLimit = await rateLimit(`login-email:${email}`, 20, 15 * 60 * 1000);
+  const accountLimit = await rateLimit(`login-account:${identifier}`, 20, 15 * 60 * 1000);
   if (!accountLimit.ok) {
     return jsonError(429, MSG.tooManyRequests, undefined, {
       "Retry-After": String(accountLimit.retryAfterSec),
@@ -35,13 +35,17 @@ export async function POST(req: Request) {
   }
 
   await connectDB();
-  const user = await User.findOne({ email })
-    .select("passwordHash status role fullName email")
+  const user = await User.findOne(identifier.includes("@") ? { email: identifier } : { username: identifier })
+    .select("passwordHash status role fullName email emailVerified")
     .lean();
 
   const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !valid) return jsonError(401, MSG.invalidCredentials);
   if (user.status !== "ACTIVE") return jsonError(403, MSG.locked);
+  // Only revealed after a correct password, so it doesn't leak which accounts exist.
+  if (user.emailVerified === false) {
+    return NextResponse.json({ error: MSG.needsVerification, needsVerification: true, email: user.email }, { status: 403 });
+  }
 
   await startSession(String(user._id), user.role);
   return NextResponse.json({

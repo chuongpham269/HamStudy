@@ -4,11 +4,14 @@ type FieldProps = {
   type?: string;
   autoComplete?: string;
   error?: string;
+  hint?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  maxLength?: number;
   value: string;
   onChange: (value: string) => void;
 };
 
-export function Field({ label, name, type = "text", autoComplete, error, value, onChange }: FieldProps) {
+export function Field({ label, name, type = "text", autoComplete, error, hint, inputMode, maxLength, value, onChange }: FieldProps) {
   const id = `field-${name}`;
   return (
     <div className="space-y-1">
@@ -20,6 +23,8 @@ export function Field({ label, name, type = "text", autoComplete, error, value, 
         name={name}
         type={type}
         autoComplete={autoComplete}
+        inputMode={inputMode}
+        maxLength={maxLength}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
@@ -30,6 +35,7 @@ export function Field({ label, name, type = "text", autoComplete, error, value, 
             : "border-gray-300 focus:border-blue-500 focus:ring-blue-200"
         }`}
       />
+      {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
       {error && (
         <p id={`${id}-error`} className="text-sm text-red-600">
           {error}

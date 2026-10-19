@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field } from "@/components/auth/Field";
+import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 import { MSG, registerSchema } from "@/lib/validation/auth";
 
-const EMPTY = { fullName: "", email: "", password: "", confirmPassword: "" };
+const EMPTY = { fullName: "", username: "", email: "", phone: "", password: "", confirmPassword: "" };
 
 export function RegisterForm() {
-  const router = useRouter();
   const [form, setForm] = useState(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Set once the account is created: show the code step.
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const set = (key: keyof typeof EMPTY) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -38,20 +39,21 @@ export function RegisterForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         if (data.fieldErrors) setFieldErrors(data.fieldErrors);
         else setError(data.error ?? MSG.serverError);
         return;
       }
-      router.replace("/dashboard?welcome=1");
-      router.refresh();
+      setPendingEmail(data.email ?? parsed.data.email);
     } catch {
       setError(MSG.serverError);
     } finally {
       setLoading(false);
     }
   }
+
+  if (pendingEmail) return <VerifyEmailForm email={pendingEmail} />;
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
@@ -62,9 +64,14 @@ export function RegisterForm() {
       )}
       <Field label="Họ tên" name="fullName" autoComplete="name"
         value={form.fullName} onChange={set("fullName")} error={fieldErrors.fullName} />
+      <Field label="Tên đăng nhập" name="username" autoComplete="username" hint="3–20 ký tự: chữ thường, số hoặc dấu _"
+        value={form.username} onChange={set("username")} error={fieldErrors.username} />
       <Field label="Email" name="email" type="email" autoComplete="email"
         value={form.email} onChange={set("email")} error={fieldErrors.email} />
+      <Field label="Số điện thoại" name="phone" type="tel" autoComplete="tel" inputMode="tel"
+        value={form.phone} onChange={set("phone")} error={fieldErrors.phone} />
       <Field label="Mật khẩu" name="password" type="password" autoComplete="new-password"
+        hint="Tối thiểu 6 ký tự"
         value={form.password} onChange={set("password")} error={fieldErrors.password} />
       <Field label="Xác nhận mật khẩu" name="confirmPassword" type="password" autoComplete="new-password"
         value={form.confirmPassword} onChange={set("confirmPassword")} error={fieldErrors.confirmPassword} />

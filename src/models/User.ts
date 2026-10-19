@@ -6,6 +6,11 @@ export const USER_STATUSES = ["ACTIVE", "LOCKED"] as const;
 const userSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Optional for accounts created before usernames/phones existed.
+    username: { type: String, lowercase: true, trim: true },
+    phone: { type: String, trim: true },
+    // false until the sign-up OTP is confirmed; absent (older accounts) counts as verified.
+    emailVerified: { type: Boolean },
     passwordHash: { type: String, required: true },
     fullName: { type: String, required: true, trim: true },
     avatarUrl: { type: String },
@@ -19,6 +24,10 @@ const userSchema = new Schema(
   },
   { timestamps: true }
 );
+
+// Partial unique indexes: only documents that actually have the field take part.
+userSchema.index({ username: 1 }, { unique: true, partialFilterExpression: { username: { $type: "string" } } });
+userSchema.index({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $type: "string" } } });
 
 export type IUser = InferSchemaType<typeof userSchema>;
 

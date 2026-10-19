@@ -16,3 +16,4 @@ export * from "./WritingPrompt";
 export * from "./ExamBundle";
 export * from "./BundleAttempt";
 export * from "./LessonProgress";
+export * from "./OtpCode";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MSG } from "@/lib/validation/auth";
+import { MSG, password } from "@/lib/validation/auth";
 
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
@@ -42,10 +42,7 @@ export const profileSchema = z.object({
 export const passwordChangeSchema = z
   .object({
     currentPassword: z.string().min(1, { error: "Vui lòng nhập mật khẩu hiện tại." }).max(200),
-    newPassword: z
-      .string()
-      .max(72, { error: "Mật khẩu tối đa 72 ký tự." })
-      .regex(/^(?=.*[A-Z])(?=.*\d).{8,}$/, { error: MSG.passwordWeak }),
+    newPassword: password,
     confirmPassword: z.string(),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {

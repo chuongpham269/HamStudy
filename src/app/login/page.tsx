@@ -7,8 +7,13 @@ import { safeNext } from "@/lib/http";
 export const metadata: Metadata = { title: "Đăng nhập" };
 
 async function LoginFormWithNext({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const { next } = await searchParams;
-  return <LoginForm next={safeNext(typeof next === "string" ? next : null)} />;
+  const { next, reset } = await searchParams;
+  return (
+    <LoginForm
+      next={safeNext(typeof next === "string" ? next : null)}
+      notice={reset === "1" ? "Đã đặt lại mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới." : undefined}
+    />
+  );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
