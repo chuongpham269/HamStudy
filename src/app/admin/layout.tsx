@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -19,7 +21,11 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-full flex-1 flex-col bg-gray-50 md:flex-row">
       <aside className="shrink-0 bg-gray-900 px-3 py-3 md:w-60 md:px-4 md:py-6">
         <div className="mb-2 flex items-center justify-between md:mb-6 md:block">
-          <p className="px-3 text-lg font-bold text-white">EngWeb Admin</p>
+          <Link href="/admin" aria-label="HamStudy Admin" className="flex items-center gap-2 px-3">
+            <Image src="/logo.png" alt="" width={36} height={36} className="h-8 w-8" />
+            <Image src="/hamstudy.png" alt="HamStudy" width={113} height={24} className="h-5 w-auto" />
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Admin</span>
+          </Link>
           <p className="hidden truncate px-3 text-xs text-gray-400 md:block">{user.fullName}</p>
         </div>
         <AdminNav />
