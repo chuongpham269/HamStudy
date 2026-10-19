@@ -11,4 +11,5 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Kỹ năng", href: "/skills", match: ["/speaking"] },
   { label: "Luyện thi", href: "/exams" },
   { label: "Flashcard", href: "/flashcards" },
+  { label: "Mục tiêu", href: "/goals" },
 ];

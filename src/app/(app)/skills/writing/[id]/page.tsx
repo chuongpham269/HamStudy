@@ -5,6 +5,7 @@ import { WritingEditor } from "@/components/writing/WritingEditor";
 import { getCurrentUser } from "@/lib/auth";
 import { getWritingPrompt } from "@/lib/writing";
 import { WRITING_KIND_LABEL } from "@/lib/writing-shared";
+import { ActivityPing } from "@/components/goals/ActivityPing";
 
 // Resolve the prompt before streaming starts so a bad id returns a real 404.
 export const instant = false;
@@ -22,6 +23,7 @@ export default async function WritingPromptPage({ params }: PageProps<"/skills/w
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
+      <ActivityPing kind="WRITING" />
       <Link href={`/skills/writing?level=${prompt.level}`} className="text-sm text-blue-600 hover:underline">
         ← Kỹ năng · Viết
       </Link>

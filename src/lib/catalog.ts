@@ -6,6 +6,8 @@ import { isValidObjectId, Types, type PipelineStage } from "mongoose";
 import { connection } from "next/server";
 import { parseYouTubeId } from "@/lib/courses";
 import { connectDB } from "@/lib/db";
+import { vnDate, type ActivityKind } from "@/lib/goals";
+import { addDailyStat } from "@/lib/stats";
 import { LEVELS, type Level, type LessonSkill } from "@/lib/taxonomy";
 import { Exam, Lesson, LessonProgress, Result, SpeakingTopic, WritingPrompt } from "@/models";
 
@@ -216,14 +218,26 @@ export async function skillProgressByLevel(userId: string, skill: LessonSkill): 
 // ---------- progress ----------
 
 /** Record that the learner opened a lesson (counts as "đã học"). */
-export async function recordLessonView(userId: string, lessonId: string) {
+/**
+ * Mark the lesson opened. The first open of each (VN) day also counts one
+ * lesson of `activity` towards that day's goals.
+ */
+export async function recordLessonView(userId: string, lessonId: string, activity?: ActivityKind) {
   if (!isValidObjectId(lessonId)) return;
   await connectDB();
-  await LessonProgress.updateOne(
+  const now = new Date();
+  const before = await LessonProgress.findOneAndUpdate(
     { userId, lessonId },
-    { $set: { lastViewedAt: new Date() } },
-    { upsert: true }
-  ).catch((err) => {
-    if ((err as { code?: number }).code !== 11000) throw err;
-  });
+    { $set: { lastViewedAt: now } },
+    { upsert: true, returnDocument: "before" }
+  )
+    .select("lastViewedAt")
+    .lean()
+    .catch((err) => {
+      if ((err as { code?: number }).code !== 11000) throw err;
+      return undefined; // a parallel request created it and counts the view
+    });
+  if (activity && before !== undefined && (!before || vnDate(before.lastViewedAt) !== vnDate(now))) {
+    await addDailyStat(userId, `items.${activity}`);
+  }
 }

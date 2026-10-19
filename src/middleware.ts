@@ -21,6 +21,7 @@ export const config = {
     "/courses/:path*",
     "/entertainment/:path*",
     "/skills/:path*",
+    "/goals/:path*",
     "/lessons/:path*",
     "/flashcards/:path*",
     "/exams/:path*",

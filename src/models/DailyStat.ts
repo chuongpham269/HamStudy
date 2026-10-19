@@ -1,5 +1,20 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
+// Per-activity counters used by daily goals (minutes from the heartbeat, lessons opened).
+const perActivity = () =>
+  new Schema(
+    {
+      LISTENING: { type: Number, default: 0, min: 0 },
+      SPEAKING: { type: Number, default: 0, min: 0 },
+      READING: { type: Number, default: 0, min: 0 },
+      WRITING: { type: Number, default: 0, min: 0 },
+      GRAMMAR: { type: Number, default: 0, min: 0 },
+      ENTERTAINMENT: { type: Number, default: 0, min: 0 },
+      EXAM: { type: Number, default: 0, min: 0 },
+    },
+    { _id: false }
+  );
+
 const dailyStatSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
@@ -12,6 +27,8 @@ const dailyStatSchema = new Schema(
     speakingCount: { type: Number, default: 0, min: 0 },
     writingCount: { type: Number, default: 0, min: 0 },
     loginCount: { type: Number, default: 0, min: 0 },
+    minutes: { type: perActivity(), default: () => ({}) },
+    items: { type: perActivity(), default: () => ({}) },
   },
   { timestamps: true }
 );

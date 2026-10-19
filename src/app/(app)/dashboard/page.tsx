@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import { MasteryChart } from "@/components/dashboard/MasteryChart";
 import { MinutesChart } from "@/components/dashboard/MinutesChart";
 import { StreakCalendar } from "@/components/dashboard/StreakCalendar";
+import { TodayGoals } from "@/components/goals/TodayGoals";
 import { getCurrentUser } from "@/lib/auth";
 import { getDashboardStats, type DashboardStats } from "@/lib/dashboard";
+import { getTodayGoals, type GoalDayView } from "@/lib/goal-store";
 
 export const metadata: Metadata = { title: "Bảng điều khiển" };
 
@@ -76,8 +78,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
   const { welcome } = await searchParams;
 
   let stats: DashboardStats | null = null;
+  let goals: GoalDayView | null = null;
   try {
-    stats = await getDashboardStats(user.id);
+    [stats, goals] = await Promise.all([getDashboardStats(user.id), getTodayGoals(user.id)]);
   } catch (err) {
     console.error("dashboard stats failed", err);
   }
@@ -97,6 +100,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
         </p>
       ) : (
         <div className="mt-6 space-y-5">
+          {goals && <TodayGoals day={goals} />}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatTile label="Chuỗi ngày học" value={`${stats.streak} 🔥`} sub={stats.streak ? "ngày liên tiếp" : "Học hôm nay để bắt đầu chuỗi"} />
             <StatTile label="Từ đã học" value={String(stats.totalCards)} sub={`${stats.mastery.MASTERED} từ đã thuộc`} />

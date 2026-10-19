@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { touchActivity, vnDate } from "@/lib/streak";
+import type { ActivityKind } from "@/lib/goals";
 import { DailyStat } from "@/models";
 
 // Re-exported for existing callers.
@@ -12,7 +13,8 @@ export type DailyStatField =
   | "examCount"
   | "speakingCount"
   | "writingCount"
-  | "loginCount";
+  | "loginCount"
+  | `items.${ActivityKind}`;
 
 /**
  * Atomically add `amount` to today's counter for the user (upserting the day)

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { SpeakingRecorder } from "@/components/speaking/SpeakingRecorder";
 import { getCurrentUser } from "@/lib/auth";
 import { getTopic } from "@/lib/speaking";
+import { ActivityPing } from "@/components/goals/ActivityPing";
 
 // Resolve the topic before streaming starts so an unknown id returns a real 404.
 export const instant = false;
@@ -21,6 +22,7 @@ export default async function SpeakingTopicPage({ params }: PageProps<"/speaking
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
+      <ActivityPing kind="SPEAKING" />
       <Link href="/skills/speaking" className="text-sm text-blue-600 hover:underline">
         ← Tất cả chủ đề
       </Link>

@@ -3,6 +3,7 @@ import { ExamTaker } from "@/components/exams/ExamTaker";
 import { getCurrentUser } from "@/lib/auth";
 import { bundleForExamAttempt } from "@/lib/bundles";
 import { getActiveAttempt, getExamSummary } from "@/lib/exams";
+import { ActivityPing } from "@/components/goals/ActivityPing";
 
 // Resolve the exam and attempt before streaming so redirects/404s are real.
 export const instant = false;
@@ -34,6 +35,7 @@ export default async function TakeExamPage({ params, searchParams }: PageProps<"
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-10">
+      <ActivityPing kind="EXAM" />
       <ExamTaker examId={exam.id} title={exam.title} data={attempt.active} afterSubmitHref={runHref} />
     </main>
   );

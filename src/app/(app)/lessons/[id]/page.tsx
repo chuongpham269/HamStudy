@@ -6,8 +6,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { VideoLesson } from "@/components/video/VideoLesson";
 import { ReadingLesson } from "@/components/reading/ReadingLesson";
 import { recordLessonView } from "@/lib/catalog";
+import { ACTIVITY_KINDS, type ActivityKind } from "@/lib/goals";
 import { SKILL_LABEL, slugForSkill, type LessonSkill } from "@/lib/taxonomy";
 import { getLesson, resolveVideoSource, type Cue, type VideoSource } from "@/lib/courses";
+import { ActivityPing } from "@/components/goals/ActivityPing";
 
 // Resolve the lesson before streaming starts so a bad id returns a real 404.
 export const instant = false;
@@ -39,6 +41,12 @@ function backLink(lesson: { section: string; skill: LessonSkill; lessonType: str
   return { href: `/skills/${slugForSkill(lesson.skill)}${query}`, label: `Kỹ năng · ${SKILL_LABEL[lesson.skill]}` };
 }
 
+/** Goal activity a lesson counts towards. */
+function activityOf(lesson: { section: string; skill: string }): ActivityKind {
+  if (lesson.section === "ENTERTAINMENT") return "ENTERTAINMENT";
+  return (ACTIVITY_KINDS as readonly string[]).includes(lesson.skill) ? (lesson.skill as ActivityKind) : "READING";
+}
+
 export default async function LessonPage({ params }: PageProps<"/lessons/[id]">) {
   const { id } = await params;
   const user = await getCurrentUser();
@@ -47,7 +55,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   if (!lesson) notFound();
 
   // Opening a lesson counts towards skill progress ("đã học").
-  await recordLessonView(user.id, lesson.id);
+  await recordLessonView(user.id, lesson.id, activityOf(lesson));
   const back = backLink(lesson);
 
   const isVideo = lesson.lessonType === "VIDEO";
@@ -65,6 +73,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
 
   return (
     <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isVideo ? "max-w-6xl" : isReading ? "max-w-5xl" : "max-w-3xl"}`}>
+      <ActivityPing kind={activityOf(lesson)} />
       <Link href={back.href} className="text-sm text-blue-600 hover:underline">
         ← {back.label}
       </Link>

@@ -4,6 +4,7 @@ import { WritingEditor } from "@/components/writing/WritingEditor";
 import { getCurrentUser } from "@/lib/auth";
 import { getWritingPart } from "@/lib/bundles";
 import { getWritingPrompt } from "@/lib/writing";
+import { ActivityPing } from "@/components/goals/ActivityPing";
 
 export const instant = false;
 export const metadata = { title: "Thi trọn bộ · Viết" };
@@ -23,6 +24,7 @@ export default async function BundleWritingPage({ params }: PageProps<"/exams/bu
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
+      <ActivityPing kind="WRITING" />
       <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
         <p className="text-xs font-medium text-blue-700">Phần 3 · Viết</p>
         <h1 className="mt-1 text-xl font-semibold text-gray-900">{prompt.title}</h1>

@@ -17,3 +17,5 @@ export * from "./ExamBundle";
 export * from "./BundleAttempt";
 export * from "./LessonProgress";
 export * from "./OtpCode";
+export * from "./GoalPlan";
+export * from "./GoalOverride";
