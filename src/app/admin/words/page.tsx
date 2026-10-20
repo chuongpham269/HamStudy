@@ -45,8 +45,8 @@ export default async function AdminWordsPage({ searchParams }: PageProps<"/admin
       ) : (
         <ul className="space-y-3">
           {data.rows.map((w) => (
-            // Keyed on the saved meaning so the editor resets after a refresh.
-            <WordReviewCard key={`${w.id}:${w.meaningVi}`} word={w} />
+            // Keyed on the saved content so the editor resets after a refresh.
+            <WordReviewCard key={`${w.id}:${JSON.stringify([w.ipa, w.meaningVi, w.senses, w.verified])}`} word={w} />
           ))}
         </ul>
       )}

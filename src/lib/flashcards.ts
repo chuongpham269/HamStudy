@@ -136,8 +136,9 @@ export async function createCard(
 
   // Snapshot dictionary data so later dictionary edits don't change the card.
   const word =
-    (await Word.findOne({ headword }).select("ipa pos meaningVi audioUrl").lean()) ??
-    (await Word.findOne({ headword: lemmatize(headword) }).select("ipa pos meaningVi audioUrl").lean());
+    (await Word.findOne({ headword }).select("ipa pos meaningVi example audioUrl").lean()) ??
+    (await Word.findOne({ forms: headword }).select("ipa pos meaningVi example audioUrl").lean()) ??
+    (await Word.findOne({ headword: lemmatize(headword) }).select("ipa pos meaningVi example audioUrl").lean());
 
   const empty = createEmptyCard(new Date());
   try {
@@ -149,6 +150,7 @@ export async function createCard(
         ipa: word?.ipa ?? undefined,
         pos: word?.pos ?? undefined,
         meaningVi: word?.meaningVi ?? undefined,
+        example: word?.example ?? undefined,
         audioUrl: word?.audioUrl ?? undefined,
       },
       contextSentence: input.contextSentence || undefined,

@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import type { WordEntry } from "@/lib/dictionary";
+import { highlightParts, posAbbr, type WordEntry } from "@/lib/word-entry";
 import type { LookupTarget } from "@/components/dictionary/WordLookupProvider";
 import { SaveToDeck } from "@/components/dictionary/SaveToDeck";
 
-const POPUP_WIDTH = 340;
+const POPUP_WIDTH = 400;
 const MOBILE_QUERY = "(max-width: 639px)";
 
 function subscribeMobile(cb: () => void) {
@@ -47,7 +47,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
   useEffect(() => {
     if (cache.has(cacheKey)) return;
     const controller = new AbortController();
-    const params = new URLSearchParams({ word: target.word, context: target.context.slice(0, 500) });
+    const params = new URLSearchParams({ word: target.word });
     fetch(`/api/dictionary?${params}`, { signal: controller.signal })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
@@ -60,7 +60,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
         setState({ status: "error", message: err.message || "Không tra được từ này." });
       });
     return () => controller.abort();
-  }, [cache, cacheKey, target.word, target.context, attempt]);
+  }, [cache, cacheKey, target.word, attempt]);
 
   // Desktop: place next to the word, flipping above when there's no room below.
   useLayoutEffect(() => {
@@ -98,16 +98,15 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
     setAttempt((a) => a + 1);
   }, []);
 
-  function speak(entry: WordEntry) {
-    if (entry.audioUrl) {
-      void new Audio(entry.audioUrl).play().catch(() => {});
-    } else if ("speechSynthesis" in window) {
-      const u = new SpeechSynthesisUtterance(entry.headword);
-      u.lang = "en-US";
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    }
+  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  function speak(text: string, lang: "en-US") {
+    if (!canSpeak) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
   }
+
 
   async function sendReport(headword: string) {
     setReport("sending");
@@ -146,46 +145,52 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
 
       {state.status === "ready" && (
         <>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xl font-semibold text-gray-900">{state.entry.headword}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-                {state.entry.ipa && <span className="font-mono">{state.entry.ipa}</span>}
-                {state.entry.pos && (
-                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{state.entry.pos}</span>
-                )}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => speak(state.entry)}
-              aria-label="Nghe phát âm"
-              className="shrink-0 rounded-full bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" />
-                <path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" strokeLinecap="round" />
-              </svg>
-            </button>
+          <div className="flex items-center gap-2">
+            <p className="text-xl font-semibold text-gray-900">{state.entry.headword}</p>
+            {state.entry.ipa && (
+              <span className="text-sm text-gray-500">
+                US <span className="font-mono">{state.entry.ipa}</span>
+              </span>
+            )}
+            {canSpeak && <SpeakButton label="Nghe phát âm" onClick={() => speak(state.entry.headword, "en-US")} />}
           </div>
+          {state.entry.lemma !== state.entry.headword && <p className="-mt-2 text-xs text-gray-500">Dạng gốc: {state.entry.lemma}</p>}
 
-          {state.entry.lemma !== state.entry.headword && (
-            <p className="text-xs text-gray-500">Dạng gốc: {state.entry.lemma}</p>
-          )}
-
-          <p className="text-base font-medium text-gray-900">
-            {state.entry.meaningVi ?? <span className="text-sm font-normal text-gray-400">Chưa có nghĩa tiếng Việt.</span>}
-          </p>
-          {state.entry.definitionEn && <p className="text-sm text-gray-700">{state.entry.definitionEn}</p>}
-          {state.entry.example && (
-            <p className="border-l-2 border-gray-200 pl-3 text-sm italic text-gray-600">{state.entry.example}</p>
+          {state.entry.senses.length === 0 ? (
+            <p className="text-sm text-gray-400">Chưa có nghĩa cho từ này.</p>
+          ) : (
+            <ol className="space-y-3">
+              {state.entry.senses.map((s, i) => (
+                <li key={i} className="space-y-1">
+                  <p className="text-sm">
+                    {s.pos && <span className="mr-1.5 text-gray-500">{posAbbr(s.pos)}</span>}
+                    <span className="font-semibold text-gray-900">{s.meaningVi}</span>
+                  </p>
+                  {s.definitionEn && <p className="text-xs text-gray-500">{s.definitionEn}</p>}
+                  {s.examples.map((ex, k) => (
+                    <p key={k} className="text-sm leading-6 text-gray-700">
+                      {highlightParts(ex.en, [state.entry.headword, state.entry.lemma, target.word]).map(([t, hit], j) =>
+                        hit ? (
+                          <span key={j} className="font-medium text-pink-600">
+                            {t}
+                          </span>
+                        ) : (
+                          <span key={j}>{t}</span>
+                        )
+                      )}
+                      {ex.vi && <span className="text-gray-500"> {ex.vi}</span>}
+                    </p>
+                  ))}
+                </li>
+              ))}
+            </ol>
           )}
 
           <SaveToDeck headword={state.entry.headword} sentence={target.sentence} lessonId={lessonId} />
 
           <div className="flex items-center justify-between border-t border-gray-100 pt-2">
             {state.entry.source === "AI" && !state.entry.verified ? (
-              <span className="text-xs text-amber-600">Nghĩa do AI gợi ý</span>
+              <span className="text-xs text-amber-600">AI – chưa duyệt</span>
             ) : (
               <span />
             )}
@@ -234,10 +239,21 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
       role="dialog"
       aria-label={`Tra từ ${target.word}`}
       style={{ width: POPUP_WIDTH, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-      className="fixed z-[60] rounded-xl bg-white p-4 shadow-xl ring-1 ring-gray-200"
+      className="fixed z-[60] max-h-[70vh] overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-gray-200"
     >
       {body}
     </div>,
     document.body
+  );
+}
+
+function SpeakButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="shrink-0 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-blue-600">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" />
+        <path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" strokeLinecap="round" />
+      </svg>
+    </button>
   );
 }

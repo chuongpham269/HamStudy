@@ -2,10 +2,27 @@ import { Schema, model, models, type InferSchemaType, type Model } from "mongoos
 
 export const WORD_SOURCES = ["DICT", "API", "AI"] as const;
 
+const exampleSchema = new Schema({ en: { type: String, required: true }, vi: { type: String, required: true } }, { _id: false });
+
+const senseSchema = new Schema(
+  {
+    pos: { type: String, required: true },
+    meaningVi: { type: String, required: true },
+    definitionEn: { type: String, required: true },
+    examples: { type: [exampleSchema], default: [] },
+  },
+  { _id: false }
+);
+
 const wordSchema = new Schema(
   {
     headword: { type: String, required: true, unique: true, lowercase: true, trim: true },
     lemma: { type: String, required: true, lowercase: true, trim: true },
+    // Inflected/other forms that resolve to this entry (e.g. "showers" -> "shower").
+    forms: { type: [String], default: undefined },
+    // Full entry (AI or curated); the flat fields below mirror senses[0] for older code.
+    senses: { type: [senseSchema], default: undefined },
+    schemaVersion: { type: Number },
     ipa: { type: String },
     pos: { type: String },
     meaningVi: { type: String },
@@ -26,6 +43,8 @@ const wordSchema = new Schema(
   },
   { timestamps: true }
 );
+
+wordSchema.index({ forms: 1 });
 
 export type IWord = InferSchemaType<typeof wordSchema>;
 

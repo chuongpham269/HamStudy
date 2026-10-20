@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { AdminInputError } from "@/lib/admin-courses";
 import { connectDB } from "@/lib/db";
 import type { WordReview } from "@/lib/validation/admin";
+import { flatFromSenses, normalizeIpa, WORD_SCHEMA_VERSION, type WordSense } from "@/lib/word-entry";
 import { Word } from "@/models";
 
 export const WORDS_PAGE_SIZE = 20;
@@ -17,6 +18,7 @@ export type ReviewWord = {
   meaningVi: string;
   definitionEn?: string;
   example?: string;
+  senses: WordSense[];
   source: "DICT" | "API" | "AI";
   verified: boolean;
   reportedCount: number;
@@ -35,7 +37,7 @@ export async function listReviewWords(pendingOnly: boolean, page: number) {
   const pageCount = Math.max(1, Math.ceil(total / WORDS_PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const words = await Word.find(filter)
-    .select("headword ipa pos meaningVi definitionEn example source verified reportedCount")
+    .select("headword ipa pos meaningVi definitionEn example senses source verified reportedCount")
     .sort({ verified: 1, reportedCount: -1, updatedAt: -1, _id: 1 })
     .skip((current - 1) * WORDS_PAGE_SIZE)
     .limit(WORDS_PAGE_SIZE)
@@ -48,6 +50,12 @@ export async function listReviewWords(pendingOnly: boolean, page: number) {
     meaningVi: w.meaningVi ?? "",
     definitionEn: w.definitionEn ?? undefined,
     example: w.example ?? undefined,
+    senses: (w.senses ?? []).map((s) => ({
+      pos: s.pos,
+      meaningVi: s.meaningVi,
+      definitionEn: s.definitionEn,
+      examples: s.examples.map((e) => ({ en: e.en, vi: e.vi })),
+    })),
     source: w.source,
     verified: !!w.verified,
     reportedCount: w.reportedCount ?? 0,
@@ -64,6 +72,8 @@ export async function reviewWord(id: string, input: WordReview) {
   await connectDB();
   const set: Record<string, unknown> = {};
   if (input.meaningVi !== undefined) set.meaningVi = input.meaningVi;
+  if (input.ipa !== undefined) set.ipa = input.ipa ? normalizeIpa(input.ipa) : "";
+  if (input.senses) Object.assign(set, { senses: input.senses, schemaVersion: WORD_SCHEMA_VERSION, ...flatFromSenses(input.senses) });
   if (input.verified) {
     set.verified = true;
     set.reportedCount = 0;

@@ -66,8 +66,30 @@ export const wordReviewSchema = z
       .max(500, { error: "Nghĩa tối đa 500 ký tự." })
       .optional(),
     verified: z.literal(true).optional(),
+    ipa: z.string().trim().max(80, { error: "Phiên âm tối đa 80 ký tự." }).optional(),
+    senses: z
+      .array(
+        z.object({
+          pos: z.string().trim().min(1, { error: "Vui lòng nhập loại từ." }).max(30),
+          meaningVi: z.string().trim().min(1, { error: "Vui lòng nhập nghĩa tiếng Việt." }).max(200),
+          definitionEn: z.string().trim().min(1, { error: "Vui lòng nhập định nghĩa tiếng Anh." }).max(300),
+          examples: z
+            .array(
+              z.object({
+                en: z.string().trim().min(1, { error: "Vui lòng nhập câu ví dụ." }).max(300),
+                vi: z.string().trim().min(1, { error: "Vui lòng nhập nghĩa của ví dụ." }).max(300),
+              })
+            )
+            .length(2, { error: "Mỗi nghĩa cần đúng 2 ví dụ." }),
+        })
+      )
+      .min(1, { error: "Cần ít nhất 1 nghĩa." })
+      .max(4, { error: "Tối đa 4 nghĩa." })
+      .optional(),
   })
-  .refine((v) => v.meaningVi !== undefined || v.verified, { error: "Không có thay đổi nào." });
+  .refine((v) => v.meaningVi !== undefined || v.verified || v.senses !== undefined || v.ipa !== undefined, {
+    error: "Không có thay đổi nào.",
+  });
 export type WordReview = z.infer<typeof wordReviewSchema>;
 
 const objectId = (msg: string) => z.string({ error: msg }).regex(/^[a-f\d]{24}$/i, { error: msg });

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { WordEntry } from "@/lib/dictionary";
+import type { WordEntry } from "@/lib/word-entry";
 import { WordPopup } from "@/components/dictionary/WordPopup";
 
 export type LookupTarget = {

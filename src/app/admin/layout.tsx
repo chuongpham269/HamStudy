@@ -18,15 +18,20 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
   if (!user) redirect("/login?next=/admin");
   if (user.role !== "ADMIN") redirect("/dashboard");
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-gray-50 md:flex-row">
-      <aside className="shrink-0 bg-gray-900 px-3 py-3 md:w-60 md:px-4 md:py-6">
+    <div className="flex min-h-full flex-1 flex-col bg-slate-50 md:flex-row">
+      <aside className="shrink-0 bg-gradient-to-b from-[#0B132B] to-[#151E38] border-r border-slate-800/80 px-3 py-3 md:w-64 md:px-4 md:py-6">
         <div className="mb-2 flex items-center justify-between md:mb-6 md:block">
-          <Link href="/admin" aria-label="HamStudy Admin" className="flex items-center gap-2 px-3">
-            <Image src="/logo.png" alt="" width={36} height={36} className="h-8 w-8" />
-            <Image src="/hamstudy.png" alt="HamStudy" width={113} height={24} className="h-5 w-auto" />
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Admin</span>
+          <Link href="/admin" aria-label="HamStudy Admin" className="flex items-center gap-2 px-2">
+            <Image src="/logo.png" alt="" width={36} height={36} className="h-8 w-8 drop-shadow-xs" />
+            <Image src="/hamstudy.png" alt="HamStudy" width={113} height={24} className="h-5 w-auto brightness-110" />
+            <span className="rounded-md bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-orange-400 ring-1 ring-orange-400/30 uppercase">
+              Admin
+            </span>
           </Link>
-          <p className="hidden truncate px-3 text-xs text-gray-400 md:block">{user.fullName}</p>
+          <p className="hidden truncate px-2 pt-2 text-xs font-medium text-slate-400 md:flex md:items-center">
+            <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-emerald-400" />
+            {user.fullName}
+          </p>
         </div>
         <AdminNav />
       </aside>

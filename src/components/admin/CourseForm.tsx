@@ -7,7 +7,7 @@ import { courseSchema } from "@/lib/validation/admin";
 import { LEVELS } from "@/lib/validation/profile";
 
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base outline-none transition-all duration-150 focus:border-sky-500 focus:ring-2 focus:ring-sky-200/80 sm:text-sm";
 
 type Values = { title: string; description: string; level: string };
 
@@ -51,15 +51,15 @@ export function CourseForm({ courseId, initial }: { courseId?: string; initial?:
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/90 sm:p-7">
       {errors.form && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 ring-1 ring-red-200">
           {errors.form}
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
         <div>
-          <label htmlFor="c-title" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="c-title" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
             Tên khóa học
           </label>
           <input
@@ -69,10 +69,10 @@ export function CourseForm({ courseId, initial }: { courseId?: string; initial?:
             className={input}
             aria-invalid={!!errors.title}
           />
-          {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
+          {errors.title && <p className="mt-1 text-xs font-semibold text-red-600">{errors.title}</p>}
         </div>
         <div>
-          <label htmlFor="c-level" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="c-level" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
             Trình độ
           </label>
           <select
@@ -87,11 +87,11 @@ export function CourseForm({ courseId, initial }: { courseId?: string; initial?:
               </option>
             ))}
           </select>
-          {errors.level && <p className="mt-1 text-sm text-red-600">{errors.level}</p>}
+          {errors.level && <p className="mt-1 text-xs font-semibold text-red-600">{errors.level}</p>}
         </div>
       </div>
       <div>
-        <label htmlFor="c-desc" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="c-desc" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
           Mô tả
         </label>
         <textarea
@@ -101,14 +101,14 @@ export function CourseForm({ courseId, initial }: { courseId?: string; initial?:
           onChange={(e) => setValues({ ...values, description: e.target.value })}
           className={input}
         />
-        {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description}</p>}
+        {errors.description && <p className="mt-1 text-xs font-semibold text-red-600">{errors.description}</p>}
       </div>
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-amber-600 hover:to-orange-600 hover:shadow-lg hover:shadow-orange-500/35 active:translate-y-0 disabled:opacity-60"
       >
-        {busy ? "Đang lưu..." : courseId ? "Lưu thay đổi" : "Tạo khóa học"}
+        {busy ? "Đang lưu..." : courseId ? "Lưu thay đổi" : "Tạo khóa học ➔"}
       </button>
     </form>
   );

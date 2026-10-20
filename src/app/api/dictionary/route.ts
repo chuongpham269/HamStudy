@@ -6,10 +6,7 @@ import { jsonError } from "@/lib/http";
 import { rateLimit } from "@/lib/ratelimit";
 import { MSG } from "@/lib/validation/auth";
 
-const querySchema = z.object({
-  word: z.string().trim().min(1).max(64),
-  context: z.string().max(500).optional(),
-});
+const querySchema = z.object({ word: z.string().trim().min(1).max(64) });
 
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
@@ -21,16 +18,14 @@ export async function GET(req: NextRequest) {
   }
 
   const params = req.nextUrl.searchParams;
-  const parsed = querySchema.safeParse({
-    word: params.get("word") ?? "",
-    context: params.get("context") ?? undefined,
-  });
+  const parsed = querySchema.safeParse({ word: params.get("word") ?? "" });
   if (!parsed.success) return jsonError(400, "Từ không hợp lệ.");
 
   try {
-    const entry = await lookupWord(parsed.data.word, parsed.data.context);
-    if (!entry) return jsonError(400, "Từ không hợp lệ.");
-    return NextResponse.json({ entry });
+    const result = await lookupWord(parsed.data.word);
+    if (result.status === "notword") return jsonError(404, "Không phải từ tiếng Anh.");
+    if (result.status === "error") return jsonError(503, result.message);
+    return NextResponse.json({ entry: result.entry });
   } catch (err) {
     console.error("dictionary lookup failed", err);
     return jsonError(500, MSG.serverError);

@@ -17,15 +17,15 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-label={open ? "Đóng menu" : "Mở menu"}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          className="-ml-2 rounded-lg p-2 text-gray-600 hover:bg-gray-100 md:hidden"
+          className="-ml-2 rounded-xl p-2 text-slate-600 hover:bg-slate-100 md:hidden"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -33,24 +33,28 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
         </button>
 
         <Link href="/dashboard" aria-label="HamStudy – Trang chủ" className="flex shrink-0 items-center gap-2">
-          <Image src="/logo.png" alt="" width={40} height={40} priority className="h-9 w-9" />
+          <Image src="/logo.png" alt="" width={40} height={40} priority className="h-9 w-9 drop-shadow-xs" />
           <Image src="/hamstudy.png" alt="HamStudy" width={132} height={28} priority className="h-6 w-auto sm:h-7" />
         </Link>
 
-        <nav className="ml-6 hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                isActive(pathname, item)
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className="ml-8 hidden items-center gap-1.5 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(pathname, item);
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`inline-flex items-center rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
+                  active
+                    ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200 shadow-2xs"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                <span>{item.label}</span>
+                {active && <span className="ml-1.5 h-1.5 w-1.5 rounded-full bg-orange-500" />}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="ml-auto">{userMenu}</div>
@@ -63,11 +67,14 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
               key={item.label}
               href={item.href}
               onClick={() => setOpen(false)}
-              className={`block rounded-lg px-3 py-2.5 text-base font-medium ${
-                isActive(pathname, item) ? "bg-blue-50 text-blue-700" : "text-gray-700 hover:bg-gray-100"
+              className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                isActive(pathname, item)
+                  ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
+                  : "text-slate-700 hover:bg-slate-100"
               }`}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {isActive(pathname, item) && <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />}
             </Link>
           ))}
         </nav>
