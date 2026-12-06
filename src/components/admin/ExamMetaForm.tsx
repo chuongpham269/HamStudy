@@ -4,26 +4,30 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { LEVELS } from "@/lib/taxonomy";
+import type { LinkableLesson } from "@/lib/admin-exams";
 import { examMetaSchema } from "@/lib/validation/admin";
 
 const input =
   "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
 
-type Values = { title: string; type: string; skill: string; durationMin: string; level: string };
+type Values = { title: string; type: string; skill: string; durationMin: string; level: string; lessonId: string };
 
 export function ExamMetaForm({
   examId,
   initial,
+  lessons,
 }: {
   examId?: string;
-  initial?: { title: string; type: string; skill: string; durationMin: number; level?: string };
+  initial?: { title: string; type: string; skill: string; durationMin: number; level?: string; lessonId?: string };
+  /** Video lessons a listening exam can be attached to. */
+  lessons: LinkableLesson[];
 }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState<Values>(
     initial
-      ? { ...initial, durationMin: String(initial.durationMin), level: initial.level ?? "" }
-      : { title: "", type: "QUIZ", skill: "GRAMMAR", durationMin: "15", level: "" }
+      ? { ...initial, durationMin: String(initial.durationMin), level: initial.level ?? "", lessonId: initial.lessonId ?? "" }
+      : { title: "", type: "QUIZ", skill: "GRAMMAR", durationMin: "15", level: "", lessonId: "" }
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -33,8 +37,11 @@ export function ExamMetaForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const { lessonId, ...rest } = values;
     const parsed = examMetaSchema.safeParse({
-      ...values,
+      ...rest,
+      // Only listening exams are attached to a lesson; others keep their link.
+      ...(values.skill === "LISTENING" ? { lessonId } : {}),
       durationMin: values.durationMin.trim() === "" ? NaN : Number(values.durationMin),
     });
     if (!parsed.success) {
@@ -131,6 +138,26 @@ export function ExamMetaForm({
           </select>
         </div>
       </div>
+      {values.skill === "LISTENING" && (
+        <div>
+          <label htmlFor="e-lesson" className="mb-1 block text-sm font-medium text-gray-700">
+            Bài nghe gắn kèm
+          </label>
+          <select id="e-lesson" value={values.lessonId} onChange={set("lessonId")} className={input} aria-invalid={!!errors.lessonId}>
+            <option value="">Không gắn (đề luyện riêng)</option>
+            {lessons.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.title}
+                {l.level ? ` · ${l.level}` : ""}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-gray-500">
+            Chỉ gồm bài trong Kỹ năng · Nghe. Câu hỏi hiện ngay dưới phần nghe; lời thoại bị ẩn đến khi học viên nộp bài.
+          </p>
+          {errors.lessonId && <p className="mt-1 text-sm text-red-600">{errors.lessonId}</p>}
+        </div>
+      )}
       <button
         type="submit"
         disabled={busy}

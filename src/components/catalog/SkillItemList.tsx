@@ -4,6 +4,7 @@ import type { SkillItem } from "@/lib/catalog";
 const KIND: Record<SkillItem["kind"], { icon: string; label: string; done: string; style: string }> = {
   LESSON: { icon: "📘", label: "Bài học", done: "Đã học", style: "bg-blue-50" },
   EXAM: { icon: "📝", label: "Bài luyện", done: "Đã làm", style: "bg-violet-50" },
+  LISTENING_QUIZ: { icon: "🎧", label: "Bài nghe + câu hỏi", done: "Đã làm", style: "bg-sky-50" },
   WRITING: { icon: "✍️", label: "Đề viết", done: "Đã nộp", style: "bg-emerald-50" },
   SPEAKING: { icon: "🎙️", label: "Chủ đề nói", done: "Đã nói", style: "bg-amber-50" },
 };

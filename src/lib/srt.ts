@@ -32,7 +32,8 @@ export function parseSrt(input: string): SrtBlock[] {
   const chunks = input
     .replace(/^﻿/, "")
     .replace(/\r\n?/g, "\n")
-    .split(/\n{2,}/);
+    // Blocks are separated by blank lines, which some exporters fill with spaces/tabs.
+    .split(/\n[ \t]*\n\s*/);
 
   for (const chunk of chunks) {
     const lines = chunk.split("\n").map((l) => l.trim()).filter(Boolean);

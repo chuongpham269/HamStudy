@@ -84,7 +84,21 @@ function subscribeCcMode(listener: () => void) {
   };
 }
 
-export function VideoLesson({ source, cues, lessonId }: { source: VideoSource; cues: Cue[]; lessonId: string }) {
+export function VideoLesson({
+  source,
+  cues,
+  lessonId,
+  subtitlesLocked = false,
+  audioOnly = false,
+}: {
+  source: VideoSource;
+  cues: Cue[];
+  lessonId: string;
+  /** Listening practice: subtitles stay hidden until the questions are submitted (cues are not sent). */
+  subtitlesLocked?: boolean;
+  /** Listening practice: audio without the picture; the transcript shows below. */
+  audioOnly?: boolean;
+}) {
   const playerRef = useRef<PlayerHandle>(null);
   const [playing, setPlaying] = useState(false);
   const mode = useSyncExternalStore(subscribeCcMode, readCcMode, () => "BOTH" as CcMode);
@@ -107,34 +121,47 @@ export function VideoLesson({ source, cues, lessonId }: { source: VideoSource; c
   return (
     // Looking up a word pauses the video.
     <WordLookupProvider lessonId={lessonId} onOpen={() => playerRef.current?.pause()}>
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className={audioOnly ? "grid gap-5" : "grid gap-5 lg:grid-cols-3"}>
+        <div className={audioOnly ? "" : "lg:col-span-2"}>
           <VideoPlayer
             ref={playerRef}
             source={source}
+            audioOnly={audioOnly}
             onPlayingChange={(p) => {
               setPlaying(p);
               if (!p) syncActive();
             }}
-            overlay={<SubtitleOverlay cue={activeIndex >= 0 ? cues[activeIndex] : null} mode={mode} />}
+            overlay={subtitlesLocked ? null : <SubtitleOverlay cue={activeIndex >= 0 ? cues[activeIndex] : null} mode={mode} />}
           />
         </div>
 
-        <aside className="flex h-[50vh] flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 lg:h-[min(70vh,560px)]">
-          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5">
-            <h2 className="text-sm font-semibold text-gray-900">Phụ đề</h2>
-            <button
-              type="button"
-              onClick={cycleMode}
-              title="Đổi chế độ phụ đề"
-              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ring-1 ring-gray-300 hover:bg-gray-50"
-            >
-              <span className="rounded bg-gray-800 px-1 text-[10px] leading-4 text-white">CC</span>
-              {CC_LABEL[mode]}
-            </button>
-          </div>
-          <TranscriptPanel cues={cues} activeIndex={activeIndex} mode={mode} onSelect={seekToCue} />
-        </aside>
+        {subtitlesLocked ? (
+          <aside
+            className={`flex flex-col items-center justify-center gap-2 rounded-xl bg-white p-6 text-center ring-1 ring-gray-200 ${audioOnly ? "" : "lg:h-[min(70vh,560px)]"}`}
+          >
+            <span aria-hidden className="text-3xl">🎧</span>
+            <h2 className="text-sm font-semibold text-gray-900">Phụ đề đang ẩn</h2>
+            <p className="text-sm text-gray-600">
+              Nghe {audioOnly ? "bài" : "video"} và trả lời câu hỏi bên dưới. Phụ đề và lời thoại sẽ mở sau khi bạn nộp bài.
+            </p>
+          </aside>
+        ) : (
+          <aside className="flex h-[50vh] flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 lg:h-[min(70vh,560px)]">
+            <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5">
+              <h2 className="text-sm font-semibold text-gray-900">Phụ đề</h2>
+              <button
+                type="button"
+                onClick={cycleMode}
+                title="Đổi chế độ phụ đề"
+                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ring-1 ring-gray-300 hover:bg-gray-50"
+              >
+                <span className="rounded bg-gray-800 px-1 text-[10px] leading-4 text-white">CC</span>
+                {CC_LABEL[mode]}
+              </button>
+            </div>
+            <TranscriptPanel cues={cues} activeIndex={activeIndex} mode={mode} onSelect={seekToCue} />
+          </aside>
+        )}
       </div>
     </WordLookupProvider>
   );

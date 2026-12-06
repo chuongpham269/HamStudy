@@ -2,7 +2,7 @@
 import { Types } from "mongoose";
 import { connection } from "next/server";
 import { connectDB } from "@/lib/db";
-import { endOfTodayVN } from "@/lib/flashcards";
+import { dueTodayFilter } from "@/lib/flashcards";
 import { addDays, currentStreak, vnDate } from "@/lib/streak";
 import { Card, DailyStat, Deck, Result, User } from "@/models";
 
@@ -16,6 +16,11 @@ export type DayActivity = {
   reviewCount: number;
   examCount: number;
   speakingCount: number;
+  writingCount: number;
+  /** Lessons that counted towards goals (items.*). */
+  lessons: number;
+  /** Heartbeat study minutes on learning pages (minutes.*); does not keep the streak. */
+  studyMin: number;
 };
 
 export type DashboardStats = {
@@ -47,7 +52,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
   const today = vnDate();
   const from30 = addDays(today, -29);
   const from7 = addDays(today, -6);
-  const dueBefore = endOfTodayVN();
+  const due = dueTodayFilter();
 
   const [user, deckDocs, cardsByDeck, days, examsCompleted, bySkill, dueByDeck, dueWords] = await Promise.all([
     User.findById(uid).select("streakCount lastActiveDate").lean(),
@@ -57,7 +62,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
       { $group: { _id: { deckId: "$deckId", status: "$status" }, count: { $sum: 1 } } },
     ]),
     DailyStat.find({ userId: uid, date: { $gte: from30, $lte: today } })
-      .select("date watchMin readMin reviewCount examCount speakingCount")
+      .select("date watchMin readMin reviewCount examCount speakingCount writingCount minutes items")
       .lean(),
     Result.countDocuments({ userId: uid, kind: "EXAM" }),
     Result.aggregate<{ _id: string; avg: number; count: number }>([
@@ -68,10 +73,10 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
       { $sort: { _id: 1 } },
     ]),
     Card.aggregate<{ _id: Types.ObjectId; count: number }>([
-      { $match: { userId: uid, "fsrs.due": { $lte: dueBefore } } },
+      { $match: { userId: uid, ...due } },
       { $group: { _id: "$deckId", count: { $sum: 1 } } },
     ]),
-    Card.find({ userId: uid, "fsrs.due": { $lte: dueBefore } })
+    Card.find({ userId: uid, ...due })
       .sort({ "fsrs.due": 1 })
       .limit(12)
       .select("headword snapshot.meaningVi deckId")
@@ -96,6 +101,8 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
   });
 
   // 30-day activity with missing days filled in.
+  const sumValues = (o: unknown) =>
+    Object.values((o ?? {}) as Record<string, unknown>).reduce<number>((n, v) => n + (typeof v === "number" ? v : 0), 0);
   const byDate = new Map(days.map((d) => [d.date, d]));
   const activity30: DayActivity[] = Array.from({ length: 30 }, (_, i) => {
     const date = addDays(from30, i);
@@ -107,6 +114,9 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
       reviewCount: d?.reviewCount ?? 0,
       examCount: d?.examCount ?? 0,
       speakingCount: d?.speakingCount ?? 0,
+      writingCount: d?.writingCount ?? 0,
+      lessons: sumValues(d?.items),
+      studyMin: Math.floor(sumValues(d?.minutes)),
     };
   });
   const sumMinutes = (list: DayActivity[]) => ({

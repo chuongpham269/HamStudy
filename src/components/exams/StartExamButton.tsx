@@ -3,7 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function StartExamButton({ examId, resume }: { examId: string; resume: boolean }) {
+export function StartExamButton({
+  examId,
+  resume,
+  inline = false,
+  label,
+}: {
+  examId: string;
+  resume: boolean;
+  /** The attempt is shown on the current page (refresh) instead of the take page. */
+  inline?: boolean;
+  label?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -19,7 +30,8 @@ export function StartExamButton({ examId, resume }: { examId: string; resume: bo
         setBusy(false);
         return;
       }
-      router.push(`/exams/${examId}/take`);
+      if (inline) router.refresh();
+      else router.push(`/exams/${examId}/take`);
     } catch {
       setError("Không bắt đầu được bài thi.");
       setBusy(false);
@@ -34,7 +46,7 @@ export function StartExamButton({ examId, resume }: { examId: string; resume: bo
         disabled={busy}
         className="w-full rounded-xl bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
       >
-        {busy ? "Đang chuẩn bị..." : resume ? "Tiếp tục làm bài" : "Bắt đầu"}
+        {busy ? "Đang chuẩn bị..." : resume ? "Tiếp tục làm bài" : (label ?? "Bắt đầu")}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-600">

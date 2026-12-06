@@ -9,7 +9,7 @@ import { listSkillItems, skillProgressByLevel } from "@/lib/catalog";
 import { isLevel, SKILL_LABEL, SKILL_SLUGS, type LessonSkill } from "@/lib/taxonomy";
 
 const INTRO: Record<LessonSkill, string> = {
-  LISTENING: "Nghe hội thoại có phụ đề, sau đó làm bài luyện nghe.",
+  LISTENING: "Nghe hội thoại (chỉ âm thanh) và trả lời câu hỏi ngay bên dưới; lời thoại mở sau khi bạn nộp bài.",
   SPEAKING: "Chọn chủ đề, ghi âm câu trả lời và nhận nhận xét từ AI.",
   READING: "Đọc bài theo cấp độ (bấm vào từ để tra nghĩa) và làm đề đọc hiểu.",
   WRITING: "Viết theo đề bài, AI chấm theo 4 tiêu chí và gợi ý sửa lỗi.",

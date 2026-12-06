@@ -20,3 +20,4 @@ export * from "./OtpCode";
 export * from "./GoalPlan";
 export * from "./GoalOverride";
 export * from "./NonWord";
+export * from "./ReviewLog";

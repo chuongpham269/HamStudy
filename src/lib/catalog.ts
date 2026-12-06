@@ -6,7 +6,7 @@ import { isValidObjectId, Types, type PipelineStage } from "mongoose";
 import { connection } from "next/server";
 import { parseYouTubeId } from "@/lib/courses";
 import { connectDB } from "@/lib/db";
-import { vnDate, type ActivityKind } from "@/lib/goals";
+import { ACTIVITY_KINDS, vnDate, type ActivityKind } from "@/lib/goals";
 import { addDailyStat } from "@/lib/stats";
 import { LEVELS, type Level, type LessonSkill } from "@/lib/taxonomy";
 import { Exam, Lesson, LessonProgress, Result, SpeakingTopic, WritingPrompt } from "@/models";
@@ -98,9 +98,12 @@ export type SkillItem = {
   href: string;
   /** Short description: question count, word range, prompt excerpt... */
   meta: string;
-  kind: "LESSON" | "EXAM" | "WRITING" | "SPEAKING";
+  /** LISTENING_QUIZ: a video lesson with its listening questions underneath. */
+  kind: "LESSON" | "EXAM" | "LISTENING_QUIZ" | "WRITING" | "SPEAKING";
   done: boolean;
 };
+
+type ExamItem = SkillItem & { lessonId: string | null; questionCount: number };
 
 /** Lessons under Kỹ năng for a skill (speaking/writing tasks live elsewhere). */
 export function listSkillLessons(userId: string, skill: LessonSkill, level?: Level) {
@@ -114,13 +117,20 @@ async function doneRefIds(userId: string, kind: "EXAM" | "WRITING" | "SPEAKING",
 }
 
 /** Multiple-choice practice exams for a skill; exams without a level appear at every level. */
-export async function listSkillExams(userId: string, skill: "LISTENING" | "READING" | "GRAMMAR", level?: Level): Promise<SkillItem[]> {
+export async function listSkillExams(userId: string, skill: "LISTENING" | "READING" | "GRAMMAR", level?: Level): Promise<ExamItem[]> {
   await connection();
   await connectDB();
-  const exams = await Exam.aggregate<{ _id: Types.ObjectId; title: string; level?: string; durationMin: number; questionCount: number }>([
+  const exams = await Exam.aggregate<{
+    _id: Types.ObjectId;
+    title: string;
+    level?: string;
+    durationMin: number;
+    questionCount: number;
+    lessonId?: Types.ObjectId;
+  }>([
     { $match: { skill, ...(level ? { $or: [{ level }, { level: { $exists: false } }] } : {}) } },
     { $sort: { level: 1, createdAt: 1 } },
-    { $project: { title: 1, level: 1, durationMin: 1, questionCount: { $size: { $ifNull: ["$questions", []] } } } },
+    { $project: { title: 1, level: 1, durationMin: 1, lessonId: 1, questionCount: { $size: { $ifNull: ["$questions", []] } } } },
   ]);
   const done = await doneRefIds(userId, "EXAM", exams.map((e) => e._id));
   return exams.map((e) => ({
@@ -131,7 +141,68 @@ export async function listSkillExams(userId: string, skill: "LISTENING" | "READI
     meta: `${e.questionCount} câu · ${e.durationMin} phút`,
     kind: "EXAM",
     done: done.has(String(e._id)),
+    lessonId: e.lessonId ? String(e.lessonId) : null,
+    questionCount: e.questionCount,
   }));
+}
+
+const toSkillItem = (e: ExamItem): SkillItem => ({
+  id: e.id,
+  title: e.title,
+  level: e.level,
+  href: e.href,
+  meta: e.meta,
+  kind: e.kind,
+  done: e.done,
+});
+
+function lessonItem(l: CatalogLesson): SkillItem {
+  return {
+    id: l.id,
+    title: l.title,
+    level: l.level,
+    href: `/lessons/${l.id}`,
+    // Skills lists only: video lessons there are audio-only listening practice.
+    meta: l.lessonType === "VIDEO" ? `Bài nghe${l.durationMin ? ` · ${l.durationMin} phút` : ""}` : l.lessonType === "GRAMMAR" ? "Bài ngữ pháp" : "Bài đọc",
+    kind: "LESSON",
+    done: l.done,
+  };
+}
+
+/**
+ * Listening: an exam attached to a listening lesson is listed as that lesson
+ * (one card, done once the questions are submitted). Unattached exams stay
+ * separate practice cards; films under Giải trí are never merged.
+ */
+async function mergeListening(lessons: SkillItem[], exams: ExamItem[], level?: Level): Promise<SkillItem[]> {
+  const byId = new Map(lessons.map((l) => [l.id, l]));
+  // Attached to a listening lesson of another level: listed there, with it.
+  const elsewhere = level
+    ? new Set(
+        (
+          await Lesson.find({
+            _id: { $in: exams.flatMap((e) => (e.lessonId && !byId.has(e.lessonId) ? [e.lessonId] : [])) },
+            section: "SKILLS",
+            skill: "LISTENING",
+          })
+            .select("_id")
+            .lean()
+        ).map((l) => String(l._id))
+      )
+    : new Set<string>();
+
+  const standalone: SkillItem[] = [];
+  for (const e of exams) {
+    const lesson = e.lessonId ? byId.get(e.lessonId) : undefined;
+    if (!lesson) {
+      if (!e.lessonId || !elsewhere.has(e.lessonId)) standalone.push(toSkillItem(e));
+      continue;
+    }
+    lesson.kind = "LISTENING_QUIZ";
+    lesson.meta = `${lesson.meta} · ${e.questionCount} câu hỏi`;
+    lesson.done = e.done;
+  }
+  return [...lessons, ...standalone];
 }
 
 export async function listWritingPrompts(userId: string, level?: Level): Promise<SkillItem[]> {
@@ -172,18 +243,7 @@ export async function listSpeakingTopics(userId: string, level?: Level): Promise
 
 /** Everything listed under one skill at one level (or all levels). */
 export async function listSkillItems(userId: string, skill: LessonSkill, level?: Level): Promise<SkillItem[]> {
-  const lessonsAsItems = async () =>
-    (await listSkillLessons(userId, skill, level)).map(
-      (l): SkillItem => ({
-        id: l.id,
-        title: l.title,
-        level: l.level,
-        href: `/lessons/${l.id}`,
-        meta: l.lessonType === "VIDEO" ? `Video${l.durationMin ? ` · ${l.durationMin} phút` : ""}` : l.lessonType === "GRAMMAR" ? "Bài ngữ pháp" : "Bài đọc",
-        kind: "LESSON",
-        done: l.done,
-      })
-    );
+  const lessonsAsItems = async () => (await listSkillLessons(userId, skill, level)).map(lessonItem);
   switch (skill) {
     case "WRITING":
       return listWritingPrompts(userId, level);
@@ -191,7 +251,8 @@ export async function listSkillItems(userId: string, skill: LessonSkill, level?:
       return listSpeakingTopics(userId, level);
     default: {
       const [lessons, exams] = await Promise.all([lessonsAsItems(), listSkillExams(userId, skill, level)]);
-      return [...lessons, ...exams];
+      if (skill === "LISTENING") return mergeListening(lessons, exams, level);
+      return [...lessons, ...exams.map(toSkillItem)];
     }
   }
 }
@@ -217,27 +278,54 @@ export async function skillProgressByLevel(userId: string, skill: LessonSkill): 
 
 // ---------- progress ----------
 
-/** Record that the learner opened a lesson (counts as "đã học"). */
-/**
- * Mark the lesson opened. The first open of each (VN) day also counts one
- * lesson of `activity` towards that day's goals.
- */
-export async function recordLessonView(userId: string, lessonId: string, activity?: ActivityKind) {
+/** Goal activity a lesson counts towards. */
+export function lessonActivity(lesson: { section?: string | null; skill?: string | null }): ActivityKind {
+  if (lesson.section === "ENTERTAINMENT") return "ENTERTAINMENT";
+  return (ACTIVITY_KINDS as readonly string[]).includes(lesson.skill ?? "") ? (lesson.skill as ActivityKind) : "READING";
+}
+
+/** Record that the learner opened a lesson (marks it "đã học" in the catalog). */
+export async function recordLessonView(userId: string, lessonId: string) {
   if (!isValidObjectId(lessonId)) return;
   await connectDB();
-  const now = new Date();
-  const before = await LessonProgress.findOneAndUpdate(
-    { userId, lessonId },
-    { $set: { lastViewedAt: now } },
-    { upsert: true, returnDocument: "before" }
+  await LessonProgress.updateOne({ userId, lessonId }, { $set: { lastViewedAt: new Date() } }, { upsert: true }).catch((err) => {
+    if ((err as { code?: number }).code !== 11000) throw err; // a parallel request created it
+  });
+}
+
+// Visible-tab heartbeats (one per ~30s) a lesson needs in a day before it
+// counts as one lesson towards the goals: about 2 minutes of study.
+export const LESSON_COUNT_PINGS = 4;
+
+/**
+ * Credit one heartbeat of study time to a lesson the learner has opened.
+ * Once it reaches LESSON_COUNT_PINGS in a (VN) day, the lesson counts once
+ * for that day towards the goals of its activity.
+ */
+export async function creditLessonTime(userId: string, lessonId: string) {
+  if (!isValidObjectId(lessonId)) return;
+  await connectDB();
+  const today = vnDate();
+  // Start a new day's tally; rows only exist for lessons the learner opened.
+  await LessonProgress.updateOne(
+    { userId, lessonId, activeDate: { $ne: today } },
+    { $set: { activeDate: today, activePings: 0 } }
+  );
+  const row = await LessonProgress.findOneAndUpdate(
+    { userId, lessonId, activeDate: today },
+    { $inc: { activePings: 1 } },
+    { returnDocument: "after" }
   )
-    .select("lastViewedAt")
-    .lean()
-    .catch((err) => {
-      if ((err as { code?: number }).code !== 11000) throw err;
-      return undefined; // a parallel request created it and counts the view
-    });
-  if (activity && before !== undefined && (!before || vnDate(before.lastViewedAt) !== vnDate(now))) {
-    await addDailyStat(userId, `items.${activity}`);
-  }
+    .select("activePings countedDate")
+    .lean();
+  if (!row || (row.activePings ?? 0) < LESSON_COUNT_PINGS || row.countedDate === today) return;
+
+  // Claim today's count atomically so a lesson counts at most once per day.
+  const claimed = await LessonProgress.updateOne(
+    { userId, lessonId, countedDate: { $ne: today } },
+    { $set: { countedDate: today } }
+  );
+  if (!claimed.modifiedCount) return;
+  const lesson = await Lesson.findById(lessonId).select("section skill").lean();
+  if (lesson) await addDailyStat(userId, `items.${lessonActivity(lesson)}`);
 }

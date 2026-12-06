@@ -12,6 +12,7 @@ import {
   validateCues,
   type CueBuild,
 } from "@/lib/lesson-cues";
+import { readUtf8 } from "@/lib/text-file";
 
 type Cue = { startMs: number; endMs: number; en: string; vi?: string };
 
@@ -64,7 +65,7 @@ function Warnings({ build }: { build: CueBuild | null }) {
 async function readSrtFile(file: File): Promise<string> {
   if (!file.name.toLowerCase().endsWith(".srt")) throw new Error(`"${file.name}" không phải file .srt.`);
   if (file.size > SRT_MAX_BYTES) throw new Error(`"${file.name}" vượt quá 2MB.`);
-  return file.text();
+  return readUtf8(file);
 }
 
 export function CuesManager({
@@ -89,6 +90,8 @@ export function CuesManager({
   const [viText, setViText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Bumped after a save so the file inputs remount empty.
+  const [inputsKey, setInputsKey] = useState(0);
 
   const textBuild = useMemo(
     () => (mode === "text" && enText.trim() ? buildCuesFromParagraphs(enText, viText) : null),
@@ -142,6 +145,7 @@ export function CuesManager({
       setEnFile(null);
       setViFile(null);
       setSrtBuild(null);
+      setInputsKey((k) => k + 1);
       setEnText("");
       setViText("");
       router.refresh();
@@ -156,6 +160,7 @@ export function CuesManager({
     <label className="block rounded-lg border border-dashed border-gray-300 p-3 text-sm hover:bg-gray-50">
       <span className="font-medium text-gray-700">{label}</span>
       <input
+        key={inputsKey}
         type="file"
         accept=".srt"
         onChange={(e) => void pickSrt(which, e.target.files?.[0] ?? null)}

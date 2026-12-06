@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { CSV_COLUMNS, CSV_MAX_BYTES, csvToQuestions, type CsvImportResult } from "@/lib/exam-questions";
+import { readUtf8 } from "@/lib/text-file";
 
 type Report = { imported: number; total: number; errors: CsvImportResult["errors"] };
 
@@ -23,7 +25,8 @@ function ErrorList({ errors }: { errors: CsvImportResult["errors"] }) {
   );
 }
 
-export function CsvImport({ examId }: { examId: string }) {
+/** hasUnsavedEdits: the question editor below has changes that an import would discard. */
+export function CsvImport({ examId, hasUnsavedEdits = false }: { examId: string; hasUnsavedEdits?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [file, setFile] = useState<File | null>(null);
@@ -31,6 +34,9 @@ export function CsvImport({ examId }: { examId: string }) {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  // Bumped after an import so the file input remounts empty.
+  const [inputKey, setInputKey] = useState(0);
 
   async function pick(f: File | null) {
     setFile(f);
@@ -40,11 +46,16 @@ export function CsvImport({ examId }: { examId: string }) {
     if (!f) return;
     if (!f.name.toLowerCase().endsWith(".csv")) return setError("File phải có đuôi .csv.");
     if (f.size > CSV_MAX_BYTES) return setError("File CSV tối đa 2MB.");
-    setPreview(csvToQuestions(await f.text()));
+    try {
+      setPreview(csvToQuestions(await readUtf8(f)));
+    } catch (err) {
+      setError((err as Error).message);
+    }
   }
 
   async function upload() {
     if (!file) return;
+    setConfirmOpen(false);
     setBusy(true);
     setError("");
     try {
@@ -56,6 +67,7 @@ export function CsvImport({ examId }: { examId: string }) {
       setReport(data);
       setPreview(null);
       setFile(null);
+      setInputKey((k) => k + 1);
       toast.show(`Đã nhập ${data.imported} câu hỏi`);
       router.refresh();
     } catch (err) {
@@ -76,6 +88,7 @@ export function CsvImport({ examId }: { examId: string }) {
       </div>
 
       <input
+        key={inputKey}
         type="file"
         accept=".csv,text/csv"
         onChange={(e) => void pick(e.target.files?.[0] ?? null)}
@@ -97,7 +110,7 @@ export function CsvImport({ examId }: { examId: string }) {
           <ErrorList errors={preview.errors} />
           <button
             type="button"
-            onClick={upload}
+            onClick={() => (hasUnsavedEdits ? setConfirmOpen(true) : void upload())}
             disabled={busy || !preview.questions.length}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
@@ -114,6 +127,16 @@ export function CsvImport({ examId }: { examId: string }) {
           <ErrorList errors={report.errors} />
         </div>
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Bỏ các thay đổi chưa lưu?"
+        message="Bạn đang sửa câu hỏi bên dưới mà chưa lưu. Nhập CSV sẽ tải lại danh sách câu hỏi và các thay đổi đó sẽ mất. Hãy bấm “Lưu câu hỏi” trước nếu muốn giữ."
+        confirmLabel="Vẫn nhập"
+        danger
+        busy={busy}
+        onConfirm={() => void upload()}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </section>
   );
 }

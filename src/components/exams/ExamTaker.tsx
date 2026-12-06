@@ -25,12 +25,15 @@ export function ExamTaker({
   title,
   data,
   afterSubmitHref,
+  inline = false,
 }: {
   examId: string;
   title: string;
   data: TakeData;
   /** Inside a full test: go back to the run page instead of the exam result. */
   afterSubmitHref?: string;
+  /** Shown inside another page (e.g. under a lesson video): refresh it after submitting. */
+  inline?: boolean;
 }) {
   const router = useRouter();
   const questions = data.questions;
@@ -81,14 +84,15 @@ export function ExamTaker({
       const res = await fetch(`/api/exams/${examId}/submit`, { method: "POST" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error);
-      router.replace(afterSubmitHref ?? `/exams/${examId}/result/${body.attemptId}`);
+      if (inline) router.refresh();
+      else router.replace(afterSubmitHref ?? `/exams/${examId}/result/${body.attemptId}`);
     } catch (err) {
       submitted.current = false;
       setSubmitting(false);
       setConfirmOpen(false);
       setSubmitError((err as Error).message || "Nộp bài thất bại. Vui lòng thử lại.");
     }
-  }, [afterSubmitHref, examId, router, saveNow]);
+  }, [afterSubmitHref, examId, inline, router, saveNow]);
 
   // Countdown from the server deadline (corrected for client clock skew).
   useEffect(() => {

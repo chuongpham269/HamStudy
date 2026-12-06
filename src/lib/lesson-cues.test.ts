@@ -16,6 +16,11 @@ describe("buildCuesFromSrt", () => {
     expect(r.mismatch).toBe(false);
   });
 
+  it("splits blocks separated by whitespace-only blank lines", () => {
+    const text = "1\n00:00:01,000 --> 00:00:02,000\nHello\n \n2\n00:00:03,000 --> 00:00:04,000\nWorld\r\n\t\r\n3\n00:00:05,000 --> 00:00:06,000\nAgain";
+    expect(buildCuesFromSrt(text).cues.map((c) => c.en)).toEqual(["Hello", "World", "Again"]);
+  });
+
   it("flags a different number of EN and VI lines", () => {
     const r = buildCuesFromSrt(srt(["A", "B", "C"]), srt(["X", "Y"]));
     expect(r).toMatchObject({ enCount: 3, viCount: 2, mismatch: true });

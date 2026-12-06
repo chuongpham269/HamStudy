@@ -8,8 +8,9 @@ const snapshotSchema = new Schema(
     ipa: { type: String },
     pos: { type: String },
     meaningVi: { type: String },
-    // First example sentence of the entry's first sense.
+    // First example sentence and English definition of the entry's first sense.
     example: { type: String },
+    definitionEn: { type: String },
     audioUrl: { type: String },
   },
   { _id: false }

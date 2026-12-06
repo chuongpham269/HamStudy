@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { MAX_QUESTIONS, questionsSchema } from "@/lib/exam-questions";
@@ -29,10 +29,13 @@ export function QuestionEditor({
   examId,
   initial,
   submissionCount,
+  onDirtyChange,
 }: {
   examId: string;
   initial: EditableQuestion[];
   submissionCount: number;
+  /** Told whenever the editor gains or loses unsaved changes. */
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -42,6 +45,8 @@ export function QuestionEditor({
   const [formError, setFormError] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const update = (uid: string, patch: Partial<Row>) => {
     setRows((rs) => rs.map((r) => (r.uid === uid ? { ...r, ...patch } : r)));

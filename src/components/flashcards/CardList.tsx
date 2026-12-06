@@ -107,7 +107,7 @@ export function CardList({
     return (
       <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-gray-200">
         <p className="font-medium text-gray-900">Deck này chưa có từ nào</p>
-        <p className="mt-1 text-sm text-gray-500">Bấm vào một từ trong phụ đề bài học để lưu vào deck.</p>
+        <p className="mt-1 text-sm text-gray-500">Bấm “Thêm từ” để nhập từ vựng, hoặc bấm vào một từ trong bài học để lưu vào deck.</p>
       </div>
     );
   }
@@ -183,7 +183,7 @@ export function CardList({
                   {c.pos && <span className="rounded bg-gray-100 px-1.5 text-xs text-gray-600">{c.pos}</span>}
                 </div>
                 <p className="mt-0.5 text-sm text-gray-700">
-                  {c.meaningVi ?? <span className="text-gray-400">Chưa có nghĩa</span>}
+                  {c.meaningVi ?? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Chưa có nghĩa</span>}
                 </p>
                 {c.contextSentence && (
                   <p className="mt-1 truncate text-xs italic text-gray-500">“{c.contextSentence}”</p>

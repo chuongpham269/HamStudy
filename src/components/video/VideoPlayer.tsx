@@ -22,9 +22,11 @@ type Props = {
   /** Rendered on top of the video (e.g. subtitles). */
   overlay?: React.ReactNode;
   onPlayingChange?: (playing: boolean) => void;
+  /** Listening practice: play a media file without showing any picture. */
+  audioOnly?: boolean;
 };
 
-export function VideoPlayer({ source, ref, overlay, onPlayingChange }: Props) {
+export function VideoPlayer({ source, ref, overlay, onPlayingChange, audioOnly = false }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const ytHostRef = useRef<HTMLDivElement>(null);
   const ytRef = useRef<YTPlayer | null>(null);
@@ -156,9 +158,23 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange }: Props) {
     }
   }
 
+  // Audio only (file sources; a YouTube player must stay visible under its terms).
+  const hidePicture = audioOnly && source.kind === "FILE";
+
   return (
     <div>
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+      <div
+        className={
+          hidePicture
+            ? "relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-blue-50 px-4 py-6 ring-1 ring-blue-100"
+            : "relative aspect-video w-full overflow-hidden rounded-xl bg-black"
+        }
+      >
+        {hidePicture && (
+          <span aria-hidden className="text-3xl">
+            🎧
+          </span>
+        )}
         {source.kind === "FILE" ? (
           <video
             ref={attachVideo}
@@ -166,7 +182,7 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange }: Props) {
             controls
             playsInline
             preload="metadata"
-            className="h-full w-full"
+            className={hidePicture ? "h-12 min-w-0 flex-1" : "h-full w-full"}
             onPlay={() => updatePlaying(true)}
             onPause={() => updatePlaying(false)}
             onEnded={() => updatePlaying(false)}
@@ -184,11 +200,14 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange }: Props) {
           </div>
         )}
         {error && (
-          <div role="alert" className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-white">
-            {error}
+          <div
+            role="alert"
+            className={`absolute inset-0 flex items-center justify-center p-4 text-center text-sm ${hidePicture ? "bg-red-50 text-red-700" : "text-white"}`}
+          >
+            {hidePicture ? error.replace("video", "bài nghe") : error}
           </div>
         )}
-        {!error && overlay}
+        {!error && !hidePicture && overlay}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

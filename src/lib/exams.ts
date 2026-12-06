@@ -30,10 +30,13 @@ export type ExamSummary = {
   skill: ExamSkill;
   durationMin: number;
   questionCount: number;
+  /** Video lesson the questions belong to (listening exams shown under that lesson). */
+  lessonId: string | null;
 };
 
 const summaryProject = {
   title: 1,
+  lessonId: 1,
   type: 1,
   skill: 1,
   durationMin: 1,
@@ -48,7 +51,13 @@ function toSummary(e: Record<string, unknown>): ExamSummary {
     skill: e.skill as ExamSkill,
     durationMin: Number(e.durationMin),
     questionCount: Number(e.questionCount),
+    lessonId: e.lessonId ? String(e.lessonId) : null,
   };
+}
+
+/** Lesson page of a listening exam that is attached to a video lesson. */
+export function lessonHrefOf(exam: ExamSummary): string | null {
+  return exam.skill === "LISTENING" && exam.lessonId ? `/lessons/${exam.lessonId}` : null;
 }
 
 /** Exam list without loading question bodies (count via $size). */
@@ -214,17 +223,18 @@ async function finalizeAttempt(userId: string, attemptId: Types.ObjectId) {
     .lean();
   if (!attempt) return;
 
-  const exam = await Exam.findById(attempt.examId).select("type skill questions._id questions.correctIndex").lean();
-  if (!exam) return;
-
-  const graded = gradeAnswers(exam.questions ?? [], attempt.answers ?? []);
-  const { config } = await loadScoringConfig();
-  const score = scoreExam(
-    { type: exam.type as ExamType, skill: exam.skill as ExamSkill, correct: graded.correct, total: graded.total },
-    config
-  );
-
   try {
+    // Deleting an exam deletes its attempts too, so a missing exam needs no result.
+    const exam = await Exam.findById(attempt.examId).select("type skill questions._id questions.correctIndex").lean();
+    if (!exam) return;
+
+    const graded = gradeAnswers(exam.questions ?? [], attempt.answers ?? []);
+    const { config } = await loadScoringConfig();
+    const score = scoreExam(
+      { type: exam.type as ExamType, skill: exam.skill as ExamSkill, correct: graded.correct, total: graded.total },
+      config
+    );
+
     await Result.create({
       userId,
       kind: "EXAM",
@@ -243,6 +253,11 @@ async function finalizeAttempt(userId: string, attemptId: Types.ObjectId) {
     });
   } catch (err) {
     if ((err as { code?: number }).code === 11000) return; // already recorded
+    // Grading failed: reopen the attempt so a retry (submit again, or the next
+    // visit once the deadline passed) grades it instead of leaving no result.
+    await Attempt.updateOne({ _id: attempt._id, userId, status: "SUBMITTED" }, { $set: { status: "IN_PROGRESS" } }).catch((e) =>
+      console.error("reopen attempt failed", e)
+    );
     throw err;
   }
   await addDailyStat(userId, "examCount", 1);
@@ -327,5 +342,38 @@ export async function getExamResult(userId: string, attemptId: string): Promise<
           ...(q.explanation ? { explanation: q.explanation } : {}),
         };
       }),
+  };
+}
+
+export type LessonQuiz = {
+  exam: ExamSummary;
+  /** In-progress attempt, if any. */
+  active: TakeData | null;
+  /** Most recent submitted attempt. */
+  last: { attemptId: string; correct: number; total: number } | null;
+};
+
+/** The listening exam attached to a video lesson, with the learner's attempt state. */
+export async function getLessonQuiz(userId: string, lessonId: string): Promise<LessonQuiz | null> {
+  if (!isValidObjectId(lessonId)) return null;
+  await connection();
+  await connectDB();
+  const linked = await Exam.findOne({ lessonId, skill: "LISTENING" }).select("_id").lean();
+  if (!linked) return null;
+  const exam = await getExamSummary(String(linked._id));
+  if (!exam || !exam.questionCount) return null;
+  // Grades an attempt whose time ran out, so it shows up as the last result.
+  const attempt = await getActiveAttempt(userId, exam.id);
+  const result = await Result.findOne({ userId, kind: "EXAM", refId: linked._id })
+    .sort({ createdAt: -1 })
+    .select("attemptId feedback")
+    .lean();
+  const feedback = (result?.feedback ?? {}) as { correct?: number; total?: number };
+  return {
+    exam,
+    active: attempt && "active" in attempt ? attempt.active : null,
+    last: result?.attemptId
+      ? { attemptId: String(result.attemptId), correct: feedback.correct ?? 0, total: feedback.total ?? exam.questionCount }
+      : null,
   };
 }

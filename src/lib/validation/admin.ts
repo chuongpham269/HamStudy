@@ -35,6 +35,9 @@ export const examMetaSchema = z.object({
     .max(300, { error: "Thời gian từ 1 đến 300 phút." }),
   // Empty = shown at every level on the Skills pages.
   level: z.union([z.enum(LEVELS), z.literal("")], { error: "Cấp độ không hợp lệ." }).optional(),
+  // Listening exams: the video lesson whose questions these are ("" = none).
+  // Omitted = leave the current link unchanged.
+  lessonId: z.union([z.string().regex(/^[a-f\d]{24}$/i), z.literal("")], { error: "Bài nghe không hợp lệ." }).optional(),
 });
 export type ExamMeta = z.infer<typeof examMetaSchema>;
 

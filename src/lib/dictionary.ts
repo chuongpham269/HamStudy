@@ -2,7 +2,7 @@
 // by AI (Gemini or Groq, see lib/ai-json.ts; full structure: IPA, senses with Vietnamese meaning, English
 // definition and two examples) and saved, so later lookups skip the AI.
 import { connectDB } from "@/lib/db";
-import { lemmatize, normalizeWord } from "@/lib/lemma";
+import { isPhrase, lemmatize, normalizeTerm, normalizeWord } from "@/lib/lemma";
 import {
   AI_RESPONSE_SCHEMA,
   aiWordSchema,
@@ -34,11 +34,12 @@ export type LookupResult =
 
 function entryPrompt(lemma: string, clicked: string) {
   return [
-    `You are an English–Vietnamese learner's dictionary. Build the entry for the English word "${lemma}"`,
+    `You are an English–Vietnamese learner's dictionary. Build the entry for the English ${isPhrase(lemma) ? "phrase" : "word"} "${lemma}"`,
     clicked !== lemma ? ` (the learner clicked the form "${clicked}")` : "",
     ".\nReturn one JSON object only, with this shape:",
     '\n{"isWord": true, "lemma": "...", "ipa": "/.../", "senses": [{"pos": "noun", "meaningVi": "...", "definitionEn": "...", "examples": [{"en": "...", "vi": "..."}, {"en": "...", "vi": "..."}]}]}',
-    '\n- If it is not a real English word (typo, random letters, a name with no dictionary meaning), return {"isWord": false}.',
+    '\n- If it is not a real English word or phrase (typo, random letters, a name with no dictionary meaning), return {"isWord": false}.',
+    '\n- For a phrase (phrasal verb, idiom, collocation) keep the phrase as the lemma; use pos "phrasal verb" or "idiom" where it fits.',
     "\n- lemma = the dictionary base form (lowercase); ipa = General American IPA wrapped in slashes.",
     "\n- senses: 1 to 4 most common senses, most common first. pos = English part of speech (noun, verb, adjective, adverb...);",
     " meaningVi = short natural Vietnamese meaning (a few words); definitionEn = one simple English definition (CEFR B1);",
@@ -102,8 +103,8 @@ async function findStored(word: string, lemma: string): Promise<WordDoc | null> 
 
 /** Save a generated entry; returns the stored document. */
 async function saveGenerated(existing: WordDoc | null, ai: Extract<ReturnType<typeof aiWordSchema.parse>, { isWord: true }>, clicked: string, lemma: string) {
-  const headword = existing?.headword ?? normalizeWord(ai.lemma) ?? lemma;
-  const forms = [...new Set([clicked, lemma, normalizeWord(ai.lemma)].filter((f): f is string => !!f && f !== headword))];
+  const headword = existing?.headword ?? normalizeTerm(ai.lemma) ?? lemma;
+  const forms = [...new Set([clicked, lemma, normalizeTerm(ai.lemma)].filter((f): f is string => !!f && f !== headword))];
   const senses = ai.senses;
   const set: Record<string, unknown> = { senses, schemaVersion: WORD_SCHEMA_VERSION, ipa: normalizeIpa(ai.ipa) };
   // Curated (verified) words keep their own flat fields; only the full senses are added.
@@ -111,7 +112,7 @@ async function saveGenerated(existing: WordDoc | null, ai: Extract<ReturnType<ty
 
   const update = {
     $set: set,
-    $setOnInsert: { lemma: normalizeWord(ai.lemma) ?? lemma, source: "AI", verified: false },
+    $setOnInsert: { lemma: normalizeTerm(ai.lemma) ?? lemma, source: "AI", verified: false },
     ...(forms.length ? { $addToSet: { forms: { $each: forms } } } : {}),
   };
   const filter = existing ? { _id: existing._id } : { headword };
@@ -173,9 +174,10 @@ function legacyEntry(doc: WordDoc): WordEntry {
 
 /** Look up a clicked word. */
 export async function lookupWord(raw: string): Promise<LookupResult> {
-  const word = normalizeWord(raw);
+  // Clicked words are single words; typed terms may be short phrases (not lemmatised).
+  const word = normalizeWord(raw) ?? normalizeTerm(raw);
   if (!word) return { status: "notword" };
-  const lemma = lemmatize(word);
+  const lemma = isPhrase(word) ? word : lemmatize(word);
 
   await connectDB();
   const existing = await findStored(word, lemma);

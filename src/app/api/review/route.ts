@@ -2,18 +2,14 @@ import { isValidObjectId } from "mongoose";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { connectDB } from "@/lib/db";
 import { getDeck } from "@/lib/flashcards";
 import { forbiddenOrigin, isSameOrigin, jsonError } from "@/lib/http";
 import { rateLimit } from "@/lib/ratelimit";
-import { reviewCard } from "@/lib/srs";
-import { addDailyStat } from "@/lib/stats";
+import { applyReview, loadQueue, ReviewError } from "@/lib/review";
+import { GRADES } from "@/lib/srs";
 import { MSG } from "@/lib/validation/auth";
-import { Card } from "@/models";
 
-const SESSION_SIZE = 20;
-
-/** Up to 20 due cards of one deck, oldest due first (uses the userId+deckId+fsrs.due index). */
+/** A session of cards to review for one deck, each with the next interval for every grade. */
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return jsonError(401, "Bạn chưa đăng nhập.");
@@ -23,33 +19,21 @@ export async function GET(req: NextRequest) {
   const deck = await getDeck(user.id, deckId);
   if (!deck) return jsonError(404, "Không tìm thấy deck.");
 
-  await connectDB();
-  const cards = await Card.find({ userId: user.id, deckId: deck.id, "fsrs.due": { $lte: new Date() } })
-    .sort({ "fsrs.due": 1 })
-    .limit(SESSION_SIZE)
-    .select("headword snapshot contextSentence")
-    .lean();
-
-  return NextResponse.json({
-    deck: { id: deck.id, name: deck.name },
-    cards: cards.map((c) => ({
-      id: String(c._id),
-      headword: c.headword,
-      ipa: c.snapshot?.ipa ?? undefined,
-      pos: c.snapshot?.pos ?? undefined,
-      meaningVi: c.snapshot?.meaningVi ?? undefined,
-      audioUrl: c.snapshot?.audioUrl ?? undefined,
-      example: c.contextSentence ?? undefined,
-    })),
-  });
+  try {
+    const queue = await loadQueue(user.id, deck.id);
+    return NextResponse.json({ deck: { id: deck.id, name: deck.name }, ...queue });
+  } catch (err) {
+    console.error("review queue failed", err);
+    return jsonError(500, MSG.serverError);
+  }
 }
 
 const reviewSchema = z.object({
   cardId: z.string().refine((v) => isValidObjectId(v)),
-  grade: z.enum(["AGAIN", "GOOD"]),
+  grade: z.enum(GRADES as [string, ...string[]]),
 });
 
-/** Record one review result. */
+/** Record one review result (Again / Hard / Good / Easy). */
 export async function POST(req: Request) {
   if (!isSameOrigin(req)) return forbiddenOrigin();
   const user = await getCurrentUser();
@@ -60,20 +44,13 @@ export async function POST(req: Request) {
 
   const parsed = reviewSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonError(400, "Dữ liệu không hợp lệ.");
-  const { cardId, grade } = parsed.data;
 
-  await connectDB();
-  const card = await Card.findOne({ _id: cardId, userId: user.id }).select("fsrs").lean();
-  if (!card?.fsrs) return jsonError(404, "Không tìm thấy thẻ.");
-
-  const { fsrs, status } = reviewCard(card.fsrs, grade);
-  // Guard on reps so a double submit can't apply the same review twice.
-  const res = await Card.updateOne(
-    { _id: cardId, userId: user.id, "fsrs.reps": card.fsrs.reps ?? 0 },
-    { $set: { fsrs, status } }
-  );
-  if (!res.modifiedCount) return jsonError(409, "Thẻ vừa được cập nhật ở nơi khác.");
-
-  await addDailyStat(user.id, "reviewCount", 1);
-  return NextResponse.json({ status, due: fsrs.due.toISOString() });
+  try {
+    const result = await applyReview(user.id, parsed.data.cardId, parsed.data.grade as (typeof GRADES)[number]);
+    return NextResponse.json(result);
+  } catch (err) {
+    if (err instanceof ReviewError) return jsonError(err.status, err.message);
+    console.error("review failed", err);
+    return jsonError(500, MSG.serverError);
+  }
 }

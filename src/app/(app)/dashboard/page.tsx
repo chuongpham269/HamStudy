@@ -9,6 +9,8 @@ import { TodayGoals } from "@/components/goals/TodayGoals";
 import { getCurrentUser } from "@/lib/auth";
 import { getDashboardStats, type DashboardStats } from "@/lib/dashboard";
 import { getTodayGoals, type GoalDayView } from "@/lib/goal-store";
+import { getReviewStats, type ReviewStats } from "@/lib/review";
+import { ReviewStatsCard } from "@/components/flashcards/ReviewStatsCard";
 
 export const metadata: Metadata = { title: "Bảng điều khiển" };
 
@@ -103,8 +105,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
 
   let stats: DashboardStats | null = null;
   let goals: GoalDayView | null = null;
+  let reviewStats: ReviewStats | null = null;
   try {
-    [stats, goals] = await Promise.all([getDashboardStats(user.id), getTodayGoals(user.id)]);
+    [stats, goals, reviewStats] = await Promise.all([getDashboardStats(user.id), getTodayGoals(user.id), getReviewStats(user.id)]);
   } catch (err) {
     console.error("dashboard stats failed", err);
   }
@@ -182,6 +185,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
             <StreakCalendar activity30={stats.activity30} streak={stats.streak} />
             <DueToday due={stats.dueToday} />
           </div>
+          {reviewStats && <ReviewStatsCard stats={reviewStats} title="Flashcard: thống kê ôn tập" />}
         </div>
       )}
     </>

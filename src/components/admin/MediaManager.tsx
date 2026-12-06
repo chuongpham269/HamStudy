@@ -184,8 +184,9 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
         </p>
       )}
 
+      {/* Keys keep React from reusing the file input as the YouTube text input when switching tabs. */}
       {tab === "file" ? (
-        <div>
+        <div key="file">
           <input ref={inputRef} type="file" accept=".mp4,.mp3,.webm,video/mp4,video/webm,audio/mpeg" onChange={onFile} className="hidden" />
           {!uploading ? (
             <button
@@ -227,7 +228,7 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
           <p className="mt-2 text-xs text-gray-500">File được tải thẳng từ trình duyệt lên kho lưu trữ; thay media sẽ xóa file cũ.</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div key="youtube" className="flex flex-col gap-2 sm:flex-row">
           <input
             value={youtube}
             onChange={(e) => setYoutube(e.target.value)}

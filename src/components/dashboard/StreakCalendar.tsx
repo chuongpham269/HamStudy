@@ -4,9 +4,16 @@ import type { DayActivity } from "@/lib/dashboard";
 const EMPTY = "#ecebe8";
 const STEPS = ["#9ec5f4", "#5598e7", "#256abf", "#104281"];
 
-/** Activity score for a day: minutes plus one per review, five per exam/speaking. */
+/** Whether the day kept the streak: the same counters that update it (heartbeat minutes alone do not). */
+function isActive(d: DayActivity) {
+  return d.watchMin + d.readMin + d.reviewCount + d.examCount + d.speakingCount + d.writingCount + d.lessons > 0;
+}
+
+/** Intensity of an active day: minutes plus one per review, five per exam/speaking/writing/lesson. */
 function score(d: DayActivity) {
-  return d.watchMin + d.readMin + d.reviewCount + 5 * (d.examCount + d.speakingCount);
+  if (!isActive(d)) return 0;
+  const minutes = Math.max(d.watchMin + d.readMin, d.studyMin);
+  return Math.max(1, minutes + d.reviewCount + 5 * (d.examCount + d.speakingCount + d.writingCount + d.lessons));
 }
 
 function level(s: number) {
@@ -26,12 +33,16 @@ function describe(d: DayActivity) {
     d.reviewCount && `${d.reviewCount} thẻ ôn`,
     d.examCount && `${d.examCount} bài thi`,
     d.speakingCount && `${d.speakingCount} bài nói`,
+    d.writingCount && `${d.writingCount} bài viết`,
+    d.lessons && `${d.lessons} bài học`,
+    d.studyMin && `${d.studyMin} phút học`,
   ].filter(Boolean);
-  return `${label(d.date)}: ${parts.length ? parts.join(", ") : "không hoạt động"}`;
+  if (!isActive(d)) return `${label(d.date)}: ${parts.length ? `chưa tính vào chuỗi (${parts.join(", ")})` : "không hoạt động"}`;
+  return `${label(d.date)}: ${parts.join(", ")}`;
 }
 
 export function StreakCalendar({ activity30, streak }: { activity30: DayActivity[]; streak: number }) {
-  const activeDays = activity30.filter((d) => score(d) > 0).length;
+  const activeDays = activity30.filter(isActive).length;
 
   return (
     <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200">

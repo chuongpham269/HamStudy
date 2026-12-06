@@ -23,6 +23,7 @@ import {
   User,
   Word,
 } from "../src/models";
+import { seedContent, separateFilmsFromListening } from "./seed-content";
 
 const SEED_DIR = path.resolve(__dirname, "../seed-data");
 const upsertOpts = {
@@ -178,14 +179,6 @@ const SPEAKING_TOPICS = [
   { title: "Công nghệ và giáo dục", level: "B2", prompt: "Do you think technology makes learning easier or more difficult? Give reasons and examples to support your opinion." },
 ];
 
-// Questions about the "Thói quen buổi sáng" video (its transcript is the source).
-const LISTENING_QUESTIONS = [
-  { content: "What time does the speaker usually wake up?", options: ["At five o'clock", "At six o'clock", "At seven o'clock", "At seven thirty"], correctIndex: 1, explanation: "\"I usually wake up at six o'clock.\"" },
-  { content: "What is the first thing the speaker does?", options: ["Takes a shower", "Drinks a glass of water", "Makes coffee", "Goes for a run"], correctIndex: 1, explanation: "\"First, I drink a glass of water and open the window.\"" },
-  { content: "How long does the speaker exercise?", options: ["Five minutes", "Ten minutes", "Fifteen minutes", "Thirty minutes"], correctIndex: 2, explanation: "\"light exercise for fifteen minutes\"" },
-  { content: "What does the speaker often have for breakfast?", options: ["Rice and soup", "Bread, eggs and coffee", "Cereal and milk", "Fruit and tea"], correctIndex: 1, explanation: "\"bread, eggs and coffee\"" },
-  { content: "How does the speaker get to work?", options: ["By car", "By bike", "On foot", "By bus"], correctIndex: 3, explanation: "\"take the bus to work\"" },
-];
 
 const WRITING_PROMPTS = [
   {
@@ -265,15 +258,15 @@ async function main() {
 
   // Lessons (upsert by courseId + title)
   const story = loadStoryCues();
-  // section/skill/level: films and stories go to Giải trí, the café dialogue is
-  // used for listening practice under Kỹ năng (see src/lib/taxonomy.ts).
+  // section/skill/level: films and stories go to Giải trí (see src/lib/taxonomy.ts).
+  // Listening practice (audio only) comes from seed-content.ts.
   const lessons = [
     {
       courseId: basic._id, title: "Thói quen buổi sáng", order: 1, lessonType: "VIDEO",
       media: { url: "/sample/sample.mp4", kind: "FILE" }, cues: loadVideoCues("video1"),
     },
     {
-      courseId: basic._id, title: "Gọi đồ ở quán cà phê", order: 2, lessonType: "VIDEO", section: "SKILLS",
+      courseId: basic._id, title: "Gọi đồ ở quán cà phê", order: 2, lessonType: "VIDEO",
       media: { url: "/sample/sample.mp4", kind: "FILE" }, cues: loadVideoCues("video2"),
     },
     {
@@ -303,7 +296,7 @@ async function main() {
       },
       upsertOpts
     );
-    lessonIds[title === "Thói quen buổi sáng" ? "VIDEO_MORNING" : rest.lessonType] = doc._id;
+    lessonIds[rest.lessonType] = doc._id;
   }
 
   // Words (upsert by headword)
@@ -339,16 +332,9 @@ async function main() {
     },
     upsertOpts
   );
-  const listeningExam = await Exam.findOneAndUpdate(
-    { title: "IELTS Listening: Thói quen buổi sáng" },
-    {
-      $set: {
-        lessonId: lessonIds.VIDEO_MORNING, type: "IELTS", skill: "LISTENING", level: "A2", durationMin: 10,
-        questions: withOrder(LISTENING_QUESTIONS),
-      },
-    },
-    upsertOpts
-  );
+  // Practice content for the five skills (VOA Learning English).
+  const { listeningExams } = await seedContent();
+  await separateFilmsFromListening(listeningExams.B1);
 
   // Writing prompts (upsert by title)
   const writingIds: Record<string, mongoose.Types.ObjectId> = {};
@@ -370,7 +356,7 @@ async function main() {
     {
       $set: {
         type: "IELTS", level: "B1",
-        listeningExamId: listeningExam._id, readingExamId: readingExam._id,
+        listeningExamId: listeningExams.B1, readingExamId: readingExam._id,
         writingPromptId: writingIds.B1, writingMin: 30,
         speakingTopicId: speakingIds["Thành phố quê hương"], speakingMin: 5,
       },

@@ -213,8 +213,11 @@ export async function courseImpact(id: string): Promise<{ resultCount: number; l
  */
 async function deleteLessonsById(ids: Types.ObjectId[]) {
   if (!ids.length) return;
+  const media = await Lesson.find({ _id: { $in: ids }, "media.key": { $exists: true } }).select("media.key").lean();
   await Exam.updateMany({ lessonId: { $in: ids } }, { $unset: { lessonId: 1 } });
   await Lesson.deleteMany({ _id: { $in: ids } });
+  // Uploaded files of the deleted lessons are no longer referenced anywhere.
+  await Promise.all(media.map((l) => (MEDIA_KEY_RE.test(l.media?.key ?? "") ? deleteOldFile(l.media?.key) : null)));
 }
 
 export async function deleteLesson(id: string): Promise<boolean> {

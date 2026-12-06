@@ -1,6 +1,7 @@
 // Weekly goals in MongoDB: load a week with progress, save plans/day edits,
 // and count heartbeat minutes. Callers have checked the signed-in user.
 import { Types } from "mongoose";
+import { State } from "ts-fsrs";
 import { connection } from "next/server";
 import { connectDB } from "@/lib/db";
 import {
@@ -27,7 +28,7 @@ import {
   type Weekday,
 } from "@/lib/goals";
 import type { PlanInput } from "@/lib/validation/goals";
-import { Card, DailyStat, GoalOverride, GoalPlan } from "@/models";
+import { DailyStat, GoalOverride, GoalPlan, ReviewLog } from "@/models";
 
 export class GoalError extends Error {
   constructor(
@@ -76,15 +77,24 @@ async function loadOverrides(userId: string, from: string, to: string): Promise<
   return docs.map((d) => ({ date: d.date, items: cleanItems(d.items), off: d.off ?? false }));
 }
 
-/** Per-day counters for the dates (inclusive range) from DailyStat and new cards. */
+/**
+ * Per-day counters for the dates (inclusive range) from DailyStat, plus new
+ * words: cards reviewed for the first time (not cards created or imported).
+ */
 async function loadStats(userId: string, from: string, to: string): Promise<Map<string, DayStats>> {
-  const [stats, cards] = await Promise.all([
+  const [stats, firstReviews] = await Promise.all([
     DailyStat.find({ userId, date: { $gte: from, $lte: to } })
       .select("date minutes items reviewCount examCount speakingCount writingCount")
       .lean(),
-    Card.aggregate<{ _id: string; n: number }>([
-      { $match: { userId: new Types.ObjectId(userId), createdAt: { $gte: vnStart(from), $lt: vnStart(addDays(to, 1)) } } },
-      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Ho_Chi_Minh" } }, n: { $sum: 1 } } },
+    ReviewLog.aggregate<{ _id: string; n: number }>([
+      {
+        $match: {
+          userId: new Types.ObjectId(userId),
+          reviewedAt: { $gte: vnStart(from), $lt: vnStart(addDays(to, 1)) },
+          stateBefore: State.New,
+        },
+      },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$reviewedAt", timezone: "Asia/Ho_Chi_Minh" } }, n: { $sum: 1 } } },
     ]),
   ]);
   const out = new Map<string, DayStats>();
@@ -99,7 +109,7 @@ async function loadStats(userId: string, from: string, to: string): Promise<Map<
       newWords: 0,
     });
   }
-  for (const c of cards) out.set(c._id, { ...(out.get(c._id) ?? EMPTY_STATS), newWords: c.n });
+  for (const c of firstReviews) out.set(c._id, { ...(out.get(c._id) ?? EMPTY_STATS), newWords: c.n });
   return out;
 }
 
@@ -215,4 +225,13 @@ export async function recordPing(userId: string, kind: ActivityKind): Promise<nu
     .select("minutes")
     .lean();
   return doc ? ((doc.minutes as Record<string, number> | undefined)?.[kind] ?? 0) : null;
+}
+
+/** Today's "Từ vựng mới" target (0 if none), so the new-card limit never blocks the goal. */
+export async function newWordsTargetToday(userId: string): Promise<number> {
+  await connectDB();
+  const today = todayVN();
+  const [plans, overrides] = await Promise.all([loadPlans(userId), loadOverrides(userId, today, today)]);
+  const items = resolveDayGoals(plans, overrides, today).items;
+  return Math.max(0, ...items.filter((i) => i.kind === "NEW_WORDS").map((i) => i.target));
 }

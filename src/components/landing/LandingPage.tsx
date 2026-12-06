@@ -13,11 +13,6 @@ const FEATURES = [
     text: "Nghe, Nói, Đọc, Viết và Ngữ pháp, chia theo cấp độ để bạn học đúng sức mình.",
   },
   {
-    icon: "🗣️",
-    title: "AI chấm Nói và Viết",
-    text: "Ghi âm hoặc viết bài, AI chấm theo tiêu chí kiểu IELTS, sửa lỗi và gợi ý từ vựng hay hơn.",
-  },
-  {
     icon: "📝",
     title: "Luyện thi trọn bộ",
     text: "Làm từng kỹ năng hoặc đề đủ 4 phần Nghe → Đọc → Viết → Nói, có đồng hồ và điểm ước tính.",
@@ -47,51 +42,6 @@ const primaryBtn =
 const secondaryBtn =
   "inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-base font-semibold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50";
 
-/** Sample of the one-click dictionary, as a static illustration. */
-function WordPreview() {
-  return (
-    <div className="w-full max-w-sm rounded-2xl bg-white p-5 text-left shadow-xl ring-1 ring-slate-200">
-      <p className="text-sm leading-6 text-slate-600">
-        We got caught in a sudden{" "}
-        <span className="rounded bg-sky-100 px-1 font-medium text-sky-800 underline decoration-sky-400 decoration-2 underline-offset-2">shower</span>{" "}
-        on the way home.
-      </p>
-      <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-        <p className="flex items-baseline gap-2">
-          <span className="text-lg font-bold text-slate-900">shower</span>
-          <span className="text-xs text-slate-500">
-            US <span className="font-mono">/ˈʃaʊ.ɚ/</span>
-          </span>
-          <span aria-hidden className="text-slate-400">
-            🔊
-          </span>
-        </p>
-        <div className="space-y-1 text-sm">
-          <p>
-            <span className="mr-1.5 text-slate-500">n.</span>
-            <span className="font-semibold text-slate-900">cơn mưa rào</span>
-          </p>
-          <p className="text-slate-700">
-            We got caught in a sudden <span className="font-medium text-pink-600">shower</span>.{" "}
-            <span className="text-slate-500">Chúng tôi bị mắc một cơn mưa rào.</span>
-          </p>
-        </div>
-        <div className="space-y-1 text-sm">
-          <p>
-            <span className="mr-1.5 text-slate-500">v.</span>
-            <span className="font-semibold text-slate-900">tắm vòi sen</span>
-          </p>
-          <p className="text-slate-700">
-            I <span className="font-medium text-pink-600">shower</span> every morning.{" "}
-            <span className="text-slate-500">Tôi tắm vòi sen mỗi sáng.</span>
-          </p>
-        </div>
-      </div>
-      <p className="mt-3 text-xs text-slate-400">Bấm vào từ trong phim hoặc truyện để tra ngay.</p>
-    </div>
-  );
-}
-
 /** Public home page for visitors who are not signed in. */
 export function LandingPage() {
   return (
@@ -116,18 +66,18 @@ export function LandingPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-gradient-to-b from-sky-50 to-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-2">
+          <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:py-20">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">
                 Học tiếng Anh trực tuyến miễn phí
               </p>
               <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-                Học tiếng Anh qua phim, truyện và <span className="text-sky-600">AI chấm bài</span>
+                Học tiếng Anh qua <span className="text-sky-600">phim và truyện</span>
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-                Xem nội dung bạn thích với phụ đề song ngữ, tra từ chỉ một cú bấm, luyện đủ 4 kỹ năng và nhận góp ý chi tiết cho bài nói, bài viết.
+              <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+                Xem nội dung bạn thích với phụ đề song ngữ, tra từ chỉ một cú bấm, luyện đủ 4 kỹ năng và ôn từ vựng mỗi ngày.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/register" className={primaryBtn}>
                   Bắt đầu học miễn phí
                 </Link>
@@ -135,7 +85,7 @@ export function LandingPage() {
                   Tôi đã có tài khoản
                 </Link>
               </div>
-              <ul className="mt-8 flex flex-wrap items-center gap-2" aria-label="Cấp độ">
+              <ul className="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label="Cấp độ">
                 {LEVELS.map((l) => (
                   <li key={l} className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
                     {l}
@@ -143,9 +93,6 @@ export function LandingPage() {
                 ))}
                 <li className="text-xs text-slate-500">Mọi trình độ, từ mới bắt đầu đến nâng cao</li>
               </ul>
-            </div>
-            <div className="flex justify-center lg:justify-end">
-              <WordPreview />
             </div>
           </div>
         </section>
@@ -158,9 +105,9 @@ export function LandingPage() {
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
             Một nơi để giải trí, luyện kỹ năng và luyện thi, với tiến độ được theo dõi tự động.
           </p>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 flex flex-wrap justify-center gap-4">
             {FEATURES.map((f) => (
-              <li key={f.title} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-sky-200">
+              <li key={f.title} className="w-full rounded-2xl bg-white p-5 sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] ring-1 ring-slate-200 transition hover:shadow-md hover:ring-sky-200">
                 <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-2xl">
                   {f.icon}
                 </span>

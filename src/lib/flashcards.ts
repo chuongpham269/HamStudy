@@ -1,9 +1,9 @@
 // Deck and card data access. Every function is scoped to the given userId so
 // callers can't touch another user's data.
 import { isValidObjectId, Types } from "mongoose";
-import { createEmptyCard } from "ts-fsrs";
+import { createEmptyCard, State } from "ts-fsrs";
 import { connectDB } from "@/lib/db";
-import { lemmatize, normalizeWord } from "@/lib/lemma";
+import { isPhrase, lemmatize, normalizeTerm } from "@/lib/lemma";
 import { vnDate } from "@/lib/stats";
 import { Card, Deck, Word } from "@/models";
 
@@ -26,6 +26,15 @@ export function endOfTodayVN(): Date {
   return new Date(`${vnDate()}T23:59:59.999+07:00`);
 }
 
+/**
+ * Card filter for "due today": studied cards falling due by the end of today.
+ * New cards are left out: their due is their creation time, and they are
+ * introduced through the daily new-card limit instead.
+ */
+export function dueTodayFilter() {
+  return { "fsrs.state": { $ne: State.New }, "fsrs.due": { $lte: endOfTodayVN() } };
+}
+
 // ---------- decks ----------
 
 export type DeckSummary = { id: string; name: string; cardCount: number; dueToday: number };
@@ -36,7 +45,7 @@ export async function listDecks(userId: string): Promise<DeckSummary[]> {
   const [decks, due] = await Promise.all([
     Deck.find({ userId: uid }).select("name cardCount").sort({ createdAt: 1 }).lean(),
     Card.aggregate<{ _id: Types.ObjectId; count: number }>([
-      { $match: { userId: uid, "fsrs.due": { $lte: endOfTodayVN() } } },
+      { $match: { userId: uid, ...dueTodayFilter() } },
       { $group: { _id: "$deckId", count: { $sum: 1 } } },
     ]),
   ]);
@@ -124,48 +133,77 @@ export async function listCards(userId: string, deckId: string): Promise<CardIte
   }));
 }
 
+export type SnapshotFields = { ipa?: string; pos?: string; meaningVi?: string; definitionEn?: string; example?: string; audioUrl?: string };
+const SNAPSHOT_SELECT = "ipa pos meaningVi definitionEn example audioUrl";
+
+/** Dictionary data stored for a term (exact, inflected form, then lemma; phrases exact only). */
+export async function storedSnapshot(term: string): Promise<SnapshotFields | null> {
+  const doc =
+    (await Word.findOne({ headword: term }).select(SNAPSHOT_SELECT).lean()) ??
+    (await Word.findOne({ forms: term }).select(SNAPSHOT_SELECT).lean()) ??
+    (isPhrase(term) ? null : await Word.findOne({ headword: lemmatize(term) }).select(SNAPSHOT_SELECT).lean());
+  if (!doc) return null;
+  return {
+    ipa: doc.ipa ?? undefined,
+    pos: doc.pos ?? undefined,
+    meaningVi: doc.meaningVi ?? undefined,
+    definitionEn: doc.definitionEn ?? undefined,
+    example: doc.example ?? undefined,
+    audioUrl: doc.audioUrl ?? undefined,
+  };
+}
+
+/** Non-empty values of `override` win over `base`. */
+export function mergeSnapshot(base: SnapshotFields | null, override?: SnapshotFields | null): SnapshotFields {
+  const out: SnapshotFields = { ...(base ?? {}) };
+  for (const [k, v] of Object.entries(override ?? {}) as [keyof SnapshotFields, string | undefined][]) {
+    if (v && v.trim()) out[k] = v.trim();
+  }
+  return out;
+}
+
+/** FSRS fields of a brand-new card. */
+export function emptyFsrs() {
+  const empty = createEmptyCard(new Date());
+  return {
+    due: empty.due,
+    stability: empty.stability,
+    difficulty: empty.difficulty,
+    reps: empty.reps,
+    lapses: empty.lapses,
+    state: empty.state,
+    elapsedDays: empty.elapsed_days,
+    scheduledDays: empty.scheduled_days,
+    learningSteps: empty.learning_steps,
+  };
+}
+
+/**
+ * Add a word or phrase to a deck. `custom` fields typed by the learner are
+ * stored on this card only; anything left empty comes from the dictionary.
+ */
 export async function createCard(
   userId: string,
-  input: { headword: string; deckId: string; contextSentence?: string; sourceLessonId?: string }
+  input: { headword: string; deckId: string; contextSentence?: string; sourceLessonId?: string; custom?: SnapshotFields }
 ) {
   await connectDB();
-  const headword = normalizeWord(input.headword);
+  const headword = normalizeTerm(input.headword);
   if (!headword) throw new FlashcardError(400, "Từ không hợp lệ.");
   const deck = await findOwnDeck(userId, input.deckId);
   if (!deck) throw new FlashcardError(404, "Không tìm thấy deck.");
 
   // Snapshot dictionary data so later dictionary edits don't change the card.
-  const word =
-    (await Word.findOne({ headword }).select("ipa pos meaningVi example audioUrl").lean()) ??
-    (await Word.findOne({ forms: headword }).select("ipa pos meaningVi example audioUrl").lean()) ??
-    (await Word.findOne({ headword: lemmatize(headword) }).select("ipa pos meaningVi example audioUrl").lean());
+  const snapshot = mergeSnapshot(await storedSnapshot(headword), input.custom);
 
-  const empty = createEmptyCard(new Date());
   try {
     const card = await Card.create({
       userId,
       deckId: deck._id,
       headword,
-      snapshot: {
-        ipa: word?.ipa ?? undefined,
-        pos: word?.pos ?? undefined,
-        meaningVi: word?.meaningVi ?? undefined,
-        example: word?.example ?? undefined,
-        audioUrl: word?.audioUrl ?? undefined,
-      },
+      snapshot,
       contextSentence: input.contextSentence || undefined,
       sourceLessonId: input.sourceLessonId || undefined,
-      fsrs: {
-        due: empty.due,
-        stability: empty.stability,
-        difficulty: empty.difficulty,
-        reps: empty.reps,
-        lapses: empty.lapses,
-        state: empty.state,
-        elapsedDays: empty.elapsed_days,
-        scheduledDays: empty.scheduled_days,
-        learningSteps: empty.learning_steps,
-      },
+      fsrs: emptyFsrs(),
       status: "NEW",
     });
     await Deck.updateOne({ _id: deck._id, userId }, { $inc: { cardCount: 1 } });

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CsvImport } from "@/components/admin/CsvImport";
 import { DeleteExamButton } from "@/components/admin/DeleteExamButton";
 import { ExamMetaForm } from "@/components/admin/ExamMetaForm";
-import { QuestionEditor } from "@/components/admin/QuestionEditor";
+import { ExamQuestions } from "@/components/admin/ExamQuestions";
 import { requireAdminPage } from "@/lib/admin";
-import { getExamAdmin } from "@/lib/admin-exams";
+import { getExamAdmin, listLinkableLessons } from "@/lib/admin-exams";
 
 // Admin pages block on fresh, per-request data.
 export const instant = false;
@@ -16,7 +15,7 @@ export const metadata: Metadata = { title: "Sửa đề thi" };
 export default async function EditExamPage({ params }: PageProps<"/admin/exams/[id]">) {
   const { id } = await params;
   await requireAdminPage(`/admin/exams/${id}`);
-  const exam = await getExamAdmin(id);
+  const [exam, lessons] = await Promise.all([getExamAdmin(id), listLinkableLessons()]);
   if (!exam) notFound();
 
   return (
@@ -33,18 +32,18 @@ export default async function EditExamPage({ params }: PageProps<"/admin/exams/[
 
       <ExamMetaForm
         examId={exam.id}
-        initial={{ title: exam.title, type: exam.type, skill: exam.skill, durationMin: exam.durationMin, level: exam.level }}
+        initial={{
+          title: exam.title,
+          type: exam.type,
+          skill: exam.skill,
+          durationMin: exam.durationMin,
+          level: exam.level,
+          lessonId: exam.lessonId,
+        }}
+        lessons={lessons}
       />
 
-      <CsvImport examId={exam.id} />
-
-      {/* Remount the editor when the saved questions change (e.g. after a CSV import). */}
-      <QuestionEditor
-        key={exam.questions.map((q) => q.id).join(",")}
-        examId={exam.id}
-        initial={exam.questions}
-        submissionCount={exam.submissionCount}
-      />
+      <ExamQuestions examId={exam.id} questions={exam.questions} submissionCount={exam.submissionCount} />
     </main>
   );
 }

@@ -5,7 +5,7 @@ import { AdminInputError } from "@/lib/admin-courses";
 import { connectDB } from "@/lib/db";
 import { MAX_QUESTIONS, type QuestionInput } from "@/lib/exam-questions";
 import type { ExamMeta } from "@/lib/validation/admin";
-import { Attempt, Exam, Result } from "@/models";
+import { Attempt, Exam, Lesson, Result } from "@/models";
 
 
 export type AdminExamRow = ExamMeta & { id: string; questionCount: number; submissionCount: number };
@@ -51,7 +51,7 @@ export async function getExamAdmin(id: string) {
   if (!isValidObjectId(id)) return null;
   await connection();
   await connectDB();
-  const exam = await Exam.findById(id).select("title type skill durationMin level questions").lean();
+  const exam = await Exam.findById(id).select("title type skill durationMin level lessonId questions").lean();
   if (!exam) return null;
   const counts = await submissionCounts([exam._id]);
   return {
@@ -61,6 +61,7 @@ export async function getExamAdmin(id: string) {
     skill: exam.skill,
     durationMin: exam.durationMin,
     level: exam.level ?? "",
+    lessonId: exam.lessonId ? String(exam.lessonId) : "",
     submissionCount: counts.get(String(exam._id)) ?? 0,
     questions: (exam.questions ?? [])
       .slice()
@@ -76,22 +77,59 @@ export async function getExamAdmin(id: string) {
   };
 }
 
-/** "" level means "every level": stored as absent. */
+export type LinkableLesson = { id: string; title: string; section: string; level: string | null };
+
+// Listening practice lessons (Kỹ năng · Nghe); films under Giải trí are separate.
+const LISTENING_LESSON = { lessonType: "VIDEO", section: "SKILLS", skill: "LISTENING" } as const;
+
+/** Listening lessons a listening exam can be attached to (for the admin select). */
+export async function listLinkableLessons(): Promise<LinkableLesson[]> {
+  await connection();
+  await connectDB();
+  const rows = await Lesson.find(LISTENING_LESSON).select("title section level").sort({ level: 1, title: 1 }).lean();
+  return rows.map((r) => ({ id: String(r._id), title: r.title, section: r.section ?? "", level: r.level ?? null }));
+}
+
+/**
+ * Check the lesson link of a listening exam: a listening lesson (not a film)
+ * that no other listening exam uses. Other skills keep whatever link they have.
+ */
+async function checkLessonLink(meta: ExamMeta, examId?: string) {
+  if (meta.skill !== "LISTENING" || !meta.lessonId) return;
+  const lesson = await Lesson.exists({ _id: meta.lessonId, ...LISTENING_LESSON });
+  if (!lesson) throw new AdminInputError(400, "Chỉ gắn được vào bài trong mục Kỹ năng · Nghe (không gắn vào phim).");
+  const taken = await Exam.exists({
+    lessonId: meta.lessonId,
+    skill: "LISTENING",
+    ...(examId ? { _id: { $ne: new Types.ObjectId(examId) } } : {}),
+  });
+  if (taken) throw new AdminInputError(409, "Bài nghe này đã có đề Nghe khác gắn kèm.");
+}
+
+/** "" level means "every level" and "" lessonId means no lesson: both stored as absent. */
 function metaUpdate(meta: ExamMeta) {
-  const { level, ...rest } = meta;
-  return level ? { $set: { ...rest, level } } : { $set: rest, $unset: { level: 1 } };
+  const { level, lessonId, ...rest } = meta;
+  const set: Record<string, unknown> = { ...rest };
+  const unset: Record<string, 1> = {};
+  if (level) set.level = level;
+  else unset.level = 1;
+  if (lessonId) set.lessonId = lessonId;
+  else if (lessonId === "") unset.lessonId = 1;
+  return Object.keys(unset).length ? { $set: set, $unset: unset } : { $set: set };
 }
 
 export async function createExam(meta: ExamMeta): Promise<string> {
   await connectDB();
-  const { level, ...rest } = meta;
-  const exam = await Exam.create({ ...rest, ...(level ? { level } : {}), questions: [] });
+  await checkLessonLink(meta);
+  const { level, lessonId, ...rest } = meta;
+  const exam = await Exam.create({ ...rest, ...(level ? { level } : {}), ...(lessonId ? { lessonId } : {}), questions: [] });
   return String(exam._id);
 }
 
 export async function updateExamMeta(id: string, meta: ExamMeta) {
   if (!isValidObjectId(id)) throw new AdminInputError(404, "Không tìm thấy đề thi.");
   await connectDB();
+  await checkLessonLink(meta, id);
   const res = await Exam.updateOne({ _id: id }, metaUpdate(meta), { runValidators: true });
   if (!res.matchedCount) throw new AdminInputError(404, "Không tìm thấy đề thi.");
 }

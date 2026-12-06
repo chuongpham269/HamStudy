@@ -43,4 +43,7 @@ export type PlanInput = z.infer<typeof planInputSchema>;
 
 export const dayInputSchema = z.object({ items: goalItemsSchema, off: z.boolean().optional() });
 
-export const pingSchema = z.object({ kind: z.enum(ACTIVITY_KINDS, { error: "Hoạt động không hợp lệ." }) });
+export const pingSchema = z.object({
+  kind: z.enum(ACTIVITY_KINDS, { error: "Hoạt động không hợp lệ." }),
+  lessonId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+});

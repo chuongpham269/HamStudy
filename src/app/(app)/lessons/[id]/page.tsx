@@ -5,11 +5,12 @@ import { Markdown } from "@/components/Markdown";
 import { getCurrentUser } from "@/lib/auth";
 import { VideoLesson } from "@/components/video/VideoLesson";
 import { ReadingLesson } from "@/components/reading/ReadingLesson";
-import { recordLessonView } from "@/lib/catalog";
-import { ACTIVITY_KINDS, type ActivityKind } from "@/lib/goals";
+import { lessonActivity, recordLessonView } from "@/lib/catalog";
 import { SKILL_LABEL, slugForSkill, type LessonSkill } from "@/lib/taxonomy";
 import { getLesson, resolveVideoSource, type Cue, type VideoSource } from "@/lib/courses";
 import { ActivityPing } from "@/components/goals/ActivityPing";
+import { LessonQuiz } from "@/components/exams/LessonQuiz";
+import { getLessonQuiz } from "@/lib/exams";
 
 // Resolve the lesson before streaming starts so a bad id returns a real 404.
 export const instant = false;
@@ -41,12 +42,6 @@ function backLink(lesson: { section: string; skill: LessonSkill; lessonType: str
   return { href: `/skills/${slugForSkill(lesson.skill)}${query}`, label: `Kỹ năng · ${SKILL_LABEL[lesson.skill]}` };
 }
 
-/** Goal activity a lesson counts towards. */
-function activityOf(lesson: { section: string; skill: string }): ActivityKind {
-  if (lesson.section === "ENTERTAINMENT") return "ENTERTAINMENT";
-  return (ACTIVITY_KINDS as readonly string[]).includes(lesson.skill) ? (lesson.skill as ActivityKind) : "READING";
-}
-
 export default async function LessonPage({ params }: PageProps<"/lessons/[id]">) {
   const { id } = await params;
   const user = await getCurrentUser();
@@ -54,12 +49,19 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   const lesson = await getLesson(id);
   if (!lesson) notFound();
 
-  // Opening a lesson counts towards skill progress ("đã học").
-  await recordLessonView(user.id, lesson.id, activityOf(lesson));
+  // Opening a lesson marks it "đã học"; it counts towards goals only after
+  // some study time (see creditLessonTime, fed by ActivityPing).
+  await recordLessonView(user.id, lesson.id);
   const back = backLink(lesson);
 
   const isVideo = lesson.lessonType === "VIDEO";
   const isReading = lesson.lessonType === "STORY" || lesson.lessonType === "READING";
+  // Listening practice (Kỹ năng · Nghe) plays audio only; films stay under Giải trí.
+  const isListening = isVideo && lesson.section === "SKILLS" && lesson.skill === "LISTENING";
+  // Listening questions attached to the lesson; subtitles stay hidden (and are
+  // not sent) until the learner has submitted them and while retaking.
+  const quiz = isListening ? await getLessonQuiz(user.id, lesson.id) : null;
+  const subtitlesLocked = !!quiz && (!!quiz.active || !quiz.last);
   let video: VideoSource | null = null;
   let videoError = "";
   if (isVideo) {
@@ -67,30 +69,36 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
       video = await resolveVideoSource(lesson.media);
     } catch (err) {
       console.error("resolve video source failed", err);
-      videoError = "Không tải được video. Vui lòng thử lại sau.";
+      videoError = isListening ? "Không tải được bài nghe. Vui lòng thử lại sau." : "Không tải được video. Vui lòng thử lại sau.";
     }
   }
 
   return (
-    <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isVideo ? "max-w-6xl" : isReading ? "max-w-5xl" : "max-w-3xl"}`}>
-      <ActivityPing kind={activityOf(lesson)} />
+    <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isListening ? "max-w-4xl" : isVideo ? "max-w-6xl" : isReading ? "max-w-5xl" : "max-w-3xl"}`}>
+      <ActivityPing kind={lessonActivity(lesson)} lessonId={lesson.id} />
       <Link href={back.href} className="text-sm text-blue-600 hover:underline">
         ← {back.label}
       </Link>
       <div className="mt-3 mb-6 flex items-center gap-3">
         <LessonTypeIcon type={lesson.lessonType} size={44} />
         <div className="min-w-0">
-          <p className="text-xs text-gray-500">{LESSON_TYPE_LABEL[lesson.lessonType]}</p>
+          <p className="text-xs text-gray-500">{isListening ? "Bài nghe" : LESSON_TYPE_LABEL[lesson.lessonType]}</p>
           <h1 className="text-2xl font-semibold text-gray-900 sm:text-3xl">{lesson.title}</h1>
         </div>
       </div>
 
       {isVideo ? (
         video ? (
-          <VideoLesson source={video} cues={lesson.cues} lessonId={lesson.id} />
+          <VideoLesson
+            source={video}
+            cues={subtitlesLocked ? [] : lesson.cues}
+            lessonId={lesson.id}
+            subtitlesLocked={subtitlesLocked}
+            audioOnly={isListening}
+          />
         ) : (
           <p role="alert" className="rounded-2xl bg-white p-8 text-center text-gray-600 ring-1 ring-gray-200">
-            {videoError || "Bài học này chưa có video."}
+            {videoError || (isListening ? "Bài nghe này chưa có âm thanh." : "Bài học này chưa có video.")}
           </p>
         )
       ) : isReading ? (
@@ -107,6 +115,15 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
           )}
         </article>
       )}
+
+      {/* Source credit for listening, and for readings whose text is stored as cues. */}
+      {lesson.content && (isListening || (isReading && lesson.cues.length > 0)) && (
+        <div className="mt-4 rounded-xl bg-gray-50 px-4 text-sm text-gray-600 ring-1 ring-gray-200">
+          <Markdown>{lesson.content}</Markdown>
+        </div>
+      )}
+
+      {video && quiz && <LessonQuiz quiz={quiz} />}
     </main>
   );
 }
