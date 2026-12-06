@@ -1,7 +1,8 @@
 // One-off helper: download VOA Learning English "Let's Learn English" lesson
 // transcripts (public domain, VOA original) into seed-data/listening/*.json
 // for `npm run seed:content`. Usage: npx tsx scripts/fetch-voa-listening.ts
-import { mkdirSync, writeFileSync } from "node:fs";
+// (add --audio to download the mp3 files into public/audio/listening/).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 type Source = { slug: string; page: string; youtube: string; title: string; level: string };
@@ -64,9 +65,27 @@ async function fetchLesson(src: Source) {
   return { ...src, audio, durationSec, lines };
 }
 
+/**
+ * Save each lesson's mp3 under public/audio/listening/<slug>.mp3 so the app
+ * serves it itself (VOA's domains are blocked on some networks).
+ */
+async function downloadAudio(dir: string) {
+  const out = path.resolve(__dirname, "../public/audio/listening");
+  mkdirSync(out, { recursive: true });
+  for (const src of LISTENING_SOURCES) {
+    const { audio } = JSON.parse(readFileSync(path.join(dir, `${src.slug}.json`), "utf8")) as { audio: string };
+    const res = await fetch(audio);
+    if (!res.ok) throw new Error(`${src.slug}: HTTP ${res.status}`);
+    const bytes = Buffer.from(await res.arrayBuffer());
+    writeFileSync(path.join(out, `${src.slug}.mp3`), bytes);
+    console.log(`${src.slug}.mp3: ${(bytes.length / 1e6).toFixed(1)} MB`);
+  }
+}
+
 async function main() {
   const dir = path.resolve(__dirname, "../seed-data/listening");
   mkdirSync(dir, { recursive: true });
+  if (process.argv.includes("--audio")) return downloadAudio(dir);
   for (const src of LISTENING_SOURCES) {
     const data = await fetchLesson(src);
     writeFileSync(path.join(dir, `${src.slug}.json`), JSON.stringify(data, null, 2) + "\n");

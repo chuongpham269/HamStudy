@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import mongoose, { type Types } from "mongoose";
 import { connectDB } from "../src/lib/db";
-import { Attempt, Course, Exam, ExamBundle, Lesson, SpeakingTopic, WritingPrompt } from "../src/models";
+import { Attempt, Course, Exam, ExamBundle, Lesson, LessonProgress, SpeakingTopic, WritingPrompt } from "../src/models";
 import { GRAMMAR } from "./content/grammar";
 import { LISTENING } from "./content/listening";
 import { READING } from "./content/reading";
@@ -84,7 +84,9 @@ export async function seedContent() {
       section: "SKILLS",
       skill: "LISTENING",
       level: json.level,
-      media: { kind: "FILE", url: json.audio },
+      // Served by the app (scripts/fetch-voa-listening.ts --audio): VOA's own
+      // domain is blocked on some networks.
+      media: { kind: "FILE", url: `/audio/listening/${item.slug}.mp3` },
       cues: timedCues(json.lines, json.durationSec),
       content: `**${item.viTitle}** · ${credit("Let's Learn English", json.page, ` · [video trên YouTube](${json.youtube})`)}`,
     });
@@ -149,17 +151,24 @@ export async function seedContent() {
 
 /**
  * Films (Giải trí) and listening practice are separate: the old sample linked a
- * listening exam to the "Thói quen buổi sáng" film and listed the café video
- * under listening. Moves those back and points full tests at a new exam.
+ * listening exam to the "Thói quen buổi sáng" film. Points full tests at a new
+ * exam, and removes the two sample films whose video file (/sample/sample.mp4)
+ * was never shipped.
  */
 export async function separateFilmsFromListening(replacementExamId: Types.ObjectId) {
   const old = await Exam.findOne({ title: "IELTS Listening: Thói quen buổi sáng" }).select("_id").lean();
   if (old) {
     await ExamBundle.updateMany({ listeningExamId: old._id }, { $set: { listeningExamId: replacementExamId } });
     await Attempt.deleteMany({ examId: old._id });
-    await Exam.deleteOne({ _id: old._id }); // learners' results are kept
+    await Exam.deleteOne({ _id: old._id });
   }
-  await Lesson.updateMany({ title: "Gọi đồ ở quán cà phê", lessonType: "VIDEO" }, { $set: { section: "ENTERTAINMENT" } });
+  const placeholders = await Lesson.find({ "media.url": "/sample/sample.mp4" }).select("_id").lean();
+  const ids = placeholders.map((l) => l._id);
+  if (ids.length) {
+    await Exam.updateMany({ lessonId: { $in: ids } }, { $unset: { lessonId: 1 } });
+    await LessonProgress.deleteMany({ lessonId: { $in: ids } });
+    await Lesson.deleteMany({ _id: { $in: ids } });
+  }
   const films = await Lesson.find({ section: "ENTERTAINMENT" }).select("_id").lean();
   await Exam.updateMany({ skill: "LISTENING", lessonId: { $in: films.map((f) => f._id) } }, { $unset: { lessonId: 1 } });
 }

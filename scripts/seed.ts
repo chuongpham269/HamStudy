@@ -4,7 +4,7 @@ import path from "node:path";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDB } from "../src/lib/db";
-import { mergeBilingual, parseSrt, type BilingualCue } from "../src/lib/srt";
+import type { BilingualCue } from "../src/lib/srt";
 import { defaultSection, defaultSkill } from "../src/lib/taxonomy";
 import {
   Attempt,
@@ -37,18 +37,6 @@ const upsertOpts = {
 
 function readSeed(file: string): string {
   return readFileSync(path.join(SEED_DIR, file), "utf8");
-}
-
-function loadVideoCues(name: string): BilingualCue[] {
-  const en = parseSrt(readSeed(`${name}.en.srt`));
-  const vi = parseSrt(readSeed(`${name}.vi.srt`));
-  const { cues, mismatch } = mergeBilingual(en, vi);
-  if (mismatch) {
-    console.warn(
-      `⚠ ${name}: số dòng phụ đề lệch (EN=${en.length}, VI=${vi.length}), ghép theo thứ tự dòng`
-    );
-  }
-  return cues;
 }
 
 /** Split a story into paragraph cues with estimated reading timings (~150 wpm). */
@@ -258,17 +246,10 @@ async function main() {
 
   // Lessons (upsert by courseId + title)
   const story = loadStoryCues();
-  // section/skill/level: films and stories go to Giải trí (see src/lib/taxonomy.ts).
-  // Listening practice (audio only) comes from seed-content.ts.
+  // section/skill/level: stories go to Giải trí (see src/lib/taxonomy.ts).
+  // Listening practice (audio only) comes from seed-content.ts. Films are added
+  // in Admin with a real video (the old samples had no video file).
   const lessons = [
-    {
-      courseId: basic._id, title: "Thói quen buổi sáng", order: 1, lessonType: "VIDEO",
-      media: { url: "/sample/sample.mp4", kind: "FILE" }, cues: loadVideoCues("video1"),
-    },
-    {
-      courseId: basic._id, title: "Gọi đồ ở quán cà phê", order: 2, lessonType: "VIDEO",
-      media: { url: "/sample/sample.mp4", kind: "FILE" }, cues: loadVideoCues("video2"),
-    },
     {
       courseId: basic._id, title: story.title, order: 3, lessonType: "STORY", cues: story.cues,
     },
