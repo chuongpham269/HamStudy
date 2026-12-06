@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReviewSession } from "@/components/flashcards/ReviewSession";
 import { getCurrentUser } from "@/lib/auth";
 import { getDeck } from "@/lib/flashcards";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Resolve the deck before streaming starts so an unknown id returns a real 404.
 export const instant = false;
@@ -22,9 +22,7 @@ export default async function ReviewPage({ params }: PageProps<"/flashcards/[dec
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
-      <Link href={`/flashcards/${deck.id}`} className="text-sm text-blue-600 hover:underline">
-        ← {deck.name}
-      </Link>
+      <BackLink href={`/flashcards/${deck.id}`}>{deck.name}</BackLink>
       <h1 className="mt-2 mb-6 text-2xl font-semibold text-gray-900">Ôn tập</h1>
       <ReviewSession deckId={deck.id} />
     </main>

@@ -135,17 +135,8 @@ export function VideoLesson({
           />
         </div>
 
-        {subtitlesLocked ? (
-          <aside
-            className={`flex flex-col items-center justify-center gap-2 rounded-xl bg-white p-6 text-center ring-1 ring-gray-200 ${audioOnly ? "" : "lg:h-[min(70vh,560px)]"}`}
-          >
-            <span aria-hidden className="text-3xl">🎧</span>
-            <h2 className="text-sm font-semibold text-gray-900">Phụ đề đang ẩn</h2>
-            <p className="text-sm text-gray-600">
-              Nghe {audioOnly ? "bài" : "video"} và trả lời câu hỏi bên dưới. Phụ đề và lời thoại sẽ mở sau khi bạn nộp bài.
-            </p>
-          </aside>
-        ) : (
+        {/* Locked (listening before submitting): no subtitle panel at all. */}
+        {!subtitlesLocked && (
           <aside className="flex h-[50vh] flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 lg:h-[min(70vh,560px)]">
             <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2.5">
               <h2 className="text-sm font-semibold text-gray-900">Phụ đề</h2>

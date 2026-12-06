@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
+import { BackLink } from "@/components/ui/BackLink";
 
 export function DeckHeader({ id, name, cardCount }: { id: string; name: string; cardCount: number }) {
   const router = useRouter();
@@ -70,9 +71,7 @@ export function DeckHeader({ id, name, cardCount }: { id: string; name: string; 
 
   return (
     <div>
-      <Link href="/flashcards" className="text-sm text-blue-600 hover:underline">
-        ← Tất cả deck
-      </Link>
+      <BackLink href="/flashcards">Tất cả deck</BackLink>
 
       {editing ? (
         <div className="mt-3">

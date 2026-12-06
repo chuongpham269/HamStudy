@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LessonCard } from "@/components/catalog/LessonCard";
@@ -6,6 +5,7 @@ import { LevelChips } from "@/components/catalog/LevelChips";
 import { getCurrentUser } from "@/lib/auth";
 import { listEntertainment, type EntertainmentKind } from "@/lib/catalog";
 import { isLevel } from "@/lib/taxonomy";
+import { BackLink } from "@/components/ui/BackLink";
 
 const KINDS: Record<EntertainmentKind, { title: string; empty: string }> = {
   movies: { title: "Xem phim", empty: "Chưa có phim ở cấp độ này." },
@@ -55,9 +55,7 @@ export default async function EntertainmentKindPage({ params, searchParams }: Pa
   if (!KINDS[kind]) notFound();
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <Link href="/entertainment" className="text-sm text-blue-600 hover:underline">
-        ← Giải trí
-      </Link>
+      <BackLink href="/entertainment">Giải trí</BackLink>
       <h1 className="mt-2 mb-4 text-2xl font-semibold text-gray-900 sm:text-3xl">{KINDS[kind].title}</h1>
       <Suspense
         fallback={

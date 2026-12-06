@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BundleActionButton } from "@/components/bundles/BundleActionButton";
 import { getCurrentUser } from "@/lib/auth";
 import { activeBundleAttemptId, getBundleInfo, PART_LABEL } from "@/lib/bundles";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Resolve the bundle before streaming so an unknown id returns a real 404.
 export const instant = false;
@@ -22,9 +22,7 @@ export default async function BundleIntroPage({ params }: PageProps<"/exams/bund
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
-      <Link href="/exams?mode=full" className="text-sm text-blue-600 hover:underline">
-        ← Luyện thi · Trọn bộ 4 kỹ năng
-      </Link>
+      <BackLink href="/exams?mode=full">Luyện thi · Trọn bộ 4 kỹ năng</BackLink>
       <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
         <div className="flex gap-2 text-xs font-medium">
           <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{bundle.type}</span>

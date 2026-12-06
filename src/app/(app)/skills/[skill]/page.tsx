@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LevelChips } from "@/components/catalog/LevelChips";
@@ -7,6 +6,7 @@ import { SkillLevelMemory } from "@/components/catalog/SkillLevelMemory";
 import { getCurrentUser } from "@/lib/auth";
 import { listSkillItems, skillProgressByLevel } from "@/lib/catalog";
 import { isLevel, SKILL_LABEL, SKILL_SLUGS, type LessonSkill } from "@/lib/taxonomy";
+import { BackLink } from "@/components/ui/BackLink";
 
 const INTRO: Record<LessonSkill, string> = {
   LISTENING: "Nghe hội thoại (chỉ âm thanh) và trả lời câu hỏi ngay bên dưới; lời thoại mở sau khi bạn nộp bài.",
@@ -63,9 +63,7 @@ export default async function SkillPage({ params, searchParams }: PageProps<"/sk
   if (!skill) notFound();
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:py-10">
-      <Link href="/skills" className="text-sm text-blue-600 hover:underline">
-        ← Kỹ năng
-      </Link>
+      <BackLink href="/skills">Kỹ năng</BackLink>
       <h1 className="mt-2 text-2xl font-semibold text-gray-900 sm:text-3xl">{SKILL_LABEL[skill]}</h1>
       <p className="mt-1 mb-5 text-sm text-gray-600">{INTRO[skill]}</p>
       <Suspense

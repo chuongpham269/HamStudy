@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BundleActionButton } from "@/components/bundles/BundleActionButton";
 import { BundleSummaryView } from "@/components/bundles/BundleSummaryView";
 import { getCurrentUser } from "@/lib/auth";
 import { getBundleRun, PART_LABEL } from "@/lib/bundles";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Ownership is checked before streaming so others get a real 404.
 export const instant = false;
@@ -26,9 +26,7 @@ export default async function BundleRunPage({ params }: PageProps<"/exams/bundle
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
-      <Link href={`/exams/bundles/${run.bundle.id}`} className="text-sm text-blue-600 hover:underline">
-        ← {run.bundle.title}
-      </Link>
+      <BackLink href={`/exams/bundles/${run.bundle.id}`}>{run.bundle.title}</BackLink>
       <h1 className="text-2xl font-semibold text-gray-900">
         {run.status === "SUBMITTED" ? "Kết quả bài thi" : "Tiến trình bài thi"}
       </h1>

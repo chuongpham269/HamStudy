@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { BackLink } from "@/components/ui/BackLink";
 import { LESSON_TYPE_LABEL, LessonTypeIcon } from "@/components/courses/LessonTypeIcon";
 import { Markdown } from "@/components/Markdown";
 import { getCurrentUser } from "@/lib/auth";
@@ -76,9 +76,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   return (
     <main className={`mx-auto w-full px-4 py-8 sm:py-10 ${isListening ? "max-w-4xl" : isVideo ? "max-w-6xl" : isReading ? "max-w-5xl" : "max-w-3xl"}`}>
       <ActivityPing kind={lessonActivity(lesson)} lessonId={lesson.id} />
-      <Link href={back.href} className="text-sm text-blue-600 hover:underline">
-        ← {back.label}
-      </Link>
+      <BackLink href={back.href}>{back.label}</BackLink>
       <div className="mt-3 mb-6 flex items-center gap-3">
         <LessonTypeIcon type={lesson.lessonType} size={44} />
         <div className="min-w-0">

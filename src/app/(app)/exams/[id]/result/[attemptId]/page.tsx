@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { estimateLabel, OPTION_LETTERS, SKILL_LABEL, TYPE_LABEL } from "@/components/exams/labels";
 import { getCurrentUser } from "@/lib/auth";
 import { getExamResult } from "@/lib/exams";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Resolve the result before streaming starts so an unknown id returns a real 404.
 export const instant = false;
@@ -23,9 +24,7 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
-      <Link href={`/exams/${id}`} className="text-sm text-blue-600 hover:underline">
-        ← {result.exam.title}
-      </Link>
+      <BackLink href={`/exams/${id}`}>{result.exam.title}</BackLink>
 
       <section className="mt-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
         <div className="flex gap-2 text-xs font-medium">

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SpeakingRecorder } from "@/components/speaking/SpeakingRecorder";
 import { getCurrentUser } from "@/lib/auth";
 import { getTopic } from "@/lib/speaking";
 import { ActivityPing } from "@/components/goals/ActivityPing";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Resolve the topic before streaming starts so an unknown id returns a real 404.
 export const instant = false;
@@ -23,9 +23,7 @@ export default async function SpeakingTopicPage({ params }: PageProps<"/speaking
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
       <ActivityPing kind="SPEAKING" />
-      <Link href="/skills/speaking" className="text-sm text-blue-600 hover:underline">
-        ← Tất cả chủ đề
-      </Link>
+      <BackLink href="/skills/speaking">Tất cả chủ đề</BackLink>
       <div className="mb-4 mt-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
         <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{topic.level}</span>
         <h1 className="mt-2 text-xl font-semibold text-gray-900 sm:text-2xl">{topic.title}</h1>

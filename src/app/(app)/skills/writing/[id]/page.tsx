@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Markdown } from "@/components/Markdown";
 import { WritingEditor } from "@/components/writing/WritingEditor";
@@ -6,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getWritingPrompt } from "@/lib/writing";
 import { WRITING_KIND_LABEL } from "@/lib/writing-shared";
 import { ActivityPing } from "@/components/goals/ActivityPing";
+import { BackLink } from "@/components/ui/BackLink";
 
 // Resolve the prompt before streaming starts so a bad id returns a real 404.
 export const instant = false;
@@ -24,9 +24,7 @@ export default async function WritingPromptPage({ params }: PageProps<"/skills/w
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
       <ActivityPing kind="WRITING" />
-      <Link href={`/skills/writing?level=${prompt.level}`} className="text-sm text-blue-600 hover:underline">
-        ← Kỹ năng · Viết
-      </Link>
+      <BackLink href={`/skills/writing?level=${prompt.level}`}>Kỹ năng · Viết</BackLink>
       <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
         <div className="flex flex-wrap gap-2 text-xs font-medium">
           <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{prompt.level}</span>

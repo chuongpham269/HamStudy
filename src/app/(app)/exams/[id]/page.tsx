@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { BackLink } from "@/components/ui/BackLink";
 import { SKILL_LABEL, TYPE_LABEL } from "@/components/exams/labels";
 import { StartExamButton } from "@/components/exams/StartExamButton";
 import { getCurrentUser } from "@/lib/auth";
@@ -26,9 +26,7 @@ export default async function ExamIntroPage({ params }: PageProps<"/exams/[id]">
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
-      <Link href="/exams" className="text-sm text-blue-600 hover:underline">
-        ← Tất cả đề thi
-      </Link>
+      <BackLink href="/exams">Tất cả đề thi</BackLink>
       <div className="mt-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
         <div className="flex gap-2 text-xs font-medium">
           <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{TYPE_LABEL[exam.type]}</span>
