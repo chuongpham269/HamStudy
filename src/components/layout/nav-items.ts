@@ -7,8 +7,9 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Trang chủ", href: "/dashboard" },
-  { label: "Giải trí", href: "/entertainment" },
-  { label: "Kỹ năng", href: "/skills", match: ["/speaking"] },
+  // Giải trí (films/stories) and the free Kỹ năng catalog are hidden: learning
+  // follows the path. Their pages are kept but redirect (next.config.ts).
+  { label: "Lộ trình", href: "/path", match: ["/units", "/placement", "/speaking", "/skills"] },
   { label: "Luyện thi", href: "/exams" },
   { label: "Flashcard", href: "/flashcards" },
   { label: "Mục tiêu", href: "/goals" },

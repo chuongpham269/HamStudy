@@ -10,6 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDashboardStats, type DashboardStats } from "@/lib/dashboard";
 import { getTodayGoals, type GoalDayView } from "@/lib/goal-store";
 import { getReviewStats, type ReviewStats } from "@/lib/review";
+import { hasPath } from "@/lib/path-store";
 import { ReviewStatsCard } from "@/components/flashcards/ReviewStatsCard";
 
 export const metadata: Metadata = { title: "Bảng điều khiển" };
@@ -102,6 +103,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard");
   const { welcome } = await searchParams;
+  // Learners start with the placement test (admins can browse without a path).
+  if (user.role !== "ADMIN" && !(await hasPath(user.id))) redirect("/placement");
 
   let stats: DashboardStats | null = null;
   let goals: GoalDayView | null = null;
@@ -130,7 +133,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
             </p>
           </div>
           <Link
-            href="/flashcards"
+            href="/path"
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/30 transition-all duration-200 hover:-translate-y-0.5 hover:from-amber-600 hover:to-orange-600 hover:shadow-lg hover:shadow-orange-500/40 active:translate-y-0"
           >
             Tiếp tục học ngay ➔

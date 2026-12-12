@@ -25,8 +25,15 @@ const nextConfig: NextConfig = {
   // /courses/[id] needs a database lookup and redirects from its page instead.
   async redirects() {
     return [
-      { source: "/courses", destination: "/skills", permanent: true },
-      { source: "/speaking", destination: "/skills/speaking", permanent: true },
+      { source: "/courses", destination: "/path", permanent: false },
+      // Hidden by the learning path (code kept): films, stories and the free
+      // skill catalog. Writing/speaking task pages stay (linked from units).
+      { source: "/entertainment/:path*", destination: "/path", permanent: false },
+      { source: "/entertainment", destination: "/path", permanent: false },
+      { source: "/skills", destination: "/path", permanent: false },
+      { source: "/skills/:skill(listening|speaking|reading|writing|grammar)", destination: "/path", permanent: false },
+      { source: "/lessons/:path*", destination: "/path", permanent: false },
+      { source: "/speaking", destination: "/path", permanent: false },
     ];
   },
   cacheComponents: true,

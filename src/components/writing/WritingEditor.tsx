@@ -27,11 +27,14 @@ export function WritingEditor({
   minWords,
   maxWords,
   bundle,
+  onGraded,
 }: {
   promptId: string;
   minWords: number;
   maxWords: number;
   bundle?: BundleMode;
+  /** Called after a successful grading (e.g. to refresh a level exam). */
+  onGraded?: () => void;
 }) {
   const router = useRouter();
   const [text, setText] = useState(bundle?.initialDraft ?? "");
@@ -74,12 +77,13 @@ export function WritingEditor({
       setFeedback(data.feedback);
       setRemaining(data.remaining ?? null);
       setPhase("done");
+      onGraded?.();
     } catch (err) {
       submitted.current = false;
       setPhase("writing");
       setError((err as Error).message);
     }
-  }, [bundle, minOk, promptId]);
+  }, [bundle, minOk, onGraded, promptId]);
 
   // Full test: countdown from the server deadline; submit automatically at 0.
   useEffect(() => {

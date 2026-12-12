@@ -24,6 +24,7 @@ import {
   Word,
 } from "../src/models";
 import { seedContent, separateFilmsFromListening } from "./seed-content";
+import { seedPath } from "./seed-path";
 
 const SEED_DIR = path.resolve(__dirname, "../seed-data");
 const upsertOpts = {
@@ -316,6 +317,8 @@ async function main() {
   // Practice content for the five skills (VOA Learning English).
   const { listeningExams } = await seedContent();
   await separateFilmsFromListening(listeningExams.B1);
+  // Learning path units (A1→C1) and the placement bank.
+  await seedPath();
 
   // Writing prompts (upsert by title)
   const writingIds: Record<string, mongoose.Types.ObjectId> = {};

@@ -3,14 +3,19 @@ import Link from "next/link";
 
 const FEATURES = [
   {
-    icon: "🎬",
-    title: "Giải trí có phụ đề song ngữ",
-    text: "Xem phim, đọc truyện theo cấp độ A1–C2. Bấm vào bất kỳ từ nào để xem nghĩa, phiên âm và ví dụ.",
+    icon: "🧭",
+    title: "Kiểm tra đầu vào",
+    text: "30 câu từ A1 đến C1 xếp bạn vào đúng cấp độ, không phải học lại những gì đã biết.",
   },
   {
     icon: "🎯",
-    title: "Luyện 4 kỹ năng",
-    text: "Nghe, Nói, Đọc, Viết và Ngữ pháp, chia theo cấp độ để bạn học đúng sức mình.",
+    title: "Lộ trình A1 → C1 chặt chẽ",
+    text: "Mỗi Unit gồm ngữ pháp, từ vựng, nghe và đọc. Đạt từ 70% bài kiểm tra mới mở bài tiếp theo.",
+  },
+  {
+    icon: "🎓",
+    title: "Thi lên cấp đủ 4 kỹ năng",
+    text: "Cuối mỗi cấp: trắc nghiệm cùng bài Viết và Nói được AI chấm điểm.",
   },
   {
     icon: "📝",
@@ -72,10 +77,10 @@ export function LandingPage() {
                 Học tiếng Anh trực tuyến miễn phí
               </p>
               <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-                Học tiếng Anh qua <span className="text-sky-600">phim và truyện</span>
+                Học tiếng Anh theo <span className="text-sky-600">lộ trình rõ ràng</span>
               </h1>
               <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-                Xem nội dung bạn thích với phụ đề song ngữ, tra từ chỉ một cú bấm, luyện đủ 4 kỹ năng và ôn từ vựng mỗi ngày.
+                Kiểm tra đầu vào, học từng Unit từ A1 đến C1, qua bài mới được học tiếp, và ôn từ vựng mỗi ngày.
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/register" className={primaryBtn}>

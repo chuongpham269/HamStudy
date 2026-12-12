@@ -18,10 +18,10 @@ const SEED_DIR = path.resolve(__dirname, "../seed-data");
 const upsertOpts = { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true } as const;
 
 type Cue = { startMs: number; endMs: number; en: string };
-type ListeningJson = { slug: string; title: string; level: string; page: string; youtube: string; audio: string; durationSec: number; lines: string[] };
-type ReadingJson = { slug: string; title: string; level: string; page: string; paragraphs: string[] };
+export type ListeningJson = { slug: string; title: string; level: string; page: string; youtube: string; audio: string; durationSec: number; lines: string[] };
+export type ReadingJson = { slug: string; title: string; level: string; page: string; paragraphs: string[] };
 
-const readJson = <T>(dir: string, slug: string): T => JSON.parse(readFileSync(path.join(SEED_DIR, dir, `${slug}.json`), "utf8")) as T;
+export const readJson = <T>(dir: string, slug: string): T => JSON.parse(readFileSync(path.join(SEED_DIR, dir, `${slug}.json`), "utf8")) as T;
 const norm = (s: string) => s.replace(/[’‘]/g, "'");
 const withOrder = (qs: Question[]) => qs.map((q, i) => ({ order: i + 1, ...q }));
 
@@ -41,7 +41,7 @@ function timedCues(lines: string[], durationSec: number): Cue[] {
 }
 
 /** Article paragraphs without player notes, sign-offs and credits (credited separately). */
-function readingParagraphs(json: ReadingJson, drop?: RegExp, dropFrom?: RegExp): string[] {
+export function readingParagraphs(json: ReadingJson, drop?: RegExp, dropFrom?: RegExp): string[] {
   const out: string[] = [];
   for (const p of json.paragraphs) {
     const t = norm(p);
@@ -54,7 +54,7 @@ function readingParagraphs(json: ReadingJson, drop?: RegExp, dropFrom?: RegExp):
   return out;
 }
 
-const credit = (label: string, page: string, extra = "") =>
+export const credit = (label: string, page: string, extra = "") =>
   `Nguồn: [${label}](${page})${extra} — VOA Learning English, nội dung thuộc phạm vi công cộng (public domain).`;
 
 async function upsertCourse(title: string, description: string, level: string) {

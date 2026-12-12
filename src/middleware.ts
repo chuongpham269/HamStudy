@@ -29,5 +29,8 @@ export const config = {
     "/profile/:path*",
     "/admin/:path*",
     "/coming-soon/:path*",
+    "/path/:path*",
+    "/placement/:path*",
+    "/units/:path*",
   ],
 };

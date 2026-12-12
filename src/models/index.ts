@@ -21,3 +21,6 @@ export * from "./GoalPlan";
 export * from "./GoalOverride";
 export * from "./NonWord";
 export * from "./ReviewLog";
+export * from "./Unit";
+export * from "./LearnerPath";
+export * from "./PathQuiz";
