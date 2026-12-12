@@ -88,9 +88,12 @@ describe("validators", () => {
     expect(goalItemsSchema.safeParse([item("EXAM", "ITEMS", 1), item("EXAM", "ITEMS", 2)]).success).toBe(false);
     expect(goalItemsSchema.safeParse([item("EXAM", "ITEMS", 1), item("EXAM", "MINUTES", 30)]).success).toBe(true);
     expect(goalItemsSchema.safeParse([item("NEW_WORDS", "MINUTES", 10)]).success).toBe(false);
-    const nine = (["SKILL_LISTENING", "SKILL_SPEAKING", "SKILL_READING", "SKILL_WRITING", "GRAMMAR", "ENTERTAINMENT", "NEW_WORDS", "REVIEW_CARDS", "EXAM"] as const).map((k) =>
-      item(k, "ITEMS", 1)
-    );
+    const nine = [
+      ...(["SKILL_LISTENING", "SKILL_SPEAKING", "SKILL_READING", "SKILL_WRITING", "GRAMMAR", "NEW_WORDS", "REVIEW_CARDS", "EXAM"] as const).map((k) =>
+        item(k, "ITEMS", 1)
+      ),
+      item("EXAM", "MINUTES", 30),
+    ];
     expect(goalItemsSchema.safeParse(nine).success).toBe(false);
     expect(dayInputSchema.safeParse({ items: [], off: true }).success).toBe(true);
   });

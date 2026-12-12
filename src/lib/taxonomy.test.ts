@@ -2,16 +2,12 @@ import { describe, expect, it } from "vitest";
 import { defaultSection, defaultSkill, isLevel, normalizeLevel, SKILL_SLUGS, slugForSkill } from "./taxonomy";
 
 describe("defaultSection / defaultSkill", () => {
-  it("puts films and stories in Giải trí, the rest in Kỹ năng", () => {
-    expect(defaultSection("VIDEO")).toBe("ENTERTAINMENT");
-    expect(defaultSection("STORY")).toBe("ENTERTAINMENT");
-    expect(defaultSection("READING")).toBe("SKILLS");
-    expect(defaultSection("GRAMMAR")).toBe("SKILLS");
+  it("lists every lesson under Kỹ năng", () => {
+    expect(defaultSection()).toBe("SKILLS");
   });
 
   it("maps lesson types to the skill they train", () => {
     expect(defaultSkill("VIDEO")).toBe("LISTENING");
-    expect(defaultSkill("STORY")).toBe("READING");
     expect(defaultSkill("READING")).toBe("READING");
     expect(defaultSkill("GRAMMAR")).toBe("GRAMMAR");
   });

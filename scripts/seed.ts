@@ -1,10 +1,7 @@
 import "dotenv/config";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDB } from "../src/lib/db";
-import type { BilingualCue } from "../src/lib/srt";
 import { defaultSection, defaultSkill } from "../src/lib/taxonomy";
 import {
   Attempt,
@@ -23,10 +20,9 @@ import {
   User,
   Word,
 } from "../src/models";
-import { seedContent, separateFilmsFromListening } from "./seed-content";
+import { removeEntertainment, seedContent } from "./seed-content";
 import { seedPath } from "./seed-path";
 
-const SEED_DIR = path.resolve(__dirname, "../seed-data");
 const upsertOpts = {
   upsert: true,
   returnDocument: "after",
@@ -36,40 +32,7 @@ const upsertOpts = {
 
 // ---------- helpers ----------
 
-function readSeed(file: string): string {
-  return readFileSync(path.join(SEED_DIR, file), "utf8");
-}
 
-/** Split a story into paragraph cues with estimated reading timings (~150 wpm). */
-function loadStoryCues(): { title: string; cues: BilingualCue[] } {
-  const story = JSON.parse(readSeed("story.json")) as {
-    title: string;
-    en: string;
-    vi?: string;
-  };
-  const split = (s = "") =>
-    s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  const en = split(story.en);
-  const vi = split(story.vi);
-  if (vi.length && vi.length !== en.length) {
-    console.warn(`⚠ story.json: số đoạn lệch (EN=${en.length}, VI=${vi.length})`);
-  }
-
-  let cursor = 0;
-  const cues = en.map((text, i) => {
-    const words = text.split(/\s+/).length;
-    const duration = Math.max(2000, Math.round((words / 150) * 60_000));
-    const cue: BilingualCue = {
-      startMs: cursor,
-      endMs: cursor + duration,
-      en: text,
-      ...(vi[i] ? { vi: vi[i] } : {}),
-    };
-    cursor += duration;
-    return cue;
-  });
-  return { title: story.title, cues };
-}
 
 // ---------- data ----------
 
@@ -234,11 +197,6 @@ async function main() {
   }
 
   // Courses (upsert by title)
-  const basic = await Course.findOneAndUpdate(
-    { title: "Tiếng Anh giao tiếp cơ bản" },
-    { $set: { description: "Luyện nghe qua video và truyện ngắn có phụ đề song ngữ.", level: "A2" } },
-    upsertOpts
-  );
   const skills = await Course.findOneAndUpdate(
     { title: "Đọc hiểu và Ngữ pháp" },
     { $set: { description: "Bài đọc theo dạng IELTS và chủ điểm ngữ pháp trọng tâm.", level: "B1" } },
@@ -246,14 +204,8 @@ async function main() {
   );
 
   // Lessons (upsert by courseId + title)
-  const story = loadStoryCues();
-  // section/skill/level: stories go to Giải trí (see src/lib/taxonomy.ts).
-  // Listening practice (audio only) comes from seed-content.ts. Films are added
-  // in Admin with a real video (the old samples had no video file).
+  // Listening practice (audio only) comes from seed-content.ts.
   const lessons = [
-    {
-      courseId: basic._id, title: story.title, order: 3, lessonType: "STORY", cues: story.cues,
-    },
     {
       courseId: skills._id, title: "Urban Rooftop Gardens", order: 1, lessonType: "READING",
       content: READING_PASSAGE,
@@ -263,14 +215,14 @@ async function main() {
       content: GRAMMAR_CONTENT,
     },
   ];
-  const courseLevel = new Map([[String(basic._id), basic.level], [String(skills._id), skills.level]]);
+  const courseLevel = new Map([[String(skills._id), skills.level]]);
   const lessonIds: Record<string, mongoose.Types.ObjectId> = {};
   for (const { courseId, title, ...rest } of lessons) {
     const doc = await Lesson.findOneAndUpdate(
       { courseId, title },
       {
         $set: {
-          section: defaultSection(rest.lessonType),
+          section: defaultSection(),
           skill: defaultSkill(rest.lessonType),
           level: courseLevel.get(String(courseId)),
           ...rest,
@@ -316,7 +268,7 @@ async function main() {
   );
   // Practice content for the five skills (VOA Learning English).
   const { listeningExams } = await seedContent();
-  await separateFilmsFromListening(listeningExams.B1);
+  await removeEntertainment(listeningExams.B1);
   // Learning path units (A1→C1) and the placement bank.
   await seedPath();
 

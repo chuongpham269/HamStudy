@@ -81,7 +81,7 @@ export function CuesManager({
 }) {
   const router = useRouter();
   const toast = useToast();
-  const mode = lessonType === "VIDEO" ? "srt" : lessonType === "STORY" || lessonType === "READING" ? "text" : null;
+  const mode = lessonType === "VIDEO" ? "srt" : lessonType === "READING" ? "text" : null;
 
   const [enFile, setEnFile] = useState<File | null>(null);
   const [viFile, setViFile] = useState<File | null>(null);

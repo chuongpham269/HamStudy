@@ -2,7 +2,7 @@ import { Schema, model, models, type InferSchemaType, type Model } from "mongoos
 import { LESSON_SKILLS, SECTIONS } from "@/lib/taxonomy";
 import { LEVELS } from "@/lib/validation/profile";
 
-export const LESSON_TYPES = ["VIDEO", "STORY", "READING", "GRAMMAR"] as const;
+export const LESSON_TYPES = ["VIDEO", "READING", "GRAMMAR"] as const;
 export const MEDIA_KINDS = ["FILE", "YOUTUBE"] as const;
 export const MAX_CUES = 2000;
 
@@ -31,7 +31,7 @@ const lessonSchema = new Schema(
     title: { type: String, required: true, trim: true },
     order: { type: Number, required: true, default: 0 },
     lessonType: { type: String, enum: LESSON_TYPES, required: true },
-    // Where the lesson is listed (Giải trí / Kỹ năng) and which skill it trains;
+    // Where the lesson is listed (Kỹ năng) and which skill it trains;
     // defaults come from lessonType (see src/lib/taxonomy.ts).
     section: { type: String, enum: SECTIONS },
     skill: { type: String, enum: LESSON_SKILLS },

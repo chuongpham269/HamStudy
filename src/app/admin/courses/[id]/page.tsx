@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Sửa khóa học" };
 
 const TYPE_LABEL: Record<string, string> = {
   VIDEO: "Video",
-  STORY: "Truyện",
   READING: "Bài đọc",
   GRAMMAR: "Ngữ pháp",
 };

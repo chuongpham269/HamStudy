@@ -9,7 +9,6 @@ const perActivity = () =>
       READING: { type: Number, default: 0, min: 0 },
       WRITING: { type: Number, default: 0, min: 0 },
       GRAMMAR: { type: Number, default: 0, min: 0 },
-      ENTERTAINMENT: { type: Number, default: 0, min: 0 },
       EXAM: { type: Number, default: 0, min: 0 },
     },
     { _id: false }

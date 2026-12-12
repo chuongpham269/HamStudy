@@ -9,23 +9,15 @@ import { Course, Lesson, LESSON_TYPES } from "@/models";
 
 export type LessonType = (typeof LESSON_TYPES)[number];
 
-/**
- * Where an old /courses/[id] link should go now: Giải trí when every lesson of
- * the course is entertainment, otherwise the skill of its first skill lesson.
- */
+/** Where an old /courses/[id] link should go now: the skill of its first lesson. */
 export async function courseRedirectTarget(id: string): Promise<string | null> {
   if (!isValidObjectId(id)) return null;
   await connection();
   await connectDB();
   if (!(await Course.exists({ _id: id }))) return null;
   const lessons = await Lesson.find({ courseId: id }).select("section skill lessonType").sort({ order: 1 }).lean();
-  const skillLesson = lessons.find((l) => (l.section ?? defaultSection(l.lessonType)) === "SKILLS");
-  if (!skillLesson) {
-    if (lessons.some((l) => l.lessonType === "STORY") && !lessons.some((l) => l.lessonType === "VIDEO")) {
-      return "/entertainment/stories";
-    }
-    return lessons.length ? "/entertainment" : "/skills";
-  }
+  const skillLesson = lessons.find((l) => (l.section ?? defaultSection()) === "SKILLS");
+  if (!skillLesson) return "/skills";
   return `/skills/${slugForSkill((skillLesson.skill ?? defaultSkill(skillLesson.lessonType)) as LessonSkill)}`;
 }
 
@@ -45,7 +37,7 @@ export const getLesson = cache(async (id: string) => {
     id: String(lesson._id),
     title: lesson.title,
     lessonType: lesson.lessonType as LessonType,
-    section: (lesson.section ?? defaultSection(lesson.lessonType)) as Section,
+    section: (lesson.section ?? defaultSection()) as Section,
     skill: (lesson.skill ?? defaultSkill(lesson.lessonType)) as LessonSkill,
     level: lesson.level ?? null,
     content: lesson.content ?? "",

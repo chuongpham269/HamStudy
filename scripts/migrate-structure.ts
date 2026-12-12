@@ -28,7 +28,7 @@ async function main() {
   const lessonOps = [];
   for (const l of lessons) {
     const set: Record<string, string> = {};
-    if (!l.section) set.section = defaultSection(l.lessonType);
+    if (!l.section) set.section = defaultSection();
     if (!l.skill) set.skill = defaultSkill(l.lessonType);
     if (!l.level) {
       const level = courseLevel.get(String(l.courseId));

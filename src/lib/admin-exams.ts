@@ -79,7 +79,7 @@ export async function getExamAdmin(id: string) {
 
 export type LinkableLesson = { id: string; title: string; section: string; level: string | null };
 
-// Listening practice lessons (Kỹ năng · Nghe); films under Giải trí are separate.
+// Listening practice lessons (Kỹ năng · Nghe).
 const LISTENING_LESSON = { lessonType: "VIDEO", section: "SKILLS", skill: "LISTENING" } as const;
 
 /** Listening lessons a listening exam can be attached to (for the admin select). */
@@ -97,7 +97,7 @@ export async function listLinkableLessons(): Promise<LinkableLesson[]> {
 async function checkLessonLink(meta: ExamMeta, examId?: string) {
   if (meta.skill !== "LISTENING" || !meta.lessonId) return;
   const lesson = await Lesson.exists({ _id: meta.lessonId, ...LISTENING_LESSON });
-  if (!lesson) throw new AdminInputError(400, "Chỉ gắn được vào bài trong mục Kỹ năng · Nghe (không gắn vào phim).");
+  if (!lesson) throw new AdminInputError(400, "Chỉ gắn được vào bài trong mục Kỹ năng · Nghe.");
   const taken = await Exam.exists({
     lessonId: meta.lessonId,
     skill: "LISTENING",

@@ -123,7 +123,7 @@ export async function getLessonAdmin(id: string) {
     lessonType: lesson.lessonType as string,
     order: lesson.order as number,
     content: (lesson.content as string | undefined) ?? "",
-    section: (lesson.section as string | undefined) ?? defaultSection(lesson.lessonType as string),
+    section: (lesson.section as string | undefined) ?? defaultSection(),
     skill: (lesson.skill as string | undefined) ?? defaultSkill(lesson.lessonType as string),
     level: (lesson.level as string | undefined) ?? normalizeLevel(course?.level) ?? "A1",
     media: lesson.media

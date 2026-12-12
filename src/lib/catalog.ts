@@ -1,5 +1,4 @@
-// Read models for the learner catalog: Giải trí (films/stories by level) and
-// Kỹ năng (lessons, exams, writing prompts, speaking topics by skill + level),
+// Read models for the learner catalog: Kỹ năng (lessons, exams, writing prompts, speaking topics by skill + level),
 // plus per-learner progress. Lesson cues are never loaded: counts/durations
 // are computed in the database.
 import { isValidObjectId, Types, type PipelineStage } from "mongoose";
@@ -74,19 +73,6 @@ async function queryLessons(userId: string, match: Record<string, unknown>, limi
       done: viewed.has(String(r._id)),
     };
   });
-}
-
-// ---------- Giải trí ----------
-
-export type EntertainmentKind = "movies" | "stories";
-export const ENTERTAINMENT_TYPE: Record<EntertainmentKind, "VIDEO" | "STORY"> = { movies: "VIDEO", stories: "STORY" };
-
-export function listEntertainment(userId: string, kind: EntertainmentKind, level?: Level, limit?: number) {
-  return queryLessons(
-    userId,
-    { section: "ENTERTAINMENT", lessonType: ENTERTAINMENT_TYPE[kind], ...(level ? { level } : {}) },
-    limit
-  );
 }
 
 // ---------- Kỹ năng ----------
@@ -172,7 +158,7 @@ function lessonItem(l: CatalogLesson): SkillItem {
 /**
  * Listening: an exam attached to a listening lesson is listed as that lesson
  * (one card, done once the questions are submitted). Unattached exams stay
- * separate practice cards; films under Giải trí are never merged.
+ * separate practice cards.
  */
 async function mergeListening(lessons: SkillItem[], exams: ExamItem[], level?: Level): Promise<SkillItem[]> {
   const byId = new Map(lessons.map((l) => [l.id, l]));
@@ -279,8 +265,7 @@ export async function skillProgressByLevel(userId: string, skill: LessonSkill): 
 // ---------- progress ----------
 
 /** Goal activity a lesson counts towards. */
-export function lessonActivity(lesson: { section?: string | null; skill?: string | null }): ActivityKind {
-  if (lesson.section === "ENTERTAINMENT") return "ENTERTAINMENT";
+export function lessonActivity(lesson: { skill?: string | null }): ActivityKind {
   return (ACTIVITY_KINDS as readonly string[]).includes(lesson.skill ?? "") ? (lesson.skill as ActivityKind) : "READING";
 }
 

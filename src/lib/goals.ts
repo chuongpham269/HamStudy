@@ -22,7 +22,6 @@ export const GOAL_KINDS = [
   "SKILL_READING",
   "SKILL_WRITING",
   "GRAMMAR",
-  "ENTERTAINMENT",
   "NEW_WORDS",
   "REVIEW_CARDS",
   "EXAM",
@@ -52,7 +51,6 @@ export const GOAL_KIND_LABEL: Record<GoalKind, string> = {
   SKILL_READING: "Đọc",
   SKILL_WRITING: "Viết",
   GRAMMAR: "Ngữ pháp",
-  ENTERTAINMENT: "Giải trí (phim, truyện)",
   NEW_WORDS: "Từ vựng mới",
   REVIEW_CARDS: "Ôn flashcard",
   EXAM: "Làm đề",
@@ -65,7 +63,6 @@ export const ITEM_NOUN: Record<GoalKind, string> = {
   SKILL_READING: "bài",
   SKILL_WRITING: "bài viết",
   GRAMMAR: "bài",
-  ENTERTAINMENT: "phim/truyện",
   NEW_WORDS: "từ",
   REVIEW_CARDS: "thẻ",
   EXAM: "đề",
@@ -88,7 +85,7 @@ export const WEEKDAY_LABEL: Record<Weekday, string> = {
 };
 
 /** Activities timed by the heartbeat (minutes) and counted per lesson opened (items). */
-export const ACTIVITY_KINDS = ["LISTENING", "SPEAKING", "READING", "WRITING", "GRAMMAR", "ENTERTAINMENT", "EXAM"] as const;
+export const ACTIVITY_KINDS = ["LISTENING", "SPEAKING", "READING", "WRITING", "GRAMMAR", "EXAM"] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
 const ACTIVITY_OF: Record<GoalKind, ActivityKind | null> = {
@@ -97,7 +94,6 @@ const ACTIVITY_OF: Record<GoalKind, ActivityKind | null> = {
   SKILL_READING: "READING",
   SKILL_WRITING: "WRITING",
   GRAMMAR: "GRAMMAR",
-  ENTERTAINMENT: "ENTERTAINMENT",
   EXAM: "EXAM",
   NEW_WORDS: null,
   REVIEW_CARDS: null,
@@ -205,12 +201,12 @@ export const GOAL_PRESETS: { id: string; label: string; days: WeekDays }[] = [
     id: "light",
     label: "Nhẹ nhàng",
     days: {
-      mon: [g("ENTERTAINMENT", "MINUTES", 15), g("NEW_WORDS", "ITEMS", 5), g("REVIEW_CARDS", "ITEMS", 20)],
+      mon: [g("SKILL_LISTENING", "MINUTES", 15), g("NEW_WORDS", "ITEMS", 5), g("REVIEW_CARDS", "ITEMS", 20)],
       tue: [g("SKILL_LISTENING", "MINUTES", 10), g("REVIEW_CARDS", "ITEMS", 20)],
-      wed: [g("ENTERTAINMENT", "MINUTES", 15), g("NEW_WORDS", "ITEMS", 5), g("REVIEW_CARDS", "ITEMS", 20)],
+      wed: [g("GRAMMAR", "MINUTES", 15), g("NEW_WORDS", "ITEMS", 5), g("REVIEW_CARDS", "ITEMS", 20)],
       thu: [g("SKILL_READING", "ITEMS", 1), g("REVIEW_CARDS", "ITEMS", 20)],
-      fri: [g("ENTERTAINMENT", "MINUTES", 15), g("NEW_WORDS", "ITEMS", 5), g("REVIEW_CARDS", "ITEMS", 20)],
-      sat: [g("ENTERTAINMENT", "MINUTES", 20)],
+      fri: [g("SKILL_READING", "MINUTES", 15), g("NEW_WORDS", "ITEMS", 5), g("REVIEW_CARDS", "ITEMS", 20)],
+      sat: [g("SKILL_LISTENING", "MINUTES", 20)],
       sun: [],
     },
   },
@@ -223,7 +219,7 @@ export const GOAL_PRESETS: { id: string; label: string; days: WeekDays }[] = [
       wed: [g("SKILL_READING", "ITEMS", 1), g("NEW_WORDS", "ITEMS", 10), g("REVIEW_CARDS", "ITEMS", 30)],
       thu: [g("SKILL_WRITING", "ITEMS", 1), g("REVIEW_CARDS", "ITEMS", 30)],
       fri: [g("SKILL_LISTENING", "MINUTES", 20), g("NEW_WORDS", "ITEMS", 10), g("REVIEW_CARDS", "ITEMS", 30)],
-      sat: [g("ENTERTAINMENT", "MINUTES", 30), g("EXAM", "ITEMS", 1)],
+      sat: [g("SKILL_LISTENING", "MINUTES", 30), g("EXAM", "ITEMS", 1)],
       sun: [g("REVIEW_CARDS", "ITEMS", 50)],
     },
   },

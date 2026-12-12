@@ -2,14 +2,12 @@ import type { LessonType } from "@/lib/courses";
 
 export const LESSON_TYPE_LABEL: Record<LessonType, string> = {
   VIDEO: "Video",
-  STORY: "Truyện",
   READING: "Bài đọc",
   GRAMMAR: "Ngữ pháp",
 };
 
 const STYLES: Record<LessonType, string> = {
   VIDEO: "bg-rose-50 text-rose-600",
-  STORY: "bg-amber-50 text-amber-600",
   READING: "bg-emerald-50 text-emerald-600",
   GRAMMAR: "bg-indigo-50 text-indigo-600",
 };
@@ -20,13 +18,6 @@ const PATHS: Record<LessonType, React.ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none" />
-    </>
-  ),
-  // open book
-  STORY: (
-    <>
-      <path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5z" />
-      <path d="M12 6v14.5" />
     </>
   ),
   // document

@@ -108,7 +108,7 @@ export function LandingPage() {
             Mọi thứ bạn cần để tiến bộ mỗi ngày
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
-            Một nơi để giải trí, luyện kỹ năng và luyện thi, với tiến độ được theo dõi tự động.
+            Một nơi để học theo lộ trình, ôn từ vựng và luyện thi, với tiến độ được theo dõi tự động.
           </p>
           <ul className="mt-10 flex flex-wrap justify-center gap-4">
             {FEATURES.map((f) => (

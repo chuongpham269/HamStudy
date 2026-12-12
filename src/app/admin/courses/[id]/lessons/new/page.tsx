@@ -31,7 +31,7 @@ export default async function NewLessonPage({ params }: PageProps<"/admin/course
           lessonType: "GRAMMAR",
           order: nextOrder,
           content: "",
-          section: defaultSection("GRAMMAR"),
+          section: defaultSection(),
           skill: defaultSkill("GRAMMAR"),
           level: normalizeLevel(course.level) ?? "A1",
         }}

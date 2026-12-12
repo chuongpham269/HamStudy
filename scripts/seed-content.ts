@@ -6,8 +6,9 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import mongoose, { type Types } from "mongoose";
+import type { Document, UpdateFilter } from "mongodb";
 import { connectDB } from "../src/lib/db";
-import { Attempt, Course, Exam, ExamBundle, Lesson, LessonProgress, SpeakingTopic, WritingPrompt } from "../src/models";
+import { Attempt, Course, Exam, ExamBundle, GoalOverride, GoalPlan, Lesson, LessonProgress, SpeakingTopic, WritingPrompt } from "../src/models";
 import { GRAMMAR } from "./content/grammar";
 import { LISTENING } from "./content/listening";
 import { READING } from "./content/reading";
@@ -150,27 +151,38 @@ export async function seedContent() {
 }
 
 /**
- * Films (Giải trí) and listening practice are separate: the old sample linked a
- * listening exam to the "Thói quen buổi sáng" film. Points full tests at a new
- * exam, and removes the two sample films whose video file (/sample/sample.mp4)
- * was never shipped.
+ * Films and stories (Giải trí) were removed from the app. Cleans databases
+ * seeded before that: points full tests that used the old film's listening
+ * exam at a new one, then deletes film/story lessons, their progress, courses
+ * left empty and "Giải trí" weekly goals.
  */
-export async function separateFilmsFromListening(replacementExamId: Types.ObjectId) {
+export async function removeEntertainment(replacementExamId: Types.ObjectId) {
   const old = await Exam.findOne({ title: "IELTS Listening: Thói quen buổi sáng" }).select("_id").lean();
   if (old) {
     await ExamBundle.updateMany({ listeningExamId: old._id }, { $set: { listeningExamId: replacementExamId } });
     await Attempt.deleteMany({ examId: old._id });
     await Exam.deleteOne({ _id: old._id });
   }
-  const placeholders = await Lesson.find({ "media.url": "/sample/sample.mp4" }).select("_id").lean();
-  const ids = placeholders.map((l) => l._id);
+  // Raw query: "ENTERTAINMENT" and "STORY" are no longer valid schema values.
+  const lessons = await Lesson.collection
+    .find({ $or: [{ section: "ENTERTAINMENT" }, { lessonType: "STORY" }, { "media.url": "/sample/sample.mp4" }] })
+    .project<{ _id: Types.ObjectId; courseId: Types.ObjectId }>({ _id: 1, courseId: 1 })
+    .toArray();
+  const ids = lessons.map((l) => l._id);
   if (ids.length) {
     await Exam.updateMany({ lessonId: { $in: ids } }, { $unset: { lessonId: 1 } });
     await LessonProgress.deleteMany({ lessonId: { $in: ids } });
     await Lesson.deleteMany({ _id: { $in: ids } });
+    for (const courseId of new Set(lessons.map((l) => String(l.courseId)))) {
+      if (!(await Lesson.exists({ courseId }))) await Course.deleteOne({ _id: courseId });
+    }
   }
-  const films = await Lesson.find({ section: "ENTERTAINMENT" }).select("_id").lean();
-  await Exam.updateMany({ skill: "LISTENING", lessonId: { $in: films.map((f) => f._id) } }, { $unset: { lessonId: 1 } });
+  // Goal items of the removed "ENTERTAINMENT" kind (raw update: the kind is no longer in the schema).
+  const pullKind = (paths: string[]) =>
+    ({ $pull: Object.fromEntries(paths.map((p) => [p, { kind: "ENTERTAINMENT" }])) }) as UpdateFilter<Document>;
+  await GoalPlan.collection.updateMany({}, pullKind(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => `days.${d}`)));
+  await GoalOverride.collection.updateMany({}, pullKind(["items"]));
+  return ids.length;
 }
 
 async function main() {
@@ -181,7 +193,7 @@ async function main() {
   }
   await connectDB();
   const { listeningExams } = await seedContent();
-  await separateFilmsFromListening(listeningExams.B1);
+  await removeEntertainment(listeningExams.B1);
   const count = async (skill: "LISTENING" | "READING" | "GRAMMAR") => Exam.countDocuments({ skill });
   console.log(
     `Xong. Đề: nghe ${await count("LISTENING")}, đọc ${await count("READING")}, ngữ pháp ${await count("GRAMMAR")}; ` +

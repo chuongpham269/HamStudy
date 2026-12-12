@@ -32,13 +32,9 @@ function paragraphsToCues(content: string, title: string): Cue[] {
     .map((en, i) => ({ startMs: i, endMs: i + 1, en }));
 }
 
-/** Back to the list the lesson belongs to (Giải trí or the skill), at its level. */
-function backLink(lesson: { section: string; skill: LessonSkill; lessonType: string; level: string | null }) {
+/** Back to the skill list the lesson belongs to, at its level. */
+function backLink(lesson: { skill: LessonSkill; level: string | null }) {
   const query = lesson.level ? `?level=${lesson.level}` : "";
-  if (lesson.section === "ENTERTAINMENT") {
-    const story = lesson.lessonType === "STORY";
-    return { href: `/entertainment/${story ? "stories" : "movies"}${query}`, label: `Giải trí · ${story ? "Truyện" : "Phim"}` };
-  }
   return { href: `/skills/${slugForSkill(lesson.skill)}${query}`, label: `Kỹ năng · ${SKILL_LABEL[lesson.skill]}` };
 }
 
@@ -55,8 +51,8 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
   const back = backLink(lesson);
 
   const isVideo = lesson.lessonType === "VIDEO";
-  const isReading = lesson.lessonType === "STORY" || lesson.lessonType === "READING";
-  // Listening practice (Kỹ năng · Nghe) plays audio only; films stay under Giải trí.
+  const isReading = lesson.lessonType === "READING";
+  // Listening practice (Kỹ năng · Nghe) plays audio only.
   const isListening = isVideo && lesson.section === "SKILLS" && lesson.skill === "LISTENING";
   // Listening questions attached to the lesson; subtitles stay hidden (and are
   // not sent) until the learner has submitted them and while retaking.

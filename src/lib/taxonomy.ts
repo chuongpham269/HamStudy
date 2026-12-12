@@ -1,14 +1,15 @@
 // Learning taxonomy shared by pages, admin forms, the migration and seed:
-// CEFR levels, lesson sections (Giải trí / Kỹ năng) and skills. Pure, no DB.
+// CEFR levels, lesson sections and skills. Pure, no DB.
 import { LEVELS } from "@/lib/validation/profile";
 
 export { LEVELS };
 export type Level = (typeof LEVELS)[number];
 
-export const LESSON_TYPES = ["VIDEO", "STORY", "READING", "GRAMMAR"] as const;
+export const LESSON_TYPES = ["VIDEO", "READING", "GRAMMAR"] as const;
 export type LessonType = (typeof LESSON_TYPES)[number];
 
-export const SECTIONS = ["ENTERTAINMENT", "SKILLS"] as const;
+// Films and stories (Giải trí) were removed; every lesson is a skill lesson.
+export const SECTIONS = ["SKILLS"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /**
@@ -19,7 +20,7 @@ export type Section = (typeof SECTIONS)[number];
 export const LESSON_SKILLS = ["LISTENING", "SPEAKING", "READING", "WRITING", "GRAMMAR"] as const;
 export type LessonSkill = (typeof LESSON_SKILLS)[number];
 
-export const SECTION_LABEL: Record<Section, string> = { ENTERTAINMENT: "Giải trí", SKILLS: "Kỹ năng" };
+export const SECTION_LABEL: Record<Section, string> = { SKILLS: "Kỹ năng" };
 
 export const SKILL_LABEL: Record<LessonSkill, string> = {
   LISTENING: "Nghe",
@@ -39,9 +40,9 @@ export const SKILL_SLUGS: Record<string, LessonSkill> = {
 };
 export const slugForSkill = (skill: LessonSkill) => skill.toLowerCase();
 
-/** Default section: films and stories are entertainment, the rest are skill lessons. */
-export function defaultSection(lessonType: string): Section {
-  return lessonType === "VIDEO" || lessonType === "STORY" ? "ENTERTAINMENT" : "SKILLS";
+/** Default section of a lesson (only Kỹ năng is left). */
+export function defaultSection(): Section {
+  return "SKILLS";
 }
 
 /** Default skill trained by a lesson type. */

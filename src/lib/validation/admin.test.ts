@@ -4,7 +4,7 @@ import { bundleInputSchema, examMetaSchema, lessonSchema, writingPromptInputSche
 const id = (n: number) => String(n).padStart(24, "a");
 
 describe("lessonSchema", () => {
-  const base = { title: "Bài 1", lessonType: "VIDEO", order: 1, content: "", section: "ENTERTAINMENT", skill: "LISTENING", level: "A2" };
+  const base = { title: "Bài 1", lessonType: "VIDEO", order: 1, content: "", section: "SKILLS", skill: "LISTENING", level: "A2" };
   it("accepts section, skill and level", () => {
     expect(lessonSchema.safeParse(base).success).toBe(true);
   });

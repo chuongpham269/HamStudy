@@ -4,12 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Markdown } from "@/components/Markdown";
 import { useToast } from "@/components/ui/Toast";
-import { defaultSection, defaultSkill, LESSON_SKILLS, LEVELS, SECTION_LABEL, SECTIONS, SKILL_LABEL } from "@/lib/taxonomy";
+import { defaultSkill, LESSON_SKILLS, LEVELS, SECTION_LABEL, SECTIONS, SKILL_LABEL } from "@/lib/taxonomy";
 import { LESSON_TYPES, lessonSchema } from "@/lib/validation/admin";
 
 const TYPE_LABEL: Record<(typeof LESSON_TYPES)[number], string> = {
   VIDEO: "Video",
-  STORY: "Truyện",
   READING: "Bài đọc",
   GRAMMAR: "Ngữ pháp",
 };
@@ -45,7 +44,6 @@ export function LessonForm({
     setValues((v) => ({
       ...v,
       lessonType,
-      section: v.section === defaultSection(v.lessonType) ? defaultSection(lessonType) : v.section,
       skill: v.skill === defaultSkill(v.lessonType) ? defaultSkill(lessonType) : v.skill,
     }));
   }
@@ -172,7 +170,7 @@ export function LessonForm({
         </div>
       </div>
       <p className="-mt-2 text-xs text-gray-500">
-        Mục và kỹ năng được gợi ý theo loại bài; “Giải trí” chỉ hiển thị phim (Video) và truyện.
+        Kỹ năng được gợi ý theo loại bài.
       </p>
 
       <div>
