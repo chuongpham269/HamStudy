@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Soft blue-grey page and slate text: readable without stark black on white. */
+  --background: #f4f6fb;
+  --foreground: #1e293b;
 }
 
 @theme inline {
@@ -12,8 +13,60 @@
   --font-mono: var(--font-geist-mono);
 }
 
+@theme {
+  /* Brand: calm blue-indigo, medium saturation (stands out without glowing). */
+  --color-brand-50: #f2f5fe;
+  --color-brand-100: #e4eafc;
+  --color-brand-200: #cbd5f8;
+  --color-brand-300: #a7b6f1;
+  --color-brand-400: #7f90e4;
+  --color-brand-500: #6070d6;
+  --color-brand-600: #4f5bc2;
+  --color-brand-700: #424a9f;
+  --color-brand-800: #383f80;
+
+  /* Accent: muted apricot taken from the logo. */
+  --color-accent-50: #fff6ee;
+  --color-accent-100: #fde8d4;
+  --color-accent-200: #f9cfa8;
+  --color-accent-400: #ee9b5b;
+  --color-accent-500: #e2813d;
+  --color-accent-600: #c96a28;
+
+  /* Soft, neutral shadows (no coloured glow). */
+  --shadow-soft: 0 1px 2px rgb(30 41 59 / 0.04), 0 6px 18px -6px rgb(30 41 59 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(30 41 59 / 0.05), 0 14px 30px -10px rgb(30 41 59 / 0.18);
+}
+
 body {
-  background: var(--background);
   color: var(--foreground);
+  background-color: var(--background);
+  /* Two faint tints so large empty areas don't look flat. */
+  background-image:
+    radial-gradient(60rem 30rem at 100% -10%, rgb(203 213 248 / 0.35), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 10%, rgb(253 232 212 / 0.35), transparent 70%);
+  background-attachment: fixed;
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- shared building blocks ---------- */
+
+@utility surface {
+  @apply rounded-2xl bg-white shadow-soft ring-1 ring-slate-200/70;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-soft hover:-translate-y-px hover:bg-brand-700 hover:shadow-lift active:translate-y-0;
+}
+
+@utility btn-success {
+  @apply btn bg-emerald-600 text-white shadow-soft hover:-translate-y-px hover:bg-emerald-700 hover:shadow-lift active:translate-y-0;
+}
+
+@utility btn-secondary {
+  @apply btn bg-white text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50;
 }

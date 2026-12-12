@@ -105,9 +105,9 @@ export function CardList({
 
   if (!cards.length) {
     return (
-      <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-gray-200">
-        <p className="font-medium text-gray-900">Deck này chưa có từ nào</p>
-        <p className="mt-1 text-sm text-gray-500">Bấm “Thêm từ” để nhập từ vựng, hoặc bấm vào một từ trong bài học để lưu vào deck.</p>
+      <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-slate-200">
+        <p className="font-medium text-slate-800">Deck này chưa có từ nào</p>
+        <p className="mt-1 text-sm text-slate-500">Bấm “Thêm từ” để nhập từ vựng, hoặc bấm vào một từ trong bài học để lưu vào deck.</p>
       </div>
     );
   }
@@ -115,13 +115,13 @@ export function CardList({
   return (
     <div>
       {/* Bulk action bar */}
-      <div className="sticky top-14 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-gray-200">
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+      <div className="sticky top-14 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+        <label className="flex items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
             checked={allSelected}
             onChange={() => setSelected(allSelected ? new Set() : new Set(cards.map((c) => c.id)))}
-            className="h-4 w-4 rounded border-gray-300"
+            className="h-4 w-4 rounded border-slate-300"
           />
           {selected.size ? `Đã chọn ${selected.size}` : "Chọn tất cả"}
         </label>
@@ -134,7 +134,7 @@ export function CardList({
                   value={targetDeck}
                   onChange={(e) => setTargetDeck(e.target.value)}
                   aria-label="Deck đích"
-                  className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm"
                 >
                   {otherDecks.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -146,13 +146,13 @@ export function CardList({
                   type="button"
                   onClick={moveSelected}
                   disabled={busy}
-                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
                 >
                   Chuyển deck
                 </button>
               </>
             ) : (
-              <span className="text-xs text-gray-500">Tạo thêm deck để chuyển từ</span>
+              <span className="text-xs text-slate-500">Tạo thêm deck để chuyển từ</span>
             )}
             <button
               type="button"
@@ -166,32 +166,32 @@ export function CardList({
         )}
       </div>
 
-      <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl bg-white ring-1 ring-gray-200">
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
         {cards.map((c) => (
           <li key={c.id}>
-            <label className="flex cursor-pointer gap-3 px-4 py-3 hover:bg-gray-50">
+            <label className="flex cursor-pointer gap-3 px-4 py-3 hover:bg-slate-50">
               <input
                 type="checkbox"
                 checked={selected.has(c.id)}
                 onChange={() => toggle(c.id)}
-                className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300"
+                className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="font-semibold text-gray-900">{c.headword}</span>
-                  {c.ipa && <span className="font-mono text-xs text-gray-500">{c.ipa}</span>}
-                  {c.pos && <span className="rounded bg-gray-100 px-1.5 text-xs text-gray-600">{c.pos}</span>}
+                  <span className="font-semibold text-slate-800">{c.headword}</span>
+                  {c.ipa && <span className="font-mono text-xs text-slate-500">{c.ipa}</span>}
+                  {c.pos && <span className="rounded bg-slate-100 px-1.5 text-xs text-slate-600">{c.pos}</span>}
                 </div>
-                <p className="mt-0.5 text-sm text-gray-700">
+                <p className="mt-0.5 text-sm text-slate-700">
                   {c.meaningVi ?? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Chưa có nghĩa</span>}
                 </p>
                 {c.contextSentence && (
-                  <p className="mt-1 truncate text-xs italic text-gray-500">“{c.contextSentence}”</p>
+                  <p className="mt-1 truncate text-xs italic text-slate-500">“{c.contextSentence}”</p>
                 )}
               </div>
               <div className="shrink-0 text-right text-xs">
-                <p className="text-gray-500">{STATUS_LABEL[c.status] ?? c.status}</p>
-                <p className={c.isDue ? "font-medium text-orange-600" : "text-gray-400"}>{c.dueText}</p>
+                <p className="text-slate-500">{STATUS_LABEL[c.status] ?? c.status}</p>
+                <p className={c.isDue ? "font-medium text-orange-600" : "text-slate-400"}>{c.dueText}</p>
               </div>
             </label>
           </li>

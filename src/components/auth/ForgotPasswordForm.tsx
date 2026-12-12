@@ -85,7 +85,7 @@ export function ForgotPasswordForm() {
   }
 
   const button =
-    "w-full rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
+    "w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60";
 
   return (
     <form onSubmit={step === "email" ? sendCode : reset} noValidate className="space-y-4">
@@ -96,7 +96,7 @@ export function ForgotPasswordForm() {
       )}
       {step === "email" ? (
         <>
-          <p className="text-sm text-gray-600">Nhập email đã đăng ký, chúng tôi sẽ gửi mã 6 số để đặt lại mật khẩu.</p>
+          <p className="text-sm text-slate-600">Nhập email đã đăng ký, chúng tôi sẽ gửi mã 6 số để đặt lại mật khẩu.</p>
           <Field label="Email" name="email" type="email" autoComplete="email"
             value={form.email} onChange={set("email")} error={fieldErrors.email} />
           <button type="submit" disabled={loading} className={button}>
@@ -119,14 +119,14 @@ export function ForgotPasswordForm() {
             type="button"
             onClick={() => void sendCode()}
             disabled={cooldown.left > 0 || loading}
-            className="w-full text-center text-sm font-medium text-blue-600 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
+            className="w-full text-center text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
           >
             {cooldown.left > 0 ? `Gửi lại mã sau ${cooldown.left} giây` : "Gửi lại mã"}
           </button>
         </>
       )}
-      <p className="text-center text-sm text-gray-600">
-        <Link href="/login" className="font-medium text-blue-600 hover:underline">
+      <p className="text-center text-sm text-slate-600">
+        <Link href="/login" className="font-medium text-brand-600 hover:underline">
           ← Quay lại đăng nhập
         </Link>
       </p>

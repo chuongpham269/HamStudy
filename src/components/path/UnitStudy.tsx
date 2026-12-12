@@ -54,7 +54,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
         type="button"
         onClick={() => markDone(section)}
         disabled={busy}
-        className="mt-6 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+        className="btn-success mt-6"
       >
         {busy ? "Đang lưu..." : label}
       </button>
@@ -76,7 +76,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
               aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-                tab === t ? "bg-sky-600 text-white shadow-sm" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+                tab === t ? "bg-brand-600 text-white shadow-soft" : "bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-brand-50 hover:text-brand-700"
               }`}
             >
               <span aria-hidden>{locked ? "🔒" : isDone ? "✅" : ICON[t]}</span>
@@ -86,7 +86,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
         })}
       </div>
 
-      <section className="mt-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200 sm:p-6">
+      <section className="surface mt-4 p-5 sm:p-6">
         {tab === "grammar" && (
           <>
             <Markdown>{unit.grammar}</Markdown>
@@ -102,8 +102,8 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
             </p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {unit.vocab.map((v) => (
-                <li key={v.term} className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
-                  <p className="font-bold text-slate-900">
+                <li key={v.term} className="rounded-xl border-l-4 border-brand-300 bg-brand-50/50 p-3">
+                  <p className="font-bold text-slate-800">
                     {v.term} <span className="font-normal text-slate-600">— {v.meaningVi}</span>
                   </p>
                   {v.example && <p className="mt-1 text-sm italic text-slate-600">{v.example}</p>}
@@ -116,7 +116,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
 
         {tab === "listening" && (
           <>
-            <h2 className="font-bold text-slate-900">{unit.listening.title}</h2>
+            <h2 className="font-bold text-slate-800">{unit.listening.title}</h2>
             <p className="mt-1 text-sm text-slate-600">Nghe ít nhất 2 lần, cố gắng hiểu ý chính trước khi xem lời thoại.</p>
             {unit.listening.audioUrl ? (
               <audio controls preload="metadata" src={unit.listening.audioUrl} className="mt-4 w-full">
@@ -137,7 +137,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
               <button
                 type="button"
                 onClick={() => setShowTranscript(true)}
-                className="mt-4 rounded-xl px-4 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50"
+                className="btn-secondary mt-4 px-4 py-2"
               >
                 Hiện lời thoại
               </button>
@@ -153,7 +153,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
 
         {tab === "reading" && (
           <>
-            <h2 className="text-lg font-bold text-slate-900">{unit.reading.title}</h2>
+            <h2 className="text-lg font-bold text-slate-800">{unit.reading.title}</h2>
             <p className="mt-1 text-xs text-slate-500">Bấm vào một từ để tra nghĩa.</p>
             <div className="mt-4 space-y-4 text-[17px] leading-8 text-slate-800">
               {unit.reading.paragraphs.map((p, i) => (
@@ -174,7 +174,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
         {tab === "quiz" &&
           (allDone ? (
             <>
-              <h2 className="font-bold text-slate-900">Bài kiểm tra cuối Unit</h2>
+              <h2 className="font-bold text-slate-800">Bài kiểm tra cuối Unit</h2>
               <p className="mt-1 mb-4 text-sm text-slate-600">
                 12 câu rút ngẫu nhiên từ ngữ pháp, từ vựng, nghe và đọc của Unit. Cần đạt từ 70% để mở bài tiếp theo.
                 {unit.bestPercent != null && ` Điểm cao nhất của bạn: ${unit.bestPercent}%.`}
@@ -185,7 +185,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
                     ✓ Bạn đã qua Unit này.
                   </p>
                   {unit.next?.open && (
-                    <Link href={`/units/${unit.next.id}`} className="inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700">
+                    <Link href={`/units/${unit.next.id}`} className="btn-primary">
                       Sang Unit tiếp theo →
                     </Link>
                   )}
@@ -209,17 +209,17 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
       </section>
 
       {(unit.writingPromptId || unit.speakingTopicId) && (
-        <section className="mt-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-          <h2 className="text-sm font-bold text-slate-900">Luyện thêm (AI chấm, không bắt buộc)</h2>
+        <section className="surface mt-4 p-5">
+          <h2 className="text-sm font-bold text-slate-800">Luyện thêm (AI chấm, không bắt buộc)</h2>
           <p className="mt-1 text-xs text-slate-500">Phần Viết và Nói là bắt buộc ở bài thi lên cấp — luyện trước ở đây.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {unit.writingPromptId && (
-              <Link href={`/skills/writing/${unit.writingPromptId}`} className="rounded-xl px-4 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50">
+              <Link href={`/skills/writing/${unit.writingPromptId}`} className="btn-secondary px-4 py-2">
                 ✍️ Luyện viết
               </Link>
             )}
             {unit.speakingTopicId && (
-              <Link href={`/speaking/${unit.speakingTopicId}`} className="rounded-xl px-4 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50">
+              <Link href={`/speaking/${unit.speakingTopicId}`} className="btn-secondary px-4 py-2">
                 🎤 Luyện nói
               </Link>
             )}

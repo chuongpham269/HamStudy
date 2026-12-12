@@ -105,14 +105,14 @@ export function PathQuizRunner({
         </div>
         {result.review.length > 0 && (
           <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-            <h3 className="text-sm font-bold text-slate-900">Câu chưa đúng ({result.review.length})</h3>
+            <h3 className="text-sm font-bold text-slate-800">Câu chưa đúng ({result.review.length})</h3>
             <ul className="mt-3 space-y-3">
               {result.review.map((r, i) => (
                 <li key={i} className="rounded-xl bg-slate-50 p-3 text-sm ring-1 ring-slate-200">
                   <p className="text-xs font-semibold text-slate-500">
                     {SECTION_LABEL[r.section as UnitSection] ?? r.section}
                   </p>
-                  <p className="mt-1 text-slate-900">{r.content}</p>
+                  <p className="mt-1 text-slate-800">{r.content}</p>
                   <p className="mt-1 text-red-700">Bạn chọn: {r.chosen ?? "(bỏ trống)"}</p>
                   {r.answer && <p className="text-emerald-700">Đáp án: {r.answer}</p>}
                   {r.explanation && <p className="mt-1 text-slate-600">{r.explanation}</p>}
@@ -129,7 +129,7 @@ export function PathQuizRunner({
             type="button"
             onClick={begin}
             disabled={busy}
-            className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 disabled:opacity-50"
+            className="btn-primary"
           >
             {busy ? "Đang tạo đề..." : "Làm lại (đề mới)"}
           </button>
@@ -146,7 +146,7 @@ export function PathQuizRunner({
           type="button"
           onClick={begin}
           disabled={busy}
-          className="rounded-xl bg-gradient-to-r from-sky-600 to-sky-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-px hover:shadow-md disabled:opacity-50"
+          className="btn-primary"
         >
           {busy ? "Đang tải..." : startLabel}
         </button>
@@ -160,7 +160,7 @@ export function PathQuizRunner({
   const last = index === quiz.questions.length - 1;
 
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200 sm:p-6">
+    <div className="surface p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-500">
         <span>
           Câu {index + 1}/{quiz.questions.length}
@@ -168,19 +168,19 @@ export function PathQuizRunner({
         <span>Đã trả lời {answered}</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full bg-sky-500 transition-all" style={{ width: `${((index + 1) / quiz.questions.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${((index + 1) / quiz.questions.length) * 100}%` }} />
       </div>
 
       {q.say && (
         <button
           type="button"
           onClick={() => speak(q.say!)}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-100"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-100"
         >
           🔊 Nghe câu này
         </button>
       )}
-      <p className="mt-4 whitespace-pre-line text-lg text-slate-900">{q.content}</p>
+      <p className="mt-4 whitespace-pre-line text-lg text-slate-800">{q.content}</p>
 
       <div role="radiogroup" aria-label="Đáp án" className="mt-4 space-y-2">
         {q.options.map((opt, i) => {
@@ -193,10 +193,10 @@ export function PathQuizRunner({
               aria-checked={selected}
               onClick={() => setAnswers((a) => a.map((v, k) => (k === index ? i : v)))}
               className={`flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left text-sm ring-1 transition ${
-                selected ? "bg-sky-50 ring-2 ring-sky-500" : "bg-white ring-slate-200 hover:bg-slate-50"
+                selected ? "bg-brand-50 ring-2 ring-brand-400" : "bg-white ring-slate-200 hover:bg-brand-50/40"
               }`}
             >
-              <span className={`font-bold ${selected ? "text-sky-700" : "text-slate-400"}`}>{OPTION_LETTERS[i]}</span>
+              <span className={`font-bold ${selected ? "text-brand-700" : "text-slate-400"}`}>{OPTION_LETTERS[i]}</span>
               <span className="text-slate-800">{opt}</span>
             </button>
           );
@@ -217,7 +217,7 @@ export function PathQuizRunner({
             type="button"
             onClick={submit}
             disabled={busy}
-            className="ml-auto rounded-xl bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="btn-success ml-auto py-2"
           >
             {busy ? "Đang chấm..." : `Nộp bài${answered < quiz.questions.length ? ` (còn ${quiz.questions.length - answered} câu trống)` : ""}`}
           </button>
@@ -225,7 +225,7 @@ export function PathQuizRunner({
           <button
             type="button"
             onClick={() => setIndex((i) => i + 1)}
-            className="ml-auto rounded-xl bg-sky-600 px-5 py-2 text-sm font-bold text-white hover:bg-sky-700"
+            className="btn-primary ml-auto py-2"
           >
             Câu sau →
           </button>

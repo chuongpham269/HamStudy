@@ -14,22 +14,22 @@ export default async function AdminUnitsPage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-gray-900">Lộ trình học</h1>
+        <h1 className="text-2xl font-semibold text-slate-800">Lộ trình học</h1>
         <div className="flex gap-2">
-          <Link href="/admin/placement" className="rounded-lg px-4 py-2 text-sm font-medium text-blue-700 ring-1 ring-blue-200 hover:bg-blue-50">
+          <Link href="/admin/placement" className="rounded-lg px-4 py-2 text-sm font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
             Kiểm tra đầu vào
           </Link>
-          <Link href="/admin/units/new" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Link href="/admin/units/new" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
             + Thêm Unit
           </Link>
         </div>
       </div>
       {units.length === 0 ? (
-        <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">Chưa có Unit nào.</p>
+        <p className="rounded-xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Chưa có Unit nào.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-gray-200">
+        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-slate-200">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Unit</th>
                 <th className="px-4 py-3 text-right font-medium">Từ vựng</th>
@@ -38,11 +38,11 @@ export default async function AdminUnitsPage() {
                 <th className="px-4 py-3 text-right font-medium">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {units.map((u) => (
-                <tr key={u.id} className={u.published ? "" : "bg-gray-50 text-gray-400"}>
+                <tr key={u.id} className={u.published ? "" : "bg-slate-50 text-slate-400"}>
                   <td className="px-4 py-3">
-                    <Link href={`/admin/units/${u.id}`} className="font-medium text-gray-900 hover:text-blue-600">
+                    <Link href={`/admin/units/${u.id}`} className="font-medium text-slate-800 hover:text-brand-600">
                       {u.level} · Unit {u.order}: {u.title}
                     </Link>
                     {!u.published && <span className="ml-2 text-xs">(ẩn)</span>}
@@ -52,7 +52,7 @@ export default async function AdminUnitsPage() {
                   <td className="px-4 py-3 text-right tabular-nums">{u.passedCount}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-3">
-                      <Link href={`/admin/units/${u.id}`} className="text-sm font-medium text-blue-600 hover:underline">
+                      <Link href={`/admin/units/${u.id}`} className="text-sm font-medium text-brand-600 hover:underline">
                         Sửa
                       </Link>
                       <SimpleDeleteButton

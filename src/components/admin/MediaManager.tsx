@@ -137,10 +137,10 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
   const percent = upload.status === "uploading" && upload.total ? Math.round((upload.loaded / upload.total) * 100) : 0;
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold text-gray-900">Video / audio</h2>
-        <div role="tablist" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+        <h2 className="font-semibold text-slate-800">Video / audio</h2>
+        <div role="tablist" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
           {(["file", "youtube"] as const).map((t) => (
             <button
               key={t}
@@ -149,7 +149,7 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
               aria-selected={tab === t}
               disabled={uploading}
               onClick={() => setTab(t)}
-              className={`px-3 py-1 text-xs font-medium ${tab === t ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
+              className={`px-3 py-1 text-xs font-medium ${tab === t ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`}
             >
               {t === "file" ? "Tải file lên" : "Link YouTube"}
             </button>
@@ -157,10 +157,10 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
         </div>
       </div>
 
-      <div className="rounded-lg bg-gray-50 px-3 py-2 text-sm">
+      <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
         {media ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-gray-700">
+            <span className="min-w-0 truncate text-slate-700">
               Hiện tại: <strong>{media.kind === "YOUTUBE" ? "YouTube" : "File"}</strong> ·{" "}
               <span className="font-mono text-xs">{media.kind === "YOUTUBE" ? media.url : media.key ?? media.url}</span>
             </span>
@@ -174,7 +174,7 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
             </button>
           </div>
         ) : (
-          <span className="text-gray-500">Bài học chưa có media.</span>
+          <span className="text-slate-500">Bài học chưa có media.</span>
         )}
       </div>
 
@@ -192,13 +192,13 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
             >
               Chọn file (MP4, MP3, WEBM · tối đa 500MB)
             </button>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm text-gray-700">
+              <div className="flex items-center justify-between text-sm text-slate-700">
                 <span>
                   {upload.status === "signing" && "Đang chuẩn bị..."}
                   {upload.status === "uploading" && `Đang tải lên ${percent}% (${formatMB(upload.loaded)} / ${formatMB(upload.total)})`}
@@ -219,13 +219,13 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
-                className="h-2 overflow-hidden rounded-full bg-gray-200"
+                className="h-2 overflow-hidden rounded-full bg-slate-200"
               >
-                <div className="h-full rounded-full bg-blue-600 transition-[width]" style={{ width: `${percent}%` }} />
+                <div className="h-full rounded-full bg-brand-600 transition-[width]" style={{ width: `${percent}%` }} />
               </div>
             </div>
           )}
-          <p className="mt-2 text-xs text-gray-500">File được tải thẳng từ trình duyệt lên kho lưu trữ; thay media sẽ xóa file cũ.</p>
+          <p className="mt-2 text-xs text-slate-500">File được tải thẳng từ trình duyệt lên kho lưu trữ; thay media sẽ xóa file cũ.</p>
         </div>
       ) : (
         <div key="youtube" className="flex flex-col gap-2 sm:flex-row">
@@ -234,13 +234,13 @@ export function MediaManager({ lessonId, media }: { lessonId: string; media: Med
             onChange={(e) => setYoutube(e.target.value)}
             placeholder="https://www.youtube.com/watch?v=..."
             aria-label="Link YouTube"
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm"
           />
           <button
             type="button"
             onClick={saveYoutube}
             disabled={busy || !youtube.trim()}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             Lưu link
           </button>

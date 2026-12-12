@@ -166,7 +166,7 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange, audioOnly =
       <div
         className={
           hidePicture
-            ? "relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-blue-50 px-4 py-6 ring-1 ring-blue-100"
+            ? "relative flex w-full items-center gap-3 overflow-hidden rounded-xl bg-brand-50 px-4 py-6 ring-1 ring-brand-100"
             : "relative aspect-video w-full overflow-hidden rounded-xl bg-black"
         }
       >
@@ -215,14 +215,14 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange, audioOnly =
           type="button"
           onClick={togglePlay}
           disabled={!ready || !!error}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M7 4l13 8-13 8z" />}
           </svg>
           {playing ? "Tạm dừng" : "Phát"}
         </button>
-        <div role="group" aria-label="Tốc độ phát" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+        <div role="group" aria-label="Tốc độ phát" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
           {SPEEDS.map((s) => (
             <button
               key={s}
@@ -230,7 +230,7 @@ export function VideoPlayer({ source, ref, overlay, onPlayingChange, audioOnly =
               onClick={() => changeRate(s)}
               aria-pressed={rate === s}
               className={`px-2.5 py-2 text-xs font-medium sm:text-sm ${
-                rate === s ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"
+                rate === s ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
               {s}x

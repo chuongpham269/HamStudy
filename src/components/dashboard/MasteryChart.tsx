@@ -5,9 +5,9 @@ import type { DashboardStats } from "@/lib/dashboard";
 
 // Ordinal blue ramp (validated): new -> learning -> mastered, light to dark.
 const LEVELS = [
-  { key: "NEW", label: "Mới", color: "#86b6ef" },
-  { key: "LEARNING", label: "Đang học", color: "#3987e5" },
-  { key: "MASTERED", label: "Đã thuộc", color: "#184f95" },
+  { key: "NEW", label: "Mới", color: "#cbd5f8" },
+  { key: "LEARNING", label: "Đang học", color: "#7f90e4" },
+  { key: "MASTERED", label: "Đã thuộc", color: "#424a9f" },
 ] as const;
 
 export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" | "decks">) {
@@ -16,10 +16,10 @@ export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" 
   const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
 
   return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
-      <h2 className="font-semibold text-gray-900">Mức độ thông thạo</h2>
+    <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+      <h2 className="font-semibold text-slate-800">Mức độ thông thạo</h2>
       {total === 0 ? (
-        <p className="mt-6 text-center text-sm text-gray-500">Chưa có từ nào trong flashcard.</p>
+        <p className="mt-6 text-center text-sm text-slate-500">Chưa có từ nào trong flashcard.</p>
       ) : (
         <>
           <div className="mt-2 flex items-center gap-4">
@@ -47,8 +47,8 @@ export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" 
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold text-gray-900">{total}</span>
-                <span className="text-xs text-gray-500">từ</span>
+                <span className="text-2xl font-bold text-slate-800">{total}</span>
+                <span className="text-xs text-slate-500">từ</span>
               </div>
             </div>
             {/* Legend with direct values (identity is never color-only). */}
@@ -56,9 +56,9 @@ export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" 
               {data.map((d) => (
                 <li key={d.key} className="flex items-center gap-2">
                   <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: d.color }} />
-                  <span className="text-gray-700">{d.label}</span>
-                  <span className="font-medium text-gray-900">{d.value}</span>
-                  <span className="text-gray-500">({pct(d.value)}%)</span>
+                  <span className="text-slate-700">{d.label}</span>
+                  <span className="font-medium text-slate-800">{d.value}</span>
+                  <span className="text-slate-500">({pct(d.value)}%)</span>
                 </li>
               ))}
             </ul>
@@ -67,7 +67,7 @@ export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" 
           {/* Table view: cards by status per deck. */}
           <table className="mt-4 w-full text-left text-sm">
             <caption className="sr-only">Số thẻ theo trạng thái của từng deck</caption>
-            <thead className="text-xs text-gray-500">
+            <thead className="text-xs text-slate-500">
               <tr>
                 <th className="py-1 font-medium">Deck</th>
                 {LEVELS.map((l) => (
@@ -77,12 +77,12 @@ export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" 
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {decks.map((d) => (
                 <tr key={d.deckId}>
-                  <td className="max-w-[10rem] truncate py-1.5 text-gray-800">{d.name}</td>
+                  <td className="max-w-[10rem] truncate py-1.5 text-slate-800">{d.name}</td>
                   {LEVELS.map((l) => (
-                    <td key={l.key} className="py-1.5 text-right tabular-nums text-gray-700">
+                    <td key={l.key} className="py-1.5 text-right tabular-nums text-slate-700">
                       {d[l.key]}
                     </td>
                   ))}

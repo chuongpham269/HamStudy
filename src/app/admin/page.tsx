@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "Tổng quan quản trị" };
 
 function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
-    <div className="rounded-xl bg-white p-4 ring-1 ring-gray-200">
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-gray-500">{hint}</p>}
+    <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-800">{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }
@@ -50,10 +50,10 @@ function OverviewSkeleton() {
     <div aria-busy="true" aria-label="Đang tải">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-xl bg-gray-200" />
+          <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-200" />
         ))}
       </div>
-      <div className="mt-5 h-80 animate-pulse rounded-2xl bg-gray-200" />
+      <div className="mt-5 h-80 animate-pulse rounded-2xl bg-slate-200" />
     </div>
   );
 }
@@ -62,7 +62,7 @@ export default function AdminOverviewPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-gray-900">Tổng quan</h1>
+        <h1 className="text-2xl font-semibold text-slate-800">Tổng quan</h1>
         <ExportReportButton />
       </div>
       <Suspense fallback={<OverviewSkeleton />}>

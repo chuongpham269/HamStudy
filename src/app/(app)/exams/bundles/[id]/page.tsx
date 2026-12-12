@@ -23,24 +23,24 @@ export default async function BundleIntroPage({ params }: PageProps<"/exams/bund
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
       <BackLink href="/exams?mode=full">Luyện thi · Trọn bộ 4 kỹ năng</BackLink>
-      <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
+      <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
         <div className="flex gap-2 text-xs font-medium">
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{bundle.type}</span>
-          {bundle.level && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{bundle.level}</span>}
+          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">{bundle.type}</span>
+          {bundle.level && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{bundle.level}</span>}
         </div>
-        <h1 className="mt-2 text-2xl font-semibold text-gray-900">{bundle.title}</h1>
-        <p className="mt-1 text-sm text-gray-500">Tổng thời gian khoảng {bundle.totalMin} phút</p>
+        <h1 className="mt-2 text-2xl font-semibold text-slate-800">{bundle.title}</h1>
+        <p className="mt-1 text-sm text-slate-500">Tổng thời gian khoảng {bundle.totalMin} phút</p>
         <ol className="mt-4 space-y-2">
           {bundle.parts.map((p, i) => (
-            <li key={p.skill} className="flex items-start gap-3 rounded-xl bg-gray-50 p-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+            <li key={p.skill} className="flex items-start gap-3 rounded-xl bg-slate-50 p-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">
                 {i + 1}
               </span>
               <div className="min-w-0">
-                <p className="font-medium text-gray-900">
+                <p className="font-medium text-slate-800">
                   {PART_LABEL[p.skill]} · {p.durationMin} phút
                 </p>
-                <p className="truncate text-sm text-gray-600">
+                <p className="truncate text-sm text-slate-600">
                   {p.title}
                   {p.detail && ` · ${p.detail}`}
                 </p>
@@ -48,7 +48,7 @@ export default async function BundleIntroPage({ params }: PageProps<"/exams/bund
             </li>
           ))}
         </ol>
-        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-gray-600">
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-slate-600">
           <li>Làm lần lượt Nghe → Đọc → Viết → Nói; mỗi phần có đồng hồ riêng.</li>
           <li>Có thể nghỉ giữa các phần. Đồng hồ chỉ chạy khi bạn bắt đầu một phần và không dừng khi tải lại trang.</li>
           <li>Kết quả là điểm ước tính cho từng kỹ năng và tổng.</li>

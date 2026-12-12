@@ -78,13 +78,13 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
       </button>
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-slate-600">
         Đã có tài khoản?{" "}
-        <Link href="/login" className="font-medium text-blue-600 hover:underline">
+        <Link href="/login" className="font-medium text-brand-600 hover:underline">
           Đăng nhập
         </Link>
       </p>

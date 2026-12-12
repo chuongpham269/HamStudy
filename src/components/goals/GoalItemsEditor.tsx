@@ -13,7 +13,7 @@ import {
 } from "@/lib/goals";
 
 const input =
-  "rounded-lg border border-gray-300 bg-white px-2 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "rounded-lg border border-slate-300 bg-white px-2 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 /** Rows of (kind, target, unit) with add/remove. The parent validates on save. */
 export function GoalItemsEditor({ items, onChange }: { items: GoalItem[]; onChange: (items: GoalItem[]) => void }) {
@@ -32,9 +32,9 @@ export function GoalItemsEditor({ items, onChange }: { items: GoalItem[]; onChan
 
   return (
     <div className="space-y-2">
-      {items.length === 0 && <p className="text-sm text-gray-500">Chưa có mục tiêu nào.</p>}
+      {items.length === 0 && <p className="text-sm text-slate-500">Chưa có mục tiêu nào.</p>}
       {items.map((it, i) => (
-        <div key={i} className="grid grid-cols-[1fr_auto] gap-2 rounded-xl bg-gray-50 p-2 sm:grid-cols-[1fr_88px_120px_auto]">
+        <div key={i} className="grid grid-cols-[1fr_auto] gap-2 rounded-xl bg-slate-50 p-2 sm:grid-cols-[1fr_88px_120px_auto]">
           <select
             aria-label="Loại mục tiêu"
             value={it.kind}
@@ -80,7 +80,7 @@ export function GoalItemsEditor({ items, onChange }: { items: GoalItem[]; onChan
         </div>
       ))}
       {items.length < MAX_GOAL_ITEMS && (
-        <button type="button" onClick={add} className="text-sm font-medium text-blue-600 hover:underline">
+        <button type="button" onClick={add} className="text-sm font-medium text-brand-600 hover:underline">
           + Thêm mục tiêu
         </button>
       )}

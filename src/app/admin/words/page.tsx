@@ -19,16 +19,16 @@ export default async function AdminWordsPage({ searchParams }: PageProps<"/admin
   const data = await listReviewWords(!all, page);
 
   const tab = (active: boolean) =>
-    `px-3 py-1.5 text-sm ${active ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`;
+    `px-3 py-1.5 text-sm ${active ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`;
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Duyệt từ vựng</h1>
-          <p className="text-sm text-gray-500">Từ do AI tạo hoặc bị học viên báo sai nghĩa · {data.total} từ</p>
+          <h1 className="text-2xl font-semibold text-slate-800">Duyệt từ vựng</h1>
+          <p className="text-sm text-slate-500">Từ do AI tạo hoặc bị học viên báo sai nghĩa · {data.total} từ</p>
         </div>
-        <nav aria-label="Bộ lọc" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+        <nav aria-label="Bộ lọc" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
           <Link href="/admin/words" aria-current={!all ? "page" : undefined} className={tab(!all)}>
             Chờ duyệt
           </Link>
@@ -39,7 +39,7 @@ export default async function AdminWordsPage({ searchParams }: PageProps<"/admin
       </div>
 
       {data.rows.length === 0 ? (
-        <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">
+        <p className="rounded-xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">
           {all ? "Chưa có từ nào do AI tạo hoặc bị báo sai." : "Không còn từ nào chờ duyệt."}
         </p>
       ) : (

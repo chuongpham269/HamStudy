@@ -228,27 +228,27 @@ export function SpeakingRecorder({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 sm:p-6">
-        <div className="relative h-24 overflow-hidden rounded-xl bg-gray-50 sm:h-28">
+      <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6">
+        <div className="relative h-24 overflow-hidden rounded-xl bg-slate-50 sm:h-28">
           <canvas ref={canvasRef} className="h-full w-full" aria-hidden="true" />
           {!recording && (
-            <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-gray-400">
+            <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-slate-400">
               {phase === "submitting" ? "Đang chấm bài, vui lòng đợi (tối đa ~25 giây)..." : "Sóng âm sẽ hiện ở đây khi ghi âm"}
             </p>
           )}
         </div>
 
         <div className="mt-3 flex items-center justify-between text-sm">
-          <span className={`flex items-center gap-2 font-medium ${recording ? "text-red-600" : "text-gray-500"}`}>
+          <span className={`flex items-center gap-2 font-medium ${recording ? "text-red-600" : "text-slate-500"}`}>
             {recording && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-600" />}
             {recording ? "Đang ghi âm" : "Sẵn sàng"}
           </span>
-          <span className="tabular-nums text-gray-600" aria-live="polite">
+          <span className="tabular-nums text-slate-600" aria-live="polite">
             {mmss(elapsed)} / {mmss(MAX_SEC)}
           </span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
-          <div className="h-full bg-blue-600 transition-[width]" style={{ width: `${(elapsed / MAX_SEC) * 100}%` }} />
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full bg-brand-600 transition-[width]" style={{ width: `${(elapsed / MAX_SEC) * 100}%` }} />
         </div>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -265,7 +265,7 @@ export function SpeakingRecorder({
               type="button"
               onClick={start}
               disabled={busy}
-              className="w-full rounded-xl bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="w-full rounded-xl bg-brand-600 px-4 py-3 font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {phase === "starting" ? "Đang mở micro..." : phase === "submitting" ? "Đang chấm bài..." : phase === "idle" ? "Bắt đầu ghi âm" : "Ghi âm lại"}
             </button>
@@ -274,13 +274,13 @@ export function SpeakingRecorder({
             <button
               type="button"
               onClick={submit}
-              className="w-full rounded-xl bg-white px-4 py-3 font-medium text-blue-700 ring-1 ring-blue-300 hover:bg-blue-50 sm:w-auto"
+              className="w-full rounded-xl bg-white px-4 py-3 font-medium text-brand-700 ring-1 ring-brand-300 hover:bg-brand-50 sm:w-auto"
             >
               Thử lại
             </button>
           )}
         </div>
-        <p className="mt-3 text-xs text-gray-500">Tối đa {MAX_SEC} giây; hết giờ bài sẽ được tự động nộp. Bản ghi âm không được lưu trữ.</p>
+        <p className="mt-3 text-xs text-slate-500">Tối đa {MAX_SEC} giây; hết giờ bài sẽ được tự động nộp. Bản ghi âm không được lưu trữ.</p>
       </div>
 
       {micIssue && <MicHelp issue={micIssue} />}
@@ -337,23 +337,23 @@ function MicHelp({ issue }: { issue: Exclude<MicIssue, null> }) {
 
 function FeedbackView({ feedback, remaining }: { feedback: Feedback; remaining: number | null }) {
   return (
-    <section className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 sm:p-6" aria-labelledby="speaking-result">
+    <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-6" aria-labelledby="speaking-result">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="speaking-result" className="text-lg font-semibold text-gray-900">
+        <h2 id="speaking-result" className="text-lg font-semibold text-slate-800">
           Kết quả
         </h2>
-        {remaining !== null && <span className="text-xs text-gray-500">Còn {remaining} lượt nộp hôm nay</span>}
+        {remaining !== null && <span className="text-xs text-slate-500">Còn {remaining} lượt nộp hôm nay</span>}
       </div>
 
-      <div className="mt-4 flex items-center gap-4 rounded-xl bg-blue-50 p-4">
+      <div className="mt-4 flex items-center gap-4 rounded-xl bg-brand-50 p-4">
         <span className={`text-4xl font-bold tabular-nums ${scoreColor(feedback.overall)}`}>{feedback.overall}</span>
-        <span className="text-sm text-gray-700">Điểm tổng / 100</span>
+        <span className="text-sm text-slate-700">Điểm tổng / 100</span>
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
         {SCORE_LABELS.map(([key, label]) => (
-          <div key={key} className="rounded-xl bg-gray-50 p-3 text-center">
-            <dt className="text-xs text-gray-500">{label}</dt>
+          <div key={key} className="rounded-xl bg-slate-50 p-3 text-center">
+            <dt className="text-xs text-slate-500">{label}</dt>
             <dd className={`mt-1 text-2xl font-semibold tabular-nums ${scoreColor(feedback[key] as number)}`}>
               {feedback[key] as number}
             </dd>
@@ -361,8 +361,8 @@ function FeedbackView({ feedback, remaining }: { feedback: Feedback; remaining: 
         ))}
       </dl>
 
-      <h3 className="mt-6 font-medium text-gray-900">Nhận xét</h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
+      <h3 className="mt-6 font-medium text-slate-800">Nhận xét</h3>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
         {feedback.comments.map((c, i) => (
           <li key={i}>{c}</li>
         ))}
@@ -370,7 +370,7 @@ function FeedbackView({ feedback, remaining }: { feedback: Feedback; remaining: 
 
       {feedback.correctedSentences.length > 0 && (
         <>
-          <h3 className="mt-6 font-medium text-gray-900">Câu đã sửa</h3>
+          <h3 className="mt-6 font-medium text-slate-800">Câu đã sửa</h3>
           <ul className="mt-2 space-y-2 text-sm">
             {feedback.correctedSentences.map((s, i) => (
               <li key={i} className="rounded-lg bg-green-50 px-3 py-2 text-green-900">
@@ -381,7 +381,7 @@ function FeedbackView({ feedback, remaining }: { feedback: Feedback; remaining: 
         </>
       )}
 
-      <p className="mt-6 text-xs italic text-gray-500">Kết quả AI chỉ mang tính tham khảo.</p>
+      <p className="mt-6 text-xs italic text-slate-500">Kết quả AI chỉ mang tính tham khảo.</p>
     </section>
   );
 }

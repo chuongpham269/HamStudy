@@ -78,11 +78,11 @@ export function CsvImport({ examId, hasUnsavedEdits = false }: { examId: string;
   }
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <section className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       <div>
-        <h2 className="font-semibold text-gray-900">Nhập hàng loạt từ CSV</h2>
-        <p className="text-sm text-gray-500">
-          Tiêu đề cột: <code className="rounded bg-gray-100 px-1 text-xs">{CSV_COLUMNS.join(",")}</code> · correct là A–D ·
+        <h2 className="font-semibold text-slate-800">Nhập hàng loạt từ CSV</h2>
+        <p className="text-sm text-slate-500">
+          Tiêu đề cột: <code className="rounded bg-slate-100 px-1 text-xs">{CSV_COLUMNS.join(",")}</code> · correct là A–D ·
           câu hợp lệ được thêm vào cuối đề.
         </p>
       </div>
@@ -92,7 +92,7 @@ export function CsvImport({ examId, hasUnsavedEdits = false }: { examId: string;
         type="file"
         accept=".csv,text/csv"
         onChange={(e) => void pick(e.target.files?.[0] ?? null)}
-        className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-200 file:px-3 file:py-1.5"
+        className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-200 file:px-3 file:py-1.5"
       />
 
       {error && (
@@ -103,7 +103,7 @@ export function CsvImport({ examId, hasUnsavedEdits = false }: { examId: string;
 
       {preview && (
         <>
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-slate-700">
             Đọc {preview.total} dòng: <strong className="text-green-700">{preview.questions.length} hợp lệ</strong>
             {preview.errors.length > 0 && <>, <strong className="text-red-700">{preview.errors.length} lỗi</strong></>}.
           </p>
@@ -112,7 +112,7 @@ export function CsvImport({ examId, hasUnsavedEdits = false }: { examId: string;
             type="button"
             onClick={() => (hasUnsavedEdits ? setConfirmOpen(true) : void upload())}
             disabled={busy || !preview.questions.length}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {busy ? "Đang nhập..." : `Nhập ${preview.questions.length} câu hợp lệ`}
           </button>

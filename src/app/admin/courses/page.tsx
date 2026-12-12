@@ -22,7 +22,7 @@ function getLevelBadge(level: string) {
     return "bg-orange-50 text-orange-700 ring-1 ring-orange-200/80";
   }
   if (norm.startsWith("B2")) {
-    return "bg-sky-50 text-sky-700 ring-1 ring-sky-200/80";
+    return "bg-brand-50 text-brand-700 ring-1 ring-brand-200/80";
   }
   if (norm.startsWith("B1") || norm.startsWith("B")) {
     return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80";
@@ -42,17 +42,17 @@ export default async function AdminCoursesPage() {
       {/* Page Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <nav aria-label="Breadcrumb" className="mb-1 text-xs font-semibold text-sky-600">
+          <nav aria-label="Breadcrumb" className="mb-1 text-xs font-semibold text-brand-600">
             Trang quản trị &gt; <span className="text-slate-500">Khóa học</span>
           </nav>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Quản lý khóa học</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">Quản lý khóa học</h1>
           <p className="mt-1 text-sm text-slate-500">
             Xem danh sách, quản lý cấu trúc bài giảng và nội dung học tập.
           </p>
         </div>
         <Link
           href="/admin/courses/new"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-amber-600 hover:to-orange-600 hover:shadow-lg hover:shadow-orange-500/35 active:translate-y-0"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lift hover: active:translate-y-0"
         >
           <span className="text-base leading-none">+</span> Thêm khóa học
         </Link>
@@ -60,19 +60,19 @@ export default async function AdminCoursesPage() {
 
       {/* Quick Stat Summary Cards */}
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <div className="rounded-2xl bg-gradient-to-br from-white to-sky-50/40 p-4 shadow-xs ring-1 ring-sky-200/70">
+        <div className="rounded-2xl bg-gradient-to-br from-white to-brand-50/40 p-4 shadow-soft ring-1 ring-brand-200/70">
           <p className="text-xs font-medium text-slate-500">Tổng khóa học</p>
-          <p className="mt-1 text-2xl font-extrabold text-sky-800 tabular-nums">
+          <p className="mt-1 text-2xl font-extrabold text-brand-800 tabular-nums">
             {totalCourses} <span className="text-xs font-semibold text-slate-500">khóa</span>
           </p>
         </div>
-        <div className="rounded-2xl bg-gradient-to-br from-white to-orange-50/40 p-4 shadow-xs ring-1 ring-orange-200/70">
+        <div className="rounded-2xl bg-gradient-to-br from-white to-orange-50/40 p-4 shadow-soft ring-1 ring-orange-200/70">
           <p className="text-xs font-medium text-slate-500">Tổng số bài học</p>
           <p className="mt-1 text-2xl font-extrabold text-orange-600 tabular-nums">
             {totalLessons} <span className="text-xs font-semibold text-slate-500">bài</span>
           </p>
         </div>
-        <div className="col-span-2 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80 sm:col-span-1">
+        <div className="col-span-2 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-slate-200/80 sm:col-span-1">
           <p className="text-xs font-medium text-slate-500">Trạng thái dữ liệu</p>
           <p className="mt-1 flex items-center gap-2 text-sm font-bold text-slate-800">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
@@ -82,15 +82,15 @@ export default async function AdminCoursesPage() {
       </div>
 
       {courses.length === 0 ? (
-        <div className="rounded-2xl bg-white p-12 text-center shadow-xs ring-1 ring-slate-200">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sky-50 text-sky-600">
+        <div className="rounded-2xl bg-white p-12 text-center shadow-soft ring-1 ring-slate-200">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
             📚
           </div>
-          <p className="mt-3 font-semibold text-slate-900">Chưa có khóa học nào</p>
+          <p className="mt-3 font-semibold text-slate-800">Chưa có khóa học nào</p>
           <p className="mt-1 text-sm text-slate-500">Bắt đầu bằng cách thêm khóa học đầu tiên của bạn.</p>
           <Link
             href="/admin/courses/new"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-sky-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-brand-700"
           >
             + Thêm khóa học
           </Link>
@@ -112,12 +112,12 @@ export default async function AdminCoursesPage() {
                 {courses.map((c) => (
                   <tr
                     key={c.id}
-                    className="group transition-colors duration-150 hover:bg-gradient-to-r hover:from-sky-50/50 hover:via-sky-50/25 hover:to-orange-50/20"
+                    className="group transition-colors duration-150 hover:bg-gradient-to-r hover:from-brand-50/50 hover:via-brand-50/25 hover:to-orange-50/20"
                   >
                     <td className="px-5 py-3.5">
                       <Link
                         href={`/admin/courses/${c.id}`}
-                        className="font-semibold text-slate-900 transition-colors group-hover:text-sky-600 group-hover:underline"
+                        className="font-semibold text-slate-800 transition-colors group-hover:text-brand-600 group-hover:underline"
                       >
                         {c.title}
                       </Link>
@@ -141,7 +141,7 @@ export default async function AdminCoursesPage() {
                       <div className="flex justify-end gap-2">
                         <Link
                           href={`/admin/courses/${c.id}`}
-                          className="rounded-lg bg-sky-50/80 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200/80 shadow-2xs transition-all duration-150 hover:bg-sky-600 hover:text-white hover:ring-sky-600 hover:shadow-xs"
+                          className="rounded-lg bg-brand-50/80 px-3 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200/80 shadow-2xs transition-all duration-150 hover:bg-brand-600 hover:text-white hover:ring-brand-600 hover:shadow-soft"
                         >
                           Sửa
                         </Link>

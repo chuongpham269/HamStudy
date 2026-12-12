@@ -69,18 +69,18 @@ export function TtsPlayer({ lines }: { lines: string[] }) {
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-sky-50 px-4 py-4 ring-1 ring-sky-100">
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 px-4 py-4 ring-1 ring-brand-100">
       <span aria-hidden className="text-2xl">
         🎧
       </span>
       <button
         type="button"
         onClick={playing ? stop : play}
-        className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-bold text-white hover:bg-sky-700"
+        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700"
       >
         {playing ? "■ Dừng" : "▶ Phát bài nghe"}
       </button>
-      <div role="group" aria-label="Tốc độ đọc" className="flex overflow-hidden rounded-lg ring-1 ring-sky-200">
+      <div role="group" aria-label="Tốc độ đọc" className="flex overflow-hidden rounded-lg ring-1 ring-brand-200">
         {RATES.map((r) => (
           <button
             key={r}
@@ -88,14 +88,14 @@ export function TtsPlayer({ lines }: { lines: string[] }) {
             onClick={() => setRate(r)}
             aria-pressed={rate === r}
             disabled={playing}
-            className={`px-2.5 py-1.5 text-xs font-semibold ${rate === r ? "bg-sky-600 text-white" : "bg-white text-slate-700"}`}
+            className={`px-2.5 py-1.5 text-xs font-semibold ${rate === r ? "bg-brand-600 text-white" : "bg-white text-slate-700"}`}
           >
             {r}x
           </button>
         ))}
       </div>
       {playing && (
-        <span className="text-xs font-medium text-sky-700">
+        <span className="text-xs font-medium text-brand-700">
           Câu {current + 1}/{lines.length}
         </span>
       )}

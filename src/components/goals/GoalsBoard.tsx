@@ -18,8 +18,8 @@ import {
 import { dayInputSchema, planInputSchema } from "@/lib/validation/goals";
 
 const btn = "rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50";
-const primary = `${btn} bg-blue-600 text-white hover:bg-blue-700`;
-const ghost = `${btn} text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50`;
+const primary = `${btn} bg-brand-600 text-white hover:bg-brand-700`;
+const ghost = `${btn} text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50`;
 
 const plain = (items: GoalItem[]): GoalItem[] => items.map(({ kind, unit, target }) => ({ kind, unit, target }));
 const dm = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
@@ -37,8 +37,8 @@ async function send(url: string, method: string, body?: unknown) {
 
 function Bar({ percent }: { percent: number }) {
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-gray-100" aria-hidden>
-      <div className={`h-full rounded-full ${percent >= 100 ? "bg-green-500" : "bg-blue-500"}`} style={{ width: `${percent}%` }} />
+    <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+      <div className={`h-full rounded-full ${percent >= 100 ? "bg-green-500" : "bg-brand-500"}`} style={{ width: `${percent}%` }} />
     </div>
   );
 }
@@ -46,34 +46,34 @@ function Bar({ percent }: { percent: number }) {
 function DayCard({ day, onEdit }: { day: GoalDayView; onEdit: () => void }) {
   return (
     <li
-      className={`flex flex-col rounded-2xl bg-white p-4 ring-1 ${day.isToday ? "ring-2 ring-blue-500" : "ring-gray-200"} ${
+      className={`flex flex-col rounded-2xl bg-white p-4 ring-1 ${day.isToday ? "ring-2 ring-brand-500" : "ring-slate-200"} ${
         day.editable ? "" : "opacity-80"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-semibold text-gray-900">
-            {WEEKDAY_LABEL[day.weekday]} <span className="font-normal text-gray-500">{dm(day.date)}</span>
+          <p className="font-semibold text-slate-800">
+            {WEEKDAY_LABEL[day.weekday]} <span className="font-normal text-slate-500">{dm(day.date)}</span>
           </p>
           <div className="mt-1 flex flex-wrap gap-1 text-xs">
-            {day.isToday && <span className="rounded-full bg-blue-50 px-2 py-0.5 font-medium text-blue-700">Hôm nay</span>}
+            {day.isToday && <span className="rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-700">Hôm nay</span>}
             {day.source === "OVERRIDE" && day.editable && <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">Đã sửa riêng</span>}
           </div>
         </div>
-        {day.percent !== null && <span className="text-lg font-bold tabular-nums text-gray-900">{day.percent}%</span>}
+        {day.percent !== null && <span className="text-lg font-bold tabular-nums text-slate-800">{day.percent}%</span>}
       </div>
 
       {day.off ? (
-        <p className="mt-3 text-sm text-gray-500">Ngày nghỉ 🌿</p>
+        <p className="mt-3 text-sm text-slate-500">Ngày nghỉ 🌿</p>
       ) : day.items.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-500">Chưa đặt mục tiêu.</p>
+        <p className="mt-3 text-sm text-slate-500">Chưa đặt mục tiêu.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {day.items.map((it) => (
             <li key={`${it.kind}-${it.unit}`} className="space-y-1">
               <div className="flex justify-between gap-2 text-sm">
-                <span className="text-gray-700">{GOAL_KIND_LABEL[it.kind]}</span>
-                <span className="tabular-nums text-gray-500">
+                <span className="text-slate-700">{GOAL_KIND_LABEL[it.kind]}</span>
+                <span className="tabular-nums text-slate-500">
                   {Math.min(it.done, it.target)}/{formatTarget(it)}
                 </span>
               </div>
@@ -85,11 +85,11 @@ function DayCard({ day, onEdit }: { day: GoalDayView; onEdit: () => void }) {
 
       <div className="mt-auto pt-3">
         {day.editable ? (
-          <button type="button" onClick={onEdit} className="text-sm font-medium text-blue-600 hover:underline">
+          <button type="button" onClick={onEdit} className="text-sm font-medium text-brand-600 hover:underline">
             Sửa ngày này
           </button>
         ) : (
-          <span className="text-xs text-gray-400">Đã qua, chỉ xem</span>
+          <span className="text-xs text-slate-400">Đã qua, chỉ xem</span>
         )}
       </div>
     </li>
@@ -99,9 +99,9 @@ function DayCard({ day, onEdit }: { day: GoalDayView; onEdit: () => void }) {
 function PresetButtons({ onPick }: { onPick: (days: WeekDays) => void }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-gray-500">Mẫu nhanh:</span>
+      <span className="text-sm text-slate-500">Mẫu nhanh:</span>
       {GOAL_PRESETS.map((p) => (
-        <button key={p.id} type="button" onClick={() => onPick(p.days)} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 hover:bg-gray-200">
+        <button key={p.id} type="button" onClick={() => onPick(p.days)} className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 hover:bg-slate-200">
           {p.label}
         </button>
       ))}
@@ -135,12 +135,12 @@ function DayEditor({ day, onDone, onCancel }: { day: GoalDayView; onDone: () => 
   }
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-blue-200" aria-label="Sửa mục tiêu ngày">
-      <h2 className="font-semibold text-gray-900">
+    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-brand-200" aria-label="Sửa mục tiêu ngày">
+      <h2 className="font-semibold text-slate-800">
         Sửa mục tiêu {WEEKDAY_LABEL[day.weekday]} {dm(day.date)}
       </h2>
-      <p className="text-sm text-gray-500">Chỉ áp dụng cho ngày này; các tuần khác vẫn theo lịch mẫu.</p>
-      <label className="flex items-center gap-2 text-sm text-gray-700">
+      <p className="text-sm text-slate-500">Chỉ áp dụng cho ngày này; các tuần khác vẫn theo lịch mẫu.</p>
+      <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} className="h-4 w-4" />
         Ngày nghỉ (không đặt mục tiêu)
       </label>
@@ -205,9 +205,9 @@ function PlanEditor({ initial, today, onDone, onCancel }: { initial: WeekDays; t
   }
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-blue-200" aria-label="Sửa lịch mẫu hằng tuần">
-      <h2 className="font-semibold text-gray-900">Lịch mẫu hằng tuần</h2>
-      <p className="text-sm text-gray-500">Lịch này lặp lại mỗi tuần. Ngày đã sửa riêng vẫn giữ nguyên trừ khi bạn chọn xóa.</p>
+    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-brand-200" aria-label="Sửa lịch mẫu hằng tuần">
+      <h2 className="font-semibold text-slate-800">Lịch mẫu hằng tuần</h2>
+      <p className="text-sm text-slate-500">Lịch này lặp lại mỗi tuần. Ngày đã sửa riêng vẫn giữ nguyên trừ khi bạn chọn xóa.</p>
       <PresetButtons onPick={(d) => setDays(Object.fromEntries(WEEKDAYS.map((k) => [k, plain(d[k])])) as WeekDays)} />
 
       <div role="tablist" aria-label="Ngày trong tuần" className="flex gap-1 overflow-x-auto pb-1">
@@ -218,7 +218,7 @@ function PlanEditor({ initial, today, onDone, onCancel }: { initial: WeekDays; t
             role="tab"
             aria-selected={active === d}
             onClick={() => setActive(d)}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${active === d ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${active === d ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
           >
             {WEEKDAY_LABEL[d]}
             {days[d].length > 0 && <span className="ml-1 text-xs opacity-70">({days[d].length})</span>}
@@ -226,12 +226,12 @@ function PlanEditor({ initial, today, onDone, onCancel }: { initial: WeekDays; t
         ))}
       </div>
       <GoalItemsEditor items={days[active]} onChange={(items) => setDays((s) => ({ ...s, [active]: items }))} />
-      <button type="button" onClick={copyToAll} className="text-sm font-medium text-blue-600 hover:underline">
+      <button type="button" onClick={copyToAll} className="text-sm font-medium text-brand-600 hover:underline">
         Sao chép {WEEKDAY_LABEL[active]} sang các ngày khác
       </button>
 
-      <fieldset className="space-y-2 rounded-xl bg-gray-50 p-3 text-sm text-gray-700">
-        <legend className="px-1 font-medium text-gray-900">Áp dụng từ</legend>
+      <fieldset className="space-y-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+        <legend className="px-1 font-medium text-slate-800">Áp dụng từ</legend>
         <label className="flex items-center gap-2">
           <input type="radio" name="from" checked={from === thisWeek} onChange={() => setFrom(thisWeek)} />
           Tuần này (từ {dm(thisWeek)}; các ngày đã qua giữ mục tiêu cũ)
@@ -308,7 +308,7 @@ export function GoalsBoard({ initial }: { initial: GoalWeekView }) {
           <button type="button" onClick={() => go(addDays(data.week, 7))} disabled={loading} className={ghost} aria-label="Tuần sau">
             ›
           </button>
-          <span className="ml-2 text-sm text-gray-600">
+          <span className="ml-2 text-sm text-slate-600">
             {dm(data.week)} – {dm(addDays(data.week, 6))}
           </span>
         </nav>
@@ -327,7 +327,7 @@ export function GoalsBoard({ initial }: { initial: GoalWeekView }) {
       {editingDay && <DayEditor key={editingDay.date} day={editingDay} onDone={done} onCancel={() => setEditing(null)} />}
 
       {!data.planFrom && data.days.every((d) => d.source === "NONE") && !editing && (
-        <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
           Bạn chưa có lịch mục tiêu. Bấm “Sửa lịch mẫu hằng tuần” và chọn một mẫu nhanh để bắt đầu.
         </p>
       )}

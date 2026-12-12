@@ -52,7 +52,7 @@ export function UserActions({ userId, fullName, role, status, isSelf }: Props) {
           const next = e.target.value as Props["role"];
           send({ action: "setRole", role: next }, next === "ADMIN" ? "Đã cấp quyền quản trị" : "Đã chuyển thành học viên");
         }}
-        className="rounded-lg border-0 bg-white px-2 py-1.5 text-sm text-gray-700 ring-1 ring-gray-300 disabled:opacity-50"
+        className="rounded-lg border-0 bg-white px-2 py-1.5 text-sm text-slate-700 ring-1 ring-slate-300 disabled:opacity-50"
       >
         <option value="STUDENT">Học viên</option>
         <option value="ADMIN">Quản trị</option>

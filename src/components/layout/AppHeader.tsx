@@ -17,7 +17,7 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
         <button
           type="button"
@@ -46,12 +46,12 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
                 href={item.href}
                 className={`inline-flex items-center rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
                   active
-                    ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200 shadow-2xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                 }`}
               >
                 <span>{item.label}</span>
-                {active && <span className="ml-1.5 h-1.5 w-1.5 rounded-full bg-orange-500" />}
+                {active && <span className="ml-1.5 h-1.5 w-1.5 rounded-full bg-accent-500" />}
               </Link>
             );
           })}
@@ -61,7 +61,7 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
       </div>
 
       {open && (
-        <nav id="mobile-nav" className="border-t border-gray-200 bg-white px-4 py-2 md:hidden">
+        <nav id="mobile-nav" className="border-t border-slate-200 bg-white px-4 py-2 md:hidden">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.label}
@@ -69,12 +69,12 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
               onClick={() => setOpen(false)}
               className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
                 isActive(pathname, item)
-                  ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200"
+                  ? "bg-brand-50 text-brand-700 ring-1 ring-brand-200"
                   : "text-slate-700 hover:bg-slate-100"
               }`}
             >
               <span>{item.label}</span>
-              {isActive(pathname, item) && <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />}
+              {isActive(pathname, item) && <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />}
             </Link>
           ))}
         </nav>

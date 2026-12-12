@@ -146,20 +146,20 @@ export function ExamTaker({
   return (
     <div>
       {/* Sticky header: title, timer, save state */}
-      <div className="sticky top-14 z-10 -mx-4 mb-5 border-b border-gray-200 bg-gray-50/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-14 z-10 -mx-4 mb-5 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-3">
-          <p className="min-w-0 flex-1 truncate font-medium text-gray-900">{title}</p>
+          <p className="min-w-0 flex-1 truncate font-medium text-slate-800">{title}</p>
           <span
             role="timer"
             aria-live="off"
             className={`rounded-lg px-3 py-1.5 font-mono text-lg font-semibold tabular-nums ${
-              lowTime ? "bg-red-600 text-white" : "bg-white text-gray-900 ring-1 ring-gray-300"
+              lowTime ? "bg-red-600 text-white" : "bg-white text-slate-800 ring-1 ring-slate-300"
             }`}
           >
             {remaining === null ? "--:--" : formatClock(remaining)}
           </span>
         </div>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-slate-500">
           Đã làm {answeredCount}/{questions.length} ·{" "}
           {save.status === "saving"
             ? "Đang lưu..."
@@ -179,11 +179,11 @@ export function ExamTaker({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
         {/* Current question */}
-        <section aria-label={`Câu ${index + 1}`} className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
-          <p className="text-sm font-medium text-blue-700">
+        <section aria-label={`Câu ${index + 1}`} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+          <p className="text-sm font-medium text-brand-700">
             Câu {index + 1} / {questions.length}
           </p>
-          <p className="mt-2 text-lg text-gray-900">{q.content}</p>
+          <p className="mt-2 text-lg text-slate-800">{q.content}</p>
           {q.audioUrl && (
             <audio key={q.id} controls preload="none" src={q.audioUrl} className="mt-4 w-full">
               Trình duyệt không hỗ trợ phát audio.
@@ -201,17 +201,17 @@ export function ExamTaker({
                   aria-checked={selected}
                   onClick={() => choose(q.id, i)}
                   className={`flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left ring-1 transition ${
-                    selected ? "bg-blue-50 ring-2 ring-blue-500" : "bg-white ring-gray-200 hover:bg-gray-50"
+                    selected ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-slate-200 hover:bg-slate-50"
                   }`}
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                      selected ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700"
+                      selected ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700"
                     }`}
                   >
                     {OPTION_LETTERS[i]}
                   </span>
-                  <span className="pt-0.5 text-gray-900">{opt}</span>
+                  <span className="pt-0.5 text-slate-800">{opt}</span>
                 </button>
               );
             })}
@@ -222,7 +222,7 @@ export function ExamTaker({
               type="button"
               onClick={() => setIndex((i) => Math.max(0, i - 1))}
               disabled={index === 0}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-40"
+              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-40"
             >
               ← Câu trước
             </button>
@@ -230,7 +230,7 @@ export function ExamTaker({
               <button
                 type="button"
                 onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 Câu sau →
               </button>
@@ -247,8 +247,8 @@ export function ExamTaker({
         </section>
 
         {/* Question navigator */}
-        <aside className="h-fit rounded-2xl bg-white p-4 ring-1 ring-gray-200 lg:sticky lg:top-36">
-          <p className="mb-3 text-sm font-semibold text-gray-900">Danh sách câu</p>
+        <aside className="h-fit rounded-2xl bg-white p-4 ring-1 ring-slate-200 lg:sticky lg:top-36">
+          <p className="mb-3 text-sm font-semibold text-slate-800">Danh sách câu</p>
           <div className="grid grid-cols-8 gap-2 sm:grid-cols-10 lg:grid-cols-5">
             {questions.map((x, i) => {
               const done = answers[x.id] !== undefined;
@@ -260,7 +260,7 @@ export function ExamTaker({
                   aria-label={`Câu ${i + 1}${done ? ", đã làm" : ", chưa làm"}`}
                   aria-current={i === index ? "step" : undefined}
                   className={`h-9 rounded-lg text-sm font-medium ${
-                    done ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    done ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   } ${i === index ? "ring-2 ring-orange-400 ring-offset-1" : ""}`}
                 >
                   {i + 1}
@@ -268,12 +268,12 @@ export function ExamTaker({
               );
             })}
           </div>
-          <div className="mt-3 flex gap-4 text-xs text-gray-500">
+          <div className="mt-3 flex gap-4 text-xs text-slate-500">
             <span className="flex items-center gap-1">
-              <span className="h-3 w-3 rounded bg-blue-600" /> Đã làm
+              <span className="h-3 w-3 rounded bg-brand-600" /> Đã làm
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-3 w-3 rounded bg-gray-200" /> Chưa làm
+              <span className="h-3 w-3 rounded bg-slate-200" /> Chưa làm
             </span>
           </div>
           <button

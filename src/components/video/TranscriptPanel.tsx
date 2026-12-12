@@ -39,13 +39,13 @@ export function TranscriptPanel({ cues, activeIndex, mode, onSelect }: Props) {
   };
 
   if (!cues.length) {
-    return <p className="p-4 text-sm text-gray-500">Bài học này chưa có phụ đề.</p>;
+    return <p className="p-4 text-sm text-slate-500">Bài học này chưa có phụ đề.</p>;
   }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       {mode === "OFF" && (
-        <p className="border-b border-gray-100 px-4 py-2 text-xs text-gray-500">
+        <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
           Phụ đề đang tắt. Bấm CC để bật lại.
         </p>
       )}
@@ -67,23 +67,23 @@ export function TranscriptPanel({ cues, activeIndex, mode, onSelect }: Props) {
                 onClick={() => onSelect(i)}
                 aria-current={active ? "true" : undefined}
                 className={`flex w-full gap-3 rounded-lg px-3 py-2 text-left transition ${
-                  active ? "bg-blue-50 ring-1 ring-blue-200" : "hover:bg-gray-50"
+                  active ? "bg-brand-50 ring-1 ring-brand-200" : "hover:bg-slate-50"
                 }`}
               >
-                <span className="mt-0.5 w-10 shrink-0 font-mono text-xs text-gray-400">
+                <span className="mt-0.5 w-10 shrink-0 font-mono text-xs text-slate-400">
                   {formatTime(cue.startMs)}
                 </span>
                 {mode === "OFF" ? (
-                  <span className="text-sm text-gray-300">•••</span>
+                  <span className="text-sm text-slate-300">•••</span>
                 ) : (
                   <span className="min-w-0">
                     {(mode === "EN" || mode === "BOTH") && (
-                      <span className={`block text-sm ${active ? "font-medium text-gray-900" : "text-gray-800"}`}>
+                      <span className={`block text-sm ${active ? "font-medium text-slate-800" : "text-slate-800"}`}>
                         <ClickableText text={cue.en} />
                       </span>
                     )}
                     {(mode === "VI" || mode === "BOTH") && cue.vi && (
-                      <span className={`block text-sm ${mode === "BOTH" ? "text-gray-500" : "text-gray-800"}`}>
+                      <span className={`block text-sm ${mode === "BOTH" ? "text-slate-500" : "text-slate-800"}`}>
                         {cue.vi}
                       </span>
                     )}

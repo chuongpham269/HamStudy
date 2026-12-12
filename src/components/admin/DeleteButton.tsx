@@ -78,7 +78,7 @@ export function DeleteButton({ url, kind, name, redirectTo, className }: Props) 
           </>
         )}
       </p>
-      {hasResults && <p className="text-xs text-gray-500">{impact!.resultCount} kết quả bài thi liên quan.</p>}
+      {hasResults && <p className="text-xs text-slate-500">{impact!.resultCount} kết quả bài thi liên quan.</p>}
     </div>
   );
 
@@ -90,7 +90,7 @@ export function DeleteButton({ url, kind, name, redirectTo, className }: Props) 
         disabled={checking}
         className={
           className ??
-          "rounded-lg bg-rose-50/70 px-3 py-1.5 text-xs font-semibold text-rose-600 ring-1 ring-rose-200/80 shadow-2xs transition-all duration-150 hover:bg-rose-600 hover:text-white hover:ring-rose-600 hover:shadow-xs disabled:opacity-50"
+          "rounded-lg bg-rose-50/70 px-3 py-1.5 text-xs font-semibold text-rose-600 ring-1 ring-rose-200/80 shadow-2xs transition-all duration-150 hover:bg-rose-600 hover:text-white hover:ring-rose-600 hover:shadow-soft disabled:opacity-50"
         }
       >
         {checking ? "Đang kiểm tra..." : "Xóa"}

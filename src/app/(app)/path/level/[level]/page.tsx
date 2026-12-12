@@ -14,9 +14,9 @@ export const instant = false;
 
 function Part({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200 sm:p-6">
+    <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-slate-200 sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-bold text-slate-900">
+        <h2 className="font-bold text-slate-800">
           Phần {n}: {title}
         </h2>
         {done && <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">✓ Đạt</span>}
@@ -65,7 +65,7 @@ async function LevelContent({ level }: { level: PathLevel }) {
         <Part n={2} title="Viết" done={(exam.writing.best ?? 0) >= exam.minScore}>
           <p className="mb-3 text-sm text-slate-600">{scoreLine(exam.writing.best)}</p>
           <div className="mb-4 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-            <p className="font-semibold text-slate-900">{prompt.title}</p>
+            <p className="font-semibold text-slate-800">{prompt.title}</p>
             <Markdown>{prompt.prompt}</Markdown>
           </div>
           {(exam.writing.best ?? 0) < exam.minScore && (
@@ -78,7 +78,7 @@ async function LevelContent({ level }: { level: PathLevel }) {
         <Part n={3} title="Nói" done={(exam.speaking.best ?? 0) >= exam.minScore}>
           <p className="mb-3 text-sm text-slate-600">{scoreLine(exam.speaking.best)}</p>
           <div className="mb-4 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-            <p className="font-semibold text-slate-900">{topic.title}</p>
+            <p className="font-semibold text-slate-800">{topic.title}</p>
             <p className="mt-1 text-sm text-slate-700">{topic.prompt}</p>
           </div>
           {(exam.speaking.best ?? 0) < exam.minScore && <LevelSpeaking topicId={topic.id} />}
@@ -94,7 +94,7 @@ export default async function LevelExamPage({ params }: PageProps<"/path/level/[
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
       <BackLink href="/path">Lộ trình</BackLink>
-      <h1 className="mt-4 text-2xl font-black text-slate-900 sm:text-3xl">Bài thi lên cấp {level}</h1>
+      <h1 className="mt-4 text-2xl font-black text-slate-800 sm:text-3xl">Bài thi lên cấp {level}</h1>
       <p className="mt-1 mb-5 text-sm text-slate-600">
         Qua đủ cả 3 phần để mở cấp tiếp theo. Mỗi phần làm lại được nhiều lần; phần trắc nghiệm đổi đề mỗi lần.
       </p>

@@ -21,11 +21,11 @@ export default async function EditExamPage({ params }: PageProps<"/admin/exams/[
   return (
     <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
       <div>
-        <Link href="/admin/exams" className="text-sm text-blue-600 hover:underline">
+        <Link href="/admin/exams" className="text-sm text-brand-600 hover:underline">
           ← Đề thi
         </Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-gray-900">{exam.title}</h1>
+          <h1 className="text-2xl font-semibold text-slate-800">{exam.title}</h1>
           <DeleteExamButton examId={exam.id} title={exam.title} redirectTo="/admin/exams" />
         </div>
       </div>

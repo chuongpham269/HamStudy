@@ -40,8 +40,8 @@ export function PasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">Đổi mật khẩu</h2>
-        <p className="text-sm text-gray-500">Sau khi đổi, các thiết bị khác sẽ bị đăng xuất.</p>
+        <h2 className="text-lg font-semibold text-slate-800">Đổi mật khẩu</h2>
+        <p className="text-sm text-slate-500">Sau khi đổi, các thiết bị khác sẽ bị đăng xuất.</p>
       </div>
       {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
       <Field label="Mật khẩu hiện tại" name="currentPassword" type="password" autoComplete="current-password"
@@ -53,7 +53,7 @@ export function PasswordForm() {
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {loading ? "Đang đổi..." : "Đổi mật khẩu"}
       </button>

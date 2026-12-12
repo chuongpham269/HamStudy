@@ -96,7 +96,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span
           className={`rounded-full px-2.5 py-0.5 font-medium ${
-            source === "setting" ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-700"
+            source === "setting" ? "bg-brand-50 text-brand-700" : "bg-slate-100 text-slate-700"
           }`}
         >
           {source === "setting" ? "Đang dùng bảng đã chỉnh sửa" : "Đang dùng bảng mặc định (scoring.json)"}
@@ -112,13 +112,13 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
 
       <div className="grid gap-5 lg:grid-cols-2">
         {TABLES.map((t) => (
-          <section key={t.key} className="rounded-2xl bg-white p-4 ring-1 ring-gray-200">
-            <h2 className="font-semibold text-gray-900">{t.title}</h2>
-            <p className="mb-3 text-xs text-gray-500">
+          <section key={t.key} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+            <h2 className="font-semibold text-slate-800">{t.title}</h2>
+            <p className="mb-3 text-xs text-slate-500">
               Số câu đúng / {t.rawTotal} · {t.scoreHint}
             </p>
             <table className="w-full text-sm">
-              <thead className="text-xs text-gray-500">
+              <thead className="text-xs text-slate-500">
                 <tr>
                   <th className="pb-1 text-left font-medium">Từ số câu đúng</th>
                   <th className="pb-1 text-left font-medium">Điểm</th>
@@ -136,7 +136,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
                         value={row.min}
                         aria-label={`${t.title} dòng ${i + 1}: số câu đúng`}
                         onChange={(e) => edit(t.key, (rows) => rows.map((r, j) => (j === i ? { ...r, min: e.target.value } : r)))}
-                        className="w-full rounded-md border border-gray-300 px-2 py-1 tabular-nums"
+                        className="w-full rounded-md border border-slate-300 px-2 py-1 tabular-nums"
                       />
                     </td>
                     <td className="py-0.5 pr-2">
@@ -146,7 +146,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
                         value={row.score}
                         aria-label={`${t.title} dòng ${i + 1}: điểm`}
                         onChange={(e) => edit(t.key, (rows) => rows.map((r, j) => (j === i ? { ...r, score: e.target.value } : r)))}
-                        className="w-full rounded-md border border-gray-300 px-2 py-1 tabular-nums"
+                        className="w-full rounded-md border border-slate-300 px-2 py-1 tabular-nums"
                       />
                     </td>
                     <td className="w-8 py-0.5 text-right">
@@ -154,7 +154,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
                         type="button"
                         onClick={() => edit(t.key, (rows) => rows.filter((_, j) => j !== i))}
                         aria-label={`Xóa dòng ${i + 1}`}
-                        className="rounded px-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded px-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                       >
                         ×
                       </button>
@@ -166,7 +166,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
             <button
               type="button"
               onClick={() => edit(t.key, (rows) => [...rows, { min: "", score: "" }])}
-              className="mt-2 text-sm font-medium text-blue-600 hover:underline"
+              className="mt-2 text-sm font-medium text-brand-600 hover:underline"
             >
               + Thêm dòng
             </button>
@@ -185,7 +185,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
           type="button"
           onClick={save}
           disabled={busy || !dirty}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
         >
           {busy ? "Đang lưu..." : "Lưu bảng quy đổi"}
         </button>
@@ -193,7 +193,7 @@ export function ScoringEditor({ config, source }: { config: ScoringConfig; sourc
           type="button"
           onClick={() => setConfirmReset(true)}
           disabled={busy || source === "default"}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-50"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
         >
           Khôi phục mặc định
         </button>

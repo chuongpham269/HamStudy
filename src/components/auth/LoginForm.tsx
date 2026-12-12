@@ -84,20 +84,20 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
       <Field label="Mật khẩu" name="password" type="password" autoComplete="current-password"
         value={password} onChange={setPassword} error={fieldErrors.password} />
       <div className="-mt-2 text-right">
-        <Link href="/forgot-password" className="text-sm font-medium text-blue-600 hover:underline">
+        <Link href="/forgot-password" className="text-sm font-medium text-brand-600 hover:underline">
           Quên mật khẩu?
         </Link>
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? "Đang đăng nhập..." : "Đăng nhập"}
       </button>
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-slate-600">
         Chưa có tài khoản?{" "}
-        <Link href="/register" className="font-medium text-blue-600 hover:underline">
+        <Link href="/register" className="font-medium text-brand-600 hover:underline">
           Đăng ký
         </Link>
       </p>

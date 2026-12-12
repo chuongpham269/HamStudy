@@ -16,10 +16,10 @@ export function LessonQuiz({ quiz }: { quiz: LessonQuizData }) {
   }
 
   return (
-    <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
-      <p className="text-xs font-medium text-blue-700">Câu hỏi nghe hiểu</p>
-      <h2 className="mt-1 text-lg font-semibold text-gray-900">{exam.title}</h2>
-      <p className="mt-1 text-sm text-gray-600">
+    <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+      <p className="text-xs font-medium text-brand-700">Câu hỏi nghe hiểu</p>
+      <h2 className="mt-1 text-lg font-semibold text-slate-800">{exam.title}</h2>
+      <p className="mt-1 text-sm text-slate-600">
         {exam.questionCount} câu · {exam.durationMin} phút
       </p>
 
@@ -28,12 +28,12 @@ export function LessonQuiz({ quiz }: { quiz: LessonQuizData }) {
           <p className="text-sm text-green-900">
             Lần gần nhất: <strong>{last.correct}/{last.total}</strong> câu đúng
           </p>
-          <Link href={`/exams/${exam.id}/result/${last.attemptId}`} className="text-sm font-medium text-blue-700 hover:underline">
+          <Link href={`/exams/${exam.id}/result/${last.attemptId}`} className="text-sm font-medium text-brand-700 hover:underline">
             Xem đáp án
           </Link>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-gray-600">
+        <p className="mt-4 text-sm text-slate-600">
           Nghe xong rồi bấm bắt đầu để trả lời (vẫn nghe lại được khi làm). Đồng hồ chạy từ lúc bắt đầu; lời thoại mở sau khi bạn nộp bài.
         </p>
       )}

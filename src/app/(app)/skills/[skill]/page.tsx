@@ -48,7 +48,7 @@ async function SkillContent({
       <SkillLevelMemory skill={skill} slug={slug} hasLevel={!!raw}>
         <LevelChips basePath={`/skills/${slug}`} current={level} counts={progress} />
       </SkillLevelMemory>
-      <p className="mt-3 text-xs text-gray-500">Số trên mỗi cấp độ: đã học / tổng.</p>
+      <p className="mt-3 text-xs text-slate-500">Số trên mỗi cấp độ: đã học / tổng.</p>
       <div className="mt-5">
         <SkillItemList items={items} empty={level ? `Chưa có nội dung ${SKILL_LABEL[skill]} cấp độ ${level}.` : "Chưa có nội dung."} />
       </div>
@@ -64,14 +64,14 @@ export default async function SkillPage({ params, searchParams }: PageProps<"/sk
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:py-10">
       <BackLink href="/skills">Kỹ năng</BackLink>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900 sm:text-3xl">{SKILL_LABEL[skill]}</h1>
-      <p className="mt-1 mb-5 text-sm text-gray-600">{INTRO[skill]}</p>
+      <h1 className="mt-2 text-2xl font-semibold text-slate-800 sm:text-3xl">{SKILL_LABEL[skill]}</h1>
+      <p className="mt-1 mb-5 text-sm text-slate-600">{INTRO[skill]}</p>
       <Suspense
         fallback={
           <div className="space-y-3" aria-busy="true">
-            <div className="h-9 animate-pulse rounded-full bg-gray-200" />
+            <div className="h-9 animate-pulse rounded-full bg-slate-200" />
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-20 animate-pulse rounded-xl bg-gray-200" />
+              <div key={i} className="h-20 animate-pulse rounded-xl bg-slate-200" />
             ))}
           </div>
         }

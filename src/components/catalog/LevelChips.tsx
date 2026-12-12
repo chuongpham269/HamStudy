@@ -3,7 +3,7 @@ import { LEVELS, type Level } from "@/lib/taxonomy";
 
 const chip = (active: boolean) =>
   `inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition ${
-    active ? "bg-blue-600 text-white ring-blue-600" : "bg-white text-gray-700 ring-gray-300 hover:bg-gray-50"
+    active ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
   }`;
 
 /** Level filter as links (?level=A1…C2; no level = all levels). Each link carries data-level. */

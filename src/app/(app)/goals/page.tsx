@@ -27,15 +27,15 @@ async function Board() {
 export default function GoalsPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-semibold text-gray-900 sm:text-3xl">Mục tiêu học</h1>
-      <p className="mt-1 mb-5 text-sm text-gray-600">
+      <h1 className="text-2xl font-semibold text-slate-800 sm:text-3xl">Mục tiêu học</h1>
+      <p className="mt-1 mb-5 text-sm text-slate-600">
         Đặt lịch mẫu cho cả tuần, rồi sửa riêng từng ngày khi cần. Tiến độ được tính tự động từ hoạt động học của bạn.
       </p>
       <Suspense
         fallback={
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
             {Array.from({ length: 7 }, (_, i) => (
-              <div key={i} className="h-40 animate-pulse rounded-2xl bg-gray-200" />
+              <div key={i} className="h-40 animate-pulse rounded-2xl bg-slate-200" />
             ))}
           </div>
         }

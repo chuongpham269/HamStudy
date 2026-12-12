@@ -8,7 +8,7 @@ import type { LinkableLesson } from "@/lib/admin-exams";
 import { examMetaSchema } from "@/lib/validation/admin";
 
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 type Values = { title: string; type: string; skill: string; durationMin: string; level: string; lessonId: string };
 
@@ -74,14 +74,14 @@ export function ExamMetaForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       {errors.form && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {errors.form}
         </p>
       )}
       <div>
-        <label htmlFor="e-title" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="e-title" className="mb-1 block text-sm font-medium text-slate-700">
           Tên đề thi
         </label>
         <input id="e-title" value={values.title} onChange={set("title")} className={input} aria-invalid={!!errors.title} />
@@ -89,7 +89,7 @@ export function ExamMetaForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-4">
         <div>
-          <label htmlFor="e-type" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="e-type" className="mb-1 block text-sm font-medium text-slate-700">
             Dạng đề
           </label>
           <select id="e-type" value={values.type} onChange={set("type")} className={input}>
@@ -99,7 +99,7 @@ export function ExamMetaForm({
           </select>
         </div>
         <div>
-          <label htmlFor="e-skill" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="e-skill" className="mb-1 block text-sm font-medium text-slate-700">
             Kỹ năng
           </label>
           <select id="e-skill" value={values.skill} onChange={set("skill")} className={input}>
@@ -109,7 +109,7 @@ export function ExamMetaForm({
           </select>
         </div>
         <div>
-          <label htmlFor="e-duration" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="e-duration" className="mb-1 block text-sm font-medium text-slate-700">
             Thời gian (phút)
           </label>
           <input
@@ -125,7 +125,7 @@ export function ExamMetaForm({
           {errors.durationMin && <p className="mt-1 text-sm text-red-600">{errors.durationMin}</p>}
         </div>
         <div>
-          <label htmlFor="e-level" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="e-level" className="mb-1 block text-sm font-medium text-slate-700">
             Cấp độ
           </label>
           <select id="e-level" value={values.level} onChange={set("level")} className={input}>
@@ -140,7 +140,7 @@ export function ExamMetaForm({
       </div>
       {values.skill === "LISTENING" && (
         <div>
-          <label htmlFor="e-lesson" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="e-lesson" className="mb-1 block text-sm font-medium text-slate-700">
             Bài nghe gắn kèm
           </label>
           <select id="e-lesson" value={values.lessonId} onChange={set("lessonId")} className={input} aria-invalid={!!errors.lessonId}>
@@ -152,7 +152,7 @@ export function ExamMetaForm({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-slate-500">
             Chỉ gồm bài trong Kỹ năng · Nghe. Câu hỏi hiện ngay dưới phần nghe; lời thoại bị ẩn đến khi học viên nộp bài.
           </p>
           {errors.lessonId && <p className="mt-1 text-sm text-red-600">{errors.lessonId}</p>}
@@ -161,7 +161,7 @@ export function ExamMetaForm({
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {busy ? "Đang lưu..." : examId ? "Lưu thông tin" : "Tạo đề thi"}
       </button>

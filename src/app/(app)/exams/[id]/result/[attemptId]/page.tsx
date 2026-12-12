@@ -26,17 +26,17 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
       <BackLink href={`/exams/${id}`}>{result.exam.title}</BackLink>
 
-      <section className="mt-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+      <section className="mt-4 rounded-2xl bg-white p-6 ring-1 ring-slate-200 sm:p-8">
         <div className="flex gap-2 text-xs font-medium">
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{TYPE_LABEL[result.exam.type]}</span>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{SKILL_LABEL[result.exam.skill]}</span>
+          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">{TYPE_LABEL[result.exam.type]}</span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{SKILL_LABEL[result.exam.skill]}</span>
         </div>
-        <h1 className="mt-2 text-2xl font-semibold text-gray-900">Kết quả bài thi</h1>
+        <h1 className="mt-2 text-2xl font-semibold text-slate-800">Kết quả bài thi</h1>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl bg-blue-50 p-5 text-center">
-            <p className="text-sm text-blue-800">Điểm</p>
-            <p className="mt-1 text-4xl font-bold text-blue-700">{result.percent}%</p>
+          <div className="rounded-xl bg-brand-50 p-5 text-center">
+            <p className="text-sm text-brand-800">Điểm</p>
+            <p className="mt-1 text-4xl font-bold text-brand-700">{result.percent}%</p>
           </div>
           {result.estimated && (
             <div className="rounded-xl bg-amber-50 p-5 text-center">
@@ -49,7 +49,7 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
           )}
         </div>
         {result.estimated && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-slate-500">
             Quy đổi theo bảng ước tính tham khảo, không phải điểm thi chính thức.
           </p>
         )}
@@ -63,20 +63,20 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
             <dt className="text-xs text-red-800">Sai</dt>
             <dd className="text-2xl font-semibold text-red-700">{wrong}</dd>
           </div>
-          <div className="rounded-xl bg-gray-100 p-3">
-            <dt className="text-xs text-gray-700">Bỏ trống</dt>
-            <dd className="text-2xl font-semibold text-gray-700">{blank}</dd>
+          <div className="rounded-xl bg-slate-100 p-3">
+            <dt className="text-xs text-slate-700">Bỏ trống</dt>
+            <dd className="text-2xl font-semibold text-slate-700">{blank}</dd>
           </div>
         </dl>
-        <p className="mt-2 text-center text-xs text-gray-500">Câu bỏ trống được tính là sai.</p>
+        <p className="mt-2 text-center text-xs text-slate-500">Câu bỏ trống được tính là sai.</p>
       </section>
 
-      <h2 className="mt-8 mb-3 text-lg font-semibold text-gray-900">Đáp án chi tiết</h2>
+      <h2 className="mt-8 mb-3 text-lg font-semibold text-slate-800">Đáp án chi tiết</h2>
       <ol className="space-y-4">
         {result.questions.map((q, i) => (
-          <li key={q.id} className="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+          <li key={q.id} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-gray-900">
+              <p className="text-slate-800">
                 <span className="font-semibold">Câu {i + 1}.</span> {q.content}
               </p>
               <span
@@ -84,7 +84,7 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
                   q.correct
                     ? "bg-green-50 text-green-700"
                     : q.chosenIndex === null
-                      ? "bg-gray-100 text-gray-600"
+                      ? "bg-slate-100 text-slate-600"
                       : "bg-red-50 text-red-700"
                 }`}
               >
@@ -103,7 +103,7 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
                         ? "bg-green-50 text-green-900 ring-1 ring-green-300"
                         : isChosen
                           ? "bg-red-50 text-red-900 ring-1 ring-red-300"
-                          : "text-gray-700"
+                          : "text-slate-700"
                     }`}
                   >
                     <span className="font-semibold">{OPTION_LETTERS[oi]}.</span>
@@ -115,7 +115,7 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
               })}
             </ul>
             {q.explanation && (
-              <p className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">
+              <p className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">
                 <span className="font-medium">Giải thích: </span>
                 {q.explanation}
               </p>
@@ -127,13 +127,13 @@ export default async function ExamResultPage({ params }: PageProps<"/exams/[id]/
       <div className="mt-8 flex justify-center gap-3">
         <Link
           href={`/exams/${id}`}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
         >
           Làm lại
         </Link>
         <Link
           href="/exams"
-          className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
         >
           Đề thi khác
         </Link>

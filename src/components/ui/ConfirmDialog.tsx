@@ -47,14 +47,14 @@ export function ConfirmDialog({
       className="m-auto w-[min(92vw,420px)] rounded-2xl p-0 shadow-xl backdrop:bg-black/40"
     >
       <div className="p-5">
-        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-        <div className="mt-2 text-sm text-gray-600">{message}</div>
+        <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
+        <div className="mt-2 text-sm text-slate-600">{message}</div>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
           >
             Hủy
           </button>
@@ -63,7 +63,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy}
             className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${
-              danger ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"
+              danger ? "bg-red-600 hover:bg-red-700" : "bg-brand-600 hover:bg-brand-700"
             }`}
           >
             {busy ? "Đang xử lý..." : confirmLabel}

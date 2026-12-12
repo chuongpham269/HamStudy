@@ -20,10 +20,10 @@ export default async function NewLessonPage({ params }: PageProps<"/admin/course
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8">
-      <Link href={`/admin/courses/${course.id}`} className="text-sm text-blue-600 hover:underline">
+      <Link href={`/admin/courses/${course.id}`} className="text-sm text-brand-600 hover:underline">
         ← {course.title}
       </Link>
-      <h1 className="mt-2 mb-5 text-2xl font-semibold text-gray-900">Thêm bài học</h1>
+      <h1 className="mt-2 mb-5 text-2xl font-semibold text-slate-800">Thêm bài học</h1>
       <LessonForm
         courseId={course.id}
         initial={{

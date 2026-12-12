@@ -14,7 +14,7 @@ export default async function AdminScoringPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8">
-      <h1 className="mb-5 text-2xl font-semibold text-gray-900">Bảng quy đổi điểm</h1>
+      <h1 className="mb-5 text-2xl font-semibold text-slate-800">Bảng quy đổi điểm</h1>
       {/* Remount when the stored tables change (after save or reset). */}
       <ScoringEditor key={`${source}:${JSON.stringify(config)}`} config={config} source={source} />
     </main>

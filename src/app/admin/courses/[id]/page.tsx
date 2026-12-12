@@ -25,11 +25,11 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8">
-      <Link href="/admin/courses" className="text-sm text-blue-600 hover:underline">
+      <Link href="/admin/courses" className="text-sm text-brand-600 hover:underline">
         ← Khóa học
       </Link>
       <div className="mt-2 mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-gray-900">{course.title}</h1>
+        <h1 className="text-2xl font-semibold text-slate-800">{course.title}</h1>
         <DeleteButton
           url={`/api/admin/courses/${course.id}`}
           kind="course"
@@ -44,23 +44,23 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
       />
 
       <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-gray-900">Bài học ({course.lessons.length})</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Bài học ({course.lessons.length})</h2>
         <Link
           href={`/admin/courses/${course.id}/lessons/new`}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
         >
           + Thêm bài học
         </Link>
       </div>
 
       {course.lessons.length === 0 ? (
-        <p className="rounded-xl bg-white p-6 text-center text-gray-500 ring-1 ring-gray-200">
+        <p className="rounded-xl bg-white p-6 text-center text-slate-500 ring-1 ring-slate-200">
           Khóa học chưa có bài học.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-gray-200">
+        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-slate-200">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="w-16 px-4 py-3 font-medium">Thứ tự</th>
                 <th className="px-4 py-3 font-medium">Tên bài học</th>
@@ -69,22 +69,22 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
                 <th className="px-4 py-3 text-right font-medium">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {course.lessons.map((l) => (
-                <tr key={l.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 tabular-nums text-gray-500">{l.order}</td>
-                  <td className="px-4 py-3 font-medium text-gray-900">
-                    <Link href={`/admin/lessons/${l.id}`} className="hover:text-blue-700 hover:underline">
+                <tr key={l.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 tabular-nums text-slate-500">{l.order}</td>
+                  <td className="px-4 py-3 font-medium text-slate-800">
+                    <Link href={`/admin/lessons/${l.id}`} className="hover:text-brand-700 hover:underline">
                       {l.title}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{TYPE_LABEL[l.lessonType] ?? l.lessonType}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-500">{l.cueCount || "—"}</td>
+                  <td className="px-4 py-3 text-slate-700">{TYPE_LABEL[l.lessonType] ?? l.lessonType}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-500">{l.cueCount || "—"}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <Link
                         href={`/admin/lessons/${l.id}`}
-                        className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+                        className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
                       >
                         Sửa
                       </Link>

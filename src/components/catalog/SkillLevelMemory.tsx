@@ -90,7 +90,7 @@ export function SkillLink({
   return (
     <Link href={stored ? `/skills/${slug}?level=${stored}` : `/skills/${slug}`} className={className}>
       {children}
-      {stored && <span className="mt-2 block text-xs text-blue-700">Cấp độ gần nhất: {stored}</span>}
+      {stored && <span className="mt-2 block text-xs text-brand-700">Cấp độ gần nhất: {stored}</span>}
     </Link>
   );
 }

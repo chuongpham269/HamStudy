@@ -7,7 +7,7 @@ import { courseSchema } from "@/lib/validation/admin";
 import { LEVELS } from "@/lib/validation/profile";
 
 const input =
-  "block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base outline-none transition-all duration-150 focus:border-sky-500 focus:ring-2 focus:ring-sky-200/80 sm:text-sm";
+  "block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base outline-none transition-all duration-150 focus:border-brand-500 focus:ring-2 focus:ring-brand-200/80 sm:text-sm";
 
 type Values = { title: string; description: string; level: string };
 
@@ -106,7 +106,7 @@ export function CourseForm({ courseId, initial }: { courseId?: string; initial?:
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-amber-600 hover:to-orange-600 hover:shadow-lg hover:shadow-orange-500/35 active:translate-y-0 disabled:opacity-60"
+        className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lift hover: active:translate-y-0 disabled:opacity-60"
       >
         {busy ? "Đang lưu..." : courseId ? "Lưu thay đổi" : "Tạo khóa học ➔"}
       </button>

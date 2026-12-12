@@ -29,8 +29,8 @@ export function SpeakingPart({
   return (
     <div className="space-y-3">
       {!graded && (
-        <div className="flex items-center justify-between rounded-xl bg-white px-4 py-2 ring-1 ring-gray-200">
-          <span className="text-sm text-gray-600">Thời gian còn lại</span>
+        <div className="flex items-center justify-between rounded-xl bg-white px-4 py-2 ring-1 ring-slate-200">
+          <span className="text-sm text-slate-600">Thời gian còn lại</span>
           <PartTimer deadline={deadline} serverNow={serverNow} onExpire={onExpire} />
         </div>
       )}
@@ -38,7 +38,7 @@ export function SpeakingPart({
       {graded && (
         <Link
           href={runHref}
-          className="block w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-medium text-white hover:bg-blue-700 sm:w-auto sm:inline-block"
+          className="block w-full rounded-xl bg-brand-600 px-4 py-3 text-center font-medium text-white hover:bg-brand-700 sm:w-auto sm:inline-block"
         >
           Xem kết quả bài thi →
         </Link>

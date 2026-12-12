@@ -23,10 +23,10 @@ export default async function BundleSpeakingPage({ params }: PageProps<"/exams/b
   return (
     <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-8 sm:py-10">
       <ActivityPing kind="SPEAKING" />
-      <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
-        <p className="text-xs font-medium text-blue-700">Phần 4 · Nói</p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900">{topic.title}</h1>
-        <p className="mt-3 text-gray-800">{topic.prompt}</p>
+      <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+        <p className="text-xs font-medium text-brand-700">Phần 4 · Nói</p>
+        <h1 className="mt-1 text-xl font-semibold text-slate-800">{topic.title}</h1>
+        <p className="mt-3 text-slate-800">{topic.prompt}</p>
       </section>
       <SpeakingPart topicId={topic.id} attemptId={run.attemptId} deadline={part.deadline} serverNow={run.serverNow} />
     </main>

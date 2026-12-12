@@ -9,7 +9,7 @@ import { writingPromptInputSchema } from "@/lib/validation/admin";
 import { WRITING_KIND_LABEL } from "@/lib/writing-shared";
 
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 type Values = {
   title: string;
@@ -29,7 +29,7 @@ const EMPTY: Values = { title: "", level: "B1", kind: "EMAIL", prompt: "", minWo
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children}
@@ -85,7 +85,7 @@ export function WritingPromptForm({ promptId, initial }: { promptId?: string; in
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       {errors.form && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {errors.form}
@@ -123,8 +123,8 @@ export function WritingPromptForm({ promptId, initial }: { promptId?: string; in
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-sm font-medium text-gray-700">Đề bài (Markdown)</span>
-          <div role="tablist" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+          <span className="text-sm font-medium text-slate-700">Đề bài (Markdown)</span>
+          <div role="tablist" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
             {(["write", "preview"] as const).map((t) => (
               <button
                 key={t}
@@ -132,7 +132,7 @@ export function WritingPromptForm({ promptId, initial }: { promptId?: string; in
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`px-3 py-1 text-xs font-medium ${tab === t ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
+                className={`px-3 py-1 text-xs font-medium ${tab === t ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`}
               >
                 {t === "write" ? "Viết" : "Xem trước"}
               </button>
@@ -149,8 +149,8 @@ export function WritingPromptForm({ promptId, initial }: { promptId?: string; in
             aria-invalid={!!errors.prompt}
           />
         ) : (
-          <div className="min-h-40 rounded-lg border border-gray-200 p-4">
-            {values.prompt.trim() ? <Markdown>{values.prompt}</Markdown> : <p className="text-sm text-gray-400">Chưa có nội dung.</p>}
+          <div className="min-h-40 rounded-lg border border-slate-200 p-4">
+            {values.prompt.trim() ? <Markdown>{values.prompt}</Markdown> : <p className="text-sm text-slate-400">Chưa có nội dung.</p>}
           </div>
         )}
         {errors.prompt && <p className="mt-1 text-sm text-red-600">{errors.prompt}</p>}
@@ -173,7 +173,7 @@ export function WritingPromptForm({ promptId, initial }: { promptId?: string; in
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {busy ? "Đang lưu..." : promptId ? "Lưu đề Viết" : "Tạo đề Viết"}
       </button>

@@ -22,7 +22,7 @@ export function Avatar({
         alt={name}
         width={size}
         height={size}
-        className="rounded-full object-cover ring-1 ring-gray-200"
+        className="rounded-full object-cover ring-1 ring-slate-200"
         style={{ width: size, height: size }}
       />
     );
@@ -30,7 +30,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className="inline-flex items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700"
+      className="inline-flex items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700"
       style={{ width: size, height: size, fontSize: size * 0.38 }}
     >
       {initials || "?"}

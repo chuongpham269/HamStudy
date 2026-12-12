@@ -35,22 +35,22 @@ export function ActivityCharts({ series }: { series: Record<Period, ActivityPoin
   const data = series[period];
 
   return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-semibold text-gray-900">Hoạt động học tập</h2>
-          <p className="text-sm text-gray-500">
+          <h2 className="font-semibold text-slate-800">Hoạt động học tập</h2>
+          <p className="text-sm text-slate-500">
             {period === "day" ? "30 ngày" : period === "week" ? "12 tuần" : "12 tháng"} gần nhất
           </p>
         </div>
-        <div role="group" aria-label="Gộp theo" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+        <div role="group" aria-label="Gộp theo" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
           {PERIODS.map((p) => (
             <button
               key={p.value}
               type="button"
               onClick={() => setPeriod(p.value)}
               aria-pressed={period === p.value}
-              className={`px-3 py-1.5 text-sm ${period === p.value ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
+              className={`px-3 py-1.5 text-sm ${period === p.value ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`}
             >
               {p.label}
             </button>
@@ -63,8 +63,8 @@ export function ActivityCharts({ series }: { series: Record<Period, ActivityPoin
           const total = data.reduce((s, d) => s + d[m.key], 0);
           return (
             <div key={m.key}>
-              <h3 className="text-sm font-medium text-gray-900">{m.title}</h3>
-              <p className="text-xs text-gray-500">
+              <h3 className="text-sm font-medium text-slate-800">{m.title}</h3>
+              <p className="text-xs text-slate-500">
                 Tổng: {total.toLocaleString("vi-VN")} {m.unit}
               </p>
               <div className="mt-2 h-48">

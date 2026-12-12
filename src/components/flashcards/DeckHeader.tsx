@@ -86,14 +86,14 @@ export function DeckHeader({ id, name, cardCount }: { id: string; name: string; 
               }}
               maxLength={60}
               aria-label="Tên deck"
-              className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-lg font-semibold outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-lg font-semibold outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={rename}
                 disabled={busy}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 Lưu
               </button>
@@ -104,7 +104,7 @@ export function DeckHeader({ id, name, cardCount }: { id: string; name: string; 
                   setDraft(name);
                   setError("");
                 }}
-                className="rounded-lg px-4 py-2 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+                className="rounded-lg px-4 py-2 text-sm text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
               >
                 Hủy
               </button>
@@ -114,12 +114,12 @@ export function DeckHeader({ id, name, cardCount }: { id: string; name: string; 
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 truncate text-2xl font-semibold text-gray-900 sm:text-3xl">{name}</h1>
-          <span className="text-sm text-gray-500">{cardCount} từ</span>
+          <h1 className="min-w-0 truncate text-2xl font-semibold text-slate-800 sm:text-3xl">{name}</h1>
+          <span className="text-sm text-slate-500">{cardCount} từ</span>
           <div className="ml-auto flex gap-2">
             <Link
               href={`/flashcards/${id}/review`}
-              className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
             >
               Ôn tập
             </Link>
@@ -129,7 +129,7 @@ export function DeckHeader({ id, name, cardCount }: { id: string; name: string; 
                 setDraft(name);
                 setEditing(true);
               }}
-              className="rounded-lg px-3 py-1.5 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+              className="rounded-lg px-3 py-1.5 text-sm text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
             >
               Đổi tên
             </button>

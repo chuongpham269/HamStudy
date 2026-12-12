@@ -45,7 +45,7 @@ export function AddTermsPanel({ deckId, existingTerms, missingCount }: { deckId:
       role="tab"
       aria-selected={tab === id}
       onClick={() => setTab(id)}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium ${tab === id ? "bg-white text-blue-700 shadow-sm" : "text-gray-600 hover:text-gray-900"}`}
+      className={`rounded-lg px-3 py-1.5 text-sm font-medium ${tab === id ? "bg-white text-brand-700 shadow-sm" : "text-slate-600 hover:text-slate-800"}`}
     >
       {label}
     </button>
@@ -58,7 +58,7 @@ export function AddTermsPanel({ deckId, existingTerms, missingCount }: { deckId:
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
         >
           ＋ Thêm từ
         </button>
@@ -75,13 +75,13 @@ export function AddTermsPanel({ deckId, existingTerms, missingCount }: { deckId:
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-white sm:static sm:z-auto sm:mt-4 sm:block sm:rounded-2xl sm:ring-1 sm:ring-gray-200">
-          <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 sm:border-0 sm:px-5 sm:pt-5 sm:pb-0">
-            <div role="tablist" aria-label="Cách thêm từ" className="inline-flex rounded-xl bg-gray-100 p-1">
+        <div className="fixed inset-0 z-50 flex flex-col bg-white sm:static sm:z-auto sm:mt-4 sm:block sm:rounded-2xl sm:ring-1 sm:ring-slate-200">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:border-0 sm:px-5 sm:pt-5 sm:pb-0">
+            <div role="tablist" aria-label="Cách thêm từ" className="inline-flex rounded-xl bg-slate-100 p-1">
               {tabBtn("single", "Nhập từng từ")}
               {tabBtn("file", "Nhập từ file")}
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Đóng" className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Đóng" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
               ✕
             </button>
           </div>

@@ -26,42 +26,42 @@ async function SkillCard({ skill, title, icon, blurb }: (typeof SKILLS)[number])
     <SkillLink
       skill={skill}
       slug={slugForSkill(skill)}
-      className="block h-full rounded-2xl bg-white p-5 ring-1 ring-gray-200 transition hover:shadow-md hover:ring-blue-300"
+      className="block h-full rounded-2xl bg-white p-5 ring-1 ring-slate-200 transition hover:shadow-lift hover:ring-brand-300"
     >
       <span className="text-3xl" aria-hidden>
         {icon}
       </span>
-      <h2 className="mt-2 text-lg font-semibold text-gray-900">{title}</h2>
-      <p className="mt-1 text-sm text-gray-500">{blurb}</p>
+      <h2 className="mt-2 text-lg font-semibold text-slate-800">{title}</h2>
+      <p className="mt-1 text-sm text-slate-500">{blurb}</p>
       <div className="mt-3">
-        <div className="flex justify-between text-xs text-gray-500">
+        <div className="flex justify-between text-xs text-slate-500">
           <span>Tiến độ</span>
           <span>
             {ALL.done}/{ALL.total}
           </span>
         </div>
         <div
-          className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-200"
+          className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200"
           role="progressbar"
           aria-label={`Tiến độ ${title}`}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
         >
-          <div className="h-full rounded-full bg-blue-600" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
         </div>
       </div>
     </SkillLink>
   );
 }
 
-const cardSkeleton = <div className="h-48 animate-pulse rounded-2xl bg-gray-200" aria-busy="true" />;
+const cardSkeleton = <div className="h-48 animate-pulse rounded-2xl bg-slate-200" aria-busy="true" />;
 
 export default function SkillsPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-semibold text-gray-900 sm:text-3xl">Kỹ năng</h1>
-      <p className="mt-1 text-sm text-gray-600">Chọn kỹ năng, sau đó chọn cấp độ để bắt đầu học.</p>
+      <h1 className="text-2xl font-semibold text-slate-800 sm:text-3xl">Kỹ năng</h1>
+      <p className="mt-1 text-sm text-slate-600">Chọn kỹ năng, sau đó chọn cấp độ để bắt đầu học.</p>
 
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SKILLS.map((s) => (
@@ -73,7 +73,7 @@ export default function SkillsPage() {
         ))}
       </ul>
 
-      <h2 className="mt-10 mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Nền tảng</h2>
+      <h2 className="mt-10 mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Nền tảng</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Suspense fallback={cardSkeleton}>
           <SkillCard {...FOUNDATION} />

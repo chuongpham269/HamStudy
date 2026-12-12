@@ -26,8 +26,8 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Tài khoản</h1>
-          <p className="text-sm text-gray-500">{data.total} tài khoản{q ? " phù hợp" : ""}</p>
+          <h1 className="text-2xl font-semibold text-slate-800">Tài khoản</h1>
+          <p className="text-sm text-slate-500">{data.total} tài khoản{q ? " phù hợp" : ""}</p>
         </div>
         <form role="search" action="/admin/users" className="flex w-full gap-2 sm:w-auto">
           <input
@@ -37,22 +37,22 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
             maxLength={100}
             placeholder="Tìm theo tên hoặc email"
             aria-label="Tìm theo tên hoặc email"
-            className="min-w-0 flex-1 rounded-lg border-0 bg-white px-3 py-2 text-sm text-gray-900 ring-1 ring-gray-300 focus:ring-2 focus:ring-blue-500 sm:w-72"
+            className="min-w-0 flex-1 rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-300 focus:ring-2 focus:ring-brand-500 sm:w-72"
           />
-          <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <button type="submit" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
             Tìm
           </button>
         </form>
       </div>
 
       {data.rows.length === 0 ? (
-        <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">
+        <p className="rounded-xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">
           {q ? "Không tìm thấy tài khoản phù hợp với từ khóa tìm kiếm." : "Chưa có tài khoản nào."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-gray-200">
+        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-slate-200">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Họ tên · Email</th>
                 <th className="px-4 py-3 font-medium">Trạng thái</th>
@@ -61,15 +61,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                 <th className="px-4 py-3 text-right font-medium">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {data.rows.map((u) => (
-                <tr key={u.id} className="hover:bg-gray-50">
+                <tr key={u.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/users/${u.id}`} className="font-medium text-gray-900 hover:text-blue-700 hover:underline">
+                    <Link href={`/admin/users/${u.id}`} className="font-medium text-slate-800 hover:text-brand-700 hover:underline">
                       {u.fullName}
                     </Link>
-                    {u.id === admin.id && <span className="ml-2 text-xs text-gray-400">(bạn)</span>}
-                    <p className="text-xs text-gray-500">{u.email}</p>
+                    {u.id === admin.id && <span className="ml-2 text-xs text-slate-400">(bạn)</span>}
+                    <p className="text-xs text-slate-500">{u.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -80,8 +80,8 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                       {u.status === "ACTIVE" ? "Hoạt động" : "Đã khóa"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-700">{u.streak} ngày</td>
-                  <td className="px-4 py-3 text-gray-700">{dateFmt.format(new Date(u.createdAt))}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">{u.streak} ngày</td>
+                  <td className="px-4 py-3 text-slate-700">{dateFmt.format(new Date(u.createdAt))}</td>
                   <td className="px-4 py-3">
                     <UserActions userId={u.id} fullName={u.fullName} role={u.role} status={u.status} isSelf={u.id === admin.id} />
                   </td>

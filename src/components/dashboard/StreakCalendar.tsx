@@ -1,8 +1,8 @@
 import type { DayActivity } from "@/lib/dashboard";
 
 // Sequential blue ramp (steps 200/350/500/650); empty days use the neutral gray.
-const EMPTY = "#ecebe8";
-const STEPS = ["#9ec5f4", "#5598e7", "#256abf", "#104281"];
+const EMPTY = "#e8ebf3";
+const STEPS = ["#cbd5f8", "#a7b6f1", "#6070d6", "#424a9f"];
 
 /** Whether the day kept the streak: the same counters that update it (heartbeat minutes alone do not). */
 function isActive(d: DayActivity) {
@@ -45,10 +45,10 @@ export function StreakCalendar({ activity30, streak }: { activity30: DayActivity
   const activeDays = activity30.filter(isActive).length;
 
   return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-semibold text-gray-900">Lịch học 30 ngày</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="font-semibold text-slate-800">Lịch học 30 ngày</h2>
+        <p className="text-sm text-slate-500">
           {activeDays}/30 ngày có học · chuỗi {streak} ngày
         </p>
       </div>
@@ -61,13 +61,13 @@ export function StreakCalendar({ activity30, streak }: { activity30: DayActivity
               key={d.date}
               title={describe(d)}
               aria-label={describe(d)}
-              className={`aspect-square rounded-md ${isToday ? "ring-2 ring-gray-900 ring-offset-1" : ""}`}
+              className={`aspect-square rounded-md ${isToday ? "ring-2 ring-slate-900 ring-offset-1" : ""}`}
               style={{ background: lv < 0 ? EMPTY : STEPS[lv] }}
             />
           );
         })}
       </ol>
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-gray-500">
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-slate-500">
         <span>Ít</span>
         {[EMPTY, ...STEPS].map((c) => (
           <span key={c} className="h-3 w-3 rounded-sm" style={{ background: c }} />

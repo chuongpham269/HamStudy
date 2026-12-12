@@ -32,7 +32,7 @@ export function PartTimer({ deadline, serverNow, onExpire }: { deadline: string;
     <span
       role="timer"
       className={`rounded-lg px-3 py-1 font-mono text-lg font-semibold tabular-nums ${
-        left !== null && left < 60_000 ? "bg-red-600 text-white" : "bg-gray-100 text-gray-900"
+        left !== null && left < 60_000 ? "bg-red-600 text-white" : "bg-slate-100 text-slate-800"
       }`}
     >
       {left === null ? "--:--" : clock(left)}

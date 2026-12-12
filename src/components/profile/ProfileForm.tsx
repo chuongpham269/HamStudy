@@ -8,7 +8,7 @@ import { firstErrors, sendJson } from "@/components/profile/request";
 import { FOCUS_SKILLS, LEVELS, profileSchema } from "@/lib/validation/profile";
 
 const selectClass =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-800 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 export function ProfileForm({
   initial,
@@ -44,7 +44,7 @@ export function ProfileForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-900">Thông tin cá nhân</h2>
+      <h2 className="text-lg font-semibold text-slate-800">Thông tin cá nhân</h2>
       {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
       <Field
         label="Họ tên"
@@ -56,7 +56,7 @@ export function ProfileForm({
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <label htmlFor="level" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="level" className="block text-sm font-medium text-slate-700">
             Trình độ
           </label>
           <select
@@ -74,7 +74,7 @@ export function ProfileForm({
           </select>
         </div>
         <div className="space-y-1">
-          <label htmlFor="focusSkill" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="focusSkill" className="block text-sm font-medium text-slate-700">
             Kỹ năng muốn tập trung
           </label>
           <select
@@ -95,7 +95,7 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {loading ? "Đang lưu..." : "Lưu thay đổi"}
       </button>

@@ -76,8 +76,8 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
       <div className="mt-3 mb-6 flex items-center gap-3">
         <LessonTypeIcon type={lesson.lessonType} size={44} />
         <div className="min-w-0">
-          <p className="text-xs text-gray-500">{isListening ? "Bài nghe" : LESSON_TYPE_LABEL[lesson.lessonType]}</p>
-          <h1 className="text-2xl font-semibold text-gray-900 sm:text-3xl">{lesson.title}</h1>
+          <p className="text-xs text-slate-500">{isListening ? "Bài nghe" : LESSON_TYPE_LABEL[lesson.lessonType]}</p>
+          <h1 className="text-2xl font-semibold text-slate-800 sm:text-3xl">{lesson.title}</h1>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
             audioOnly={isListening}
           />
         ) : (
-          <p role="alert" className="rounded-2xl bg-white p-8 text-center text-gray-600 ring-1 ring-gray-200">
+          <p role="alert" className="rounded-2xl bg-white p-8 text-center text-slate-600 ring-1 ring-slate-200">
             {videoError || (isListening ? "Bài nghe này chưa có âm thanh." : "Bài học này chưa có video.")}
           </p>
         )
@@ -101,18 +101,18 @@ export default async function LessonPage({ params }: PageProps<"/lessons/[id]">)
           cues={lesson.cues.length ? lesson.cues : paragraphsToCues(lesson.content, lesson.title)}
         />
       ) : (
-        <article className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-8">
+        <article className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-8">
           {lesson.content ? (
             <Markdown>{lesson.content}</Markdown>
           ) : (
-            <p className="text-gray-500">Bài học chưa có nội dung.</p>
+            <p className="text-slate-500">Bài học chưa có nội dung.</p>
           )}
         </article>
       )}
 
       {/* Source credit for listening, and for readings whose text is stored as cues. */}
       {lesson.content && (isListening || (isReading && lesson.cues.length > 0)) && (
-        <div className="mt-4 rounded-xl bg-gray-50 px-4 text-sm text-gray-600 ring-1 ring-gray-200">
+        <div className="mt-4 rounded-xl bg-slate-50 px-4 text-sm text-slate-600 ring-1 ring-slate-200">
           <Markdown>{lesson.content}</Markdown>
         </div>
       )}

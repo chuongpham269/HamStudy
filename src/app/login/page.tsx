@@ -19,7 +19,7 @@ async function LoginFormWithNext({ searchParams }: { searchParams: PageProps<"/l
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthCard title="Đăng nhập" subtitle="Tiếp tục hành trình học tiếng Anh của bạn.">
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-lg bg-gray-100" />}>
+      <Suspense fallback={<div className="h-48 animate-pulse rounded-lg bg-slate-100" />}>
         <LoginFormWithNext searchParams={searchParams} />
       </Suspense>
     </AuthCard>

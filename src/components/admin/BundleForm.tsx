@@ -8,7 +8,7 @@ import { LEVELS } from "@/lib/taxonomy";
 import { bundleInputSchema } from "@/lib/validation/admin";
 
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 type Values = {
   title: string;
@@ -41,7 +41,7 @@ function PartSelect({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
         {label}
       </label>
       <select id={id} value={value} onChange={onChange} className={input} aria-invalid={!!error}>
@@ -117,7 +117,7 @@ export function BundleForm({ bundleId, initial, options }: { bundleId?: string; 
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       {errors.form && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {errors.form}
@@ -125,14 +125,14 @@ export function BundleForm({ bundleId, initial, options }: { bundleId?: string; 
       )}
       <div className="grid gap-4 sm:grid-cols-[1fr_140px_140px]">
         <div>
-          <label htmlFor="b-title" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="b-title" className="mb-1 block text-sm font-medium text-slate-700">
             Tên bộ đề
           </label>
           <input id="b-title" value={values.title} onChange={set("title")} className={input} aria-invalid={!!errors.title} />
           {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
         </div>
         <div>
-          <label htmlFor="b-type" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="b-type" className="mb-1 block text-sm font-medium text-slate-700">
             Dạng
           </label>
           <select id="b-type" value={values.type} onChange={set("type")} className={input}>
@@ -141,7 +141,7 @@ export function BundleForm({ bundleId, initial, options }: { bundleId?: string; 
           </select>
         </div>
         <div>
-          <label htmlFor="b-level" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="b-level" className="mb-1 block text-sm font-medium text-slate-700">
             Cấp độ
           </label>
           <select id="b-level" value={values.level} onChange={set("level")} className={input}>
@@ -155,14 +155,14 @@ export function BundleForm({ bundleId, initial, options }: { bundleId?: string; 
         </div>
       </div>
 
-      <fieldset className="grid gap-4 rounded-xl bg-gray-50 p-4 sm:grid-cols-2">
-        <legend className="px-1 text-sm font-semibold text-gray-900">4 phần thi (bắt buộc đủ)</legend>
+      <fieldset className="grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-semibold text-slate-800">4 phần thi (bắt buộc đủ)</legend>
         <PartSelect id="b-l" label="1. Nghe: đề thi Nghe" value={values.listeningExamId} options={options.listening} error={errors.listeningExamId} onChange={set("listeningExamId")} />
         <PartSelect id="b-r" label="2. Đọc: đề thi Đọc" value={values.readingExamId} options={options.reading} error={errors.readingExamId} onChange={set("readingExamId")} />
         <div className="grid grid-cols-[1fr_96px] gap-2">
           <PartSelect id="b-w" label="3. Viết: đề Viết" value={values.writingPromptId} options={options.writing} error={errors.writingPromptId} onChange={set("writingPromptId")} />
           <div>
-            <label htmlFor="b-wmin" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="b-wmin" className="mb-1 block text-sm font-medium text-slate-700">
               Phút
             </label>
             <input id="b-wmin" type="number" min={5} max={120} value={values.writingMin} onChange={set("writingMin")} className={input} />
@@ -172,7 +172,7 @@ export function BundleForm({ bundleId, initial, options }: { bundleId?: string; 
         <div className="grid grid-cols-[1fr_96px] gap-2">
           <PartSelect id="b-s" label="4. Nói: chủ đề" value={values.speakingTopicId} options={options.speaking} error={errors.speakingTopicId} onChange={set("speakingTopicId")} />
           <div>
-            <label htmlFor="b-smin" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="b-smin" className="mb-1 block text-sm font-medium text-slate-700">
               Phút
             </label>
             <input id="b-smin" type="number" min={2} max={30} value={values.speakingMin} onChange={set("speakingMin")} className={input} />
@@ -180,12 +180,12 @@ export function BundleForm({ bundleId, initial, options }: { bundleId?: string; 
           </div>
         </div>
       </fieldset>
-      <p className="text-xs text-gray-500">Thời gian phần Nghe và Đọc lấy theo thời lượng của từng đề thi.</p>
+      <p className="text-xs text-slate-500">Thời gian phần Nghe và Đọc lấy theo thời lượng của từng đề thi.</p>
 
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {busy ? "Đang lưu..." : bundleId ? "Lưu bộ đề" : "Tạo bộ đề"}
       </button>

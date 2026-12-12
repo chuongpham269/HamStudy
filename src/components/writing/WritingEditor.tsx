@@ -129,7 +129,7 @@ export function WritingEditor({
           <button
             type="button"
             onClick={() => router.push(bundle.doneHref)}
-            className="w-full rounded-xl bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 sm:w-auto"
+            className="w-full rounded-xl bg-brand-600 px-4 py-3 font-medium text-white hover:bg-brand-700 sm:w-auto"
           >
             Tiếp tục bài thi →
           </button>
@@ -141,7 +141,7 @@ export function WritingEditor({
               setFeedback(null);
               setPhase("writing");
             }}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
           >
             Sửa và nộp lại
           </button>
@@ -155,12 +155,12 @@ export function WritingEditor({
   return (
     <div className="space-y-3">
       {bundle && (
-        <div className="flex items-center justify-between rounded-xl bg-white px-4 py-2 ring-1 ring-gray-200">
-          <span className="text-sm text-gray-600">{saveState || "Tự lưu nháp mỗi 15 giây"}</span>
+        <div className="flex items-center justify-between rounded-xl bg-white px-4 py-2 ring-1 ring-slate-200">
+          <span className="text-sm text-slate-600">{saveState || "Tự lưu nháp mỗi 15 giây"}</span>
           <span
             role="timer"
             className={`rounded-lg px-3 py-1 font-mono text-lg font-semibold tabular-nums ${
-              left !== null && left < 60_000 ? "bg-red-600 text-white" : "bg-gray-100 text-gray-900"
+              left !== null && left < 60_000 ? "bg-red-600 text-white" : "bg-slate-100 text-slate-800"
             }`}
           >
             {left === null ? "--:--" : clock(left)}
@@ -180,17 +180,17 @@ export function WritingEditor({
         spellCheck={false}
         aria-label="Bài viết của bạn"
         placeholder="Viết bài của bạn bằng tiếng Anh tại đây..."
-        className="block w-full rounded-xl border border-gray-300 bg-white p-4 text-base leading-relaxed outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-gray-50"
+        className="block w-full rounded-xl border border-slate-300 bg-white p-4 text-base leading-relaxed outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 disabled:bg-slate-50"
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className={`text-sm font-medium ${countColor}`}>
-          {words} từ <span className="font-normal text-gray-500">· yêu cầu {minWords}–{maxWords} từ</span>
+          {words} từ <span className="font-normal text-slate-500">· yêu cầu {minWords}–{maxWords} từ</span>
         </p>
         <button
           type="button"
           onClick={() => void submit()}
           disabled={phase === "submitting" || (!bundle && words < minOk)}
-          className="rounded-xl bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-xl bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
         >
           {phase === "submitting" ? "AI đang chấm (tối đa ~30 giây)..." : bundle ? "Nộp phần Viết" : "Nộp bài để chấm"}
         </button>

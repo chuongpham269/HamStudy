@@ -10,10 +10,10 @@ export default async function NewWritingPromptPage() {
   await requireAdminPage("/admin/writing/new");
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8">
-      <Link href="/admin/writing" className="text-sm text-blue-600 hover:underline">
+      <Link href="/admin/writing" className="text-sm text-brand-600 hover:underline">
         ← Đề Viết
       </Link>
-      <h1 className="mt-2 mb-5 text-2xl font-semibold text-gray-900">Thêm đề Viết</h1>
+      <h1 className="mt-2 mb-5 text-2xl font-semibold text-slate-800">Thêm đề Viết</h1>
       <WritingPromptForm />
     </main>
   );

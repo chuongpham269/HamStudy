@@ -26,7 +26,7 @@ async function UnitContent({ id }: { id: string }) {
         Cấp {unit.level} · Unit {unit.order}
         {unit.state === "review" && " · Ôn tập (đã miễn theo kiểm tra đầu vào)"}
       </p>
-      <h1 className="mt-1 text-2xl font-black text-slate-900 sm:text-3xl">{unit.title}</h1>
+      <h1 className="mt-1 text-2xl font-black text-slate-800 sm:text-3xl">{unit.title}</h1>
       {unit.description && <p className="mt-1 text-sm text-slate-600">{unit.description}</p>}
       <div className="mt-5">
         <UnitStudy unit={unit} required={requiredSections(unit)} />

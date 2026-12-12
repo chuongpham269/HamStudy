@@ -5,11 +5,11 @@ import { formatTarget, GOAL_KIND_LABEL } from "@/lib/goals";
 /** Dashboard card: today's goals with progress. */
 export function TodayGoals({ day }: { day: GoalDayView }) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/90 sm:p-6">
+    <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-slate-200/90 sm:p-6">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-base font-bold text-slate-900">🎯 Mục tiêu hôm nay</h2>
+        <h2 className="text-base font-bold text-slate-800">🎯 Mục tiêu hôm nay</h2>
         {day.percent !== null && (
-          <span className="rounded-xl bg-sky-50 px-2.5 py-0.5 text-xl font-black tabular-nums text-sky-700 ring-1 ring-sky-200/80">
+          <span className="rounded-xl bg-brand-50 px-2.5 py-0.5 text-xl font-black tabular-nums text-brand-700 ring-1 ring-brand-200/80">
             {day.percent}%
           </span>
         )}
@@ -33,7 +33,7 @@ export function TodayGoals({ day }: { day: GoalDayView }) {
                   className={`h-full rounded-full transition-all duration-300 ${
                     it.percent >= 100
                       ? "bg-gradient-to-r from-emerald-500 to-teal-400"
-                      : "bg-gradient-to-r from-sky-500 to-blue-600"
+                      : "bg-gradient-to-r from-brand-500 to-brand-600"
                   }`}
                   style={{ width: `${Math.min(it.percent, 100)}%` }}
                 />
@@ -44,7 +44,7 @@ export function TodayGoals({ day }: { day: GoalDayView }) {
       )}
       <Link
         href="/goals"
-        className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-sky-600 transition-colors hover:text-sky-700 hover:underline"
+        className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-600 transition-colors hover:text-brand-700 hover:underline"
       >
         {day.items.length || day.off ? "Xem và sửa mục tiêu →" : "Đặt mục tiêu ngay →"}
       </Link>

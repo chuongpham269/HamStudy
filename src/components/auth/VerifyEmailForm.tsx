@@ -88,8 +88,8 @@ export function VerifyEmailForm({ email, next = "/dashboard?welcome=1", sendOnMo
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <p className="text-sm text-gray-600">
-        Nhập mã 6 số đã gửi tới <strong className="text-gray-900">{email}</strong>. Mã có hiệu lực trong 10 phút.
+      <p className="text-sm text-slate-600">
+        Nhập mã 6 số đã gửi tới <strong className="text-slate-800">{email}</strong>. Mã có hiệu lực trong 10 phút.
       </p>
       {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 ring-1 ring-green-200">{info}</p>}
       <Field label="Mã xác minh" name="code" autoComplete="one-time-code" inputMode="numeric" maxLength={6}
@@ -97,7 +97,7 @@ export function VerifyEmailForm({ email, next = "/dashboard?welcome=1", sendOnMo
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? "Đang xác minh..." : "Xác minh"}
       </button>
@@ -105,7 +105,7 @@ export function VerifyEmailForm({ email, next = "/dashboard?welcome=1", sendOnMo
         type="button"
         onClick={() => void resend()}
         disabled={cooldown.left > 0}
-        className="w-full text-center text-sm font-medium text-blue-600 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
+        className="w-full text-center text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
       >
         {cooldown.left > 0 ? `Gửi lại mã sau ${cooldown.left} giây` : "Gửi lại mã"}
       </button>

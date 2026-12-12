@@ -27,14 +27,14 @@ function StatTile({
   accent?: "orange" | "sky" | "indigo" | "default";
 }) {
   const styles = {
-    orange: "bg-gradient-to-br from-white via-white to-orange-50/50 text-orange-600 ring-orange-200/80",
-    sky: "bg-gradient-to-br from-white via-white to-sky-50/50 text-sky-700 ring-sky-200/80",
-    indigo: "bg-gradient-to-br from-white via-white to-indigo-50/30 text-indigo-700 ring-indigo-200/60",
-    default: "bg-white text-slate-900 ring-slate-200/90",
+    orange: "border-accent-400 text-accent-600",
+    sky: "border-brand-400 text-brand-700",
+    indigo: "border-brand-400 text-brand-700",
+    default: "border-slate-300 text-slate-800",
   }[accent];
 
   return (
-    <div className={`rounded-2xl p-4 shadow-xs ring-1 transition-all duration-200 hover:shadow-sm ${styles}`}>
+    <div className={`surface border-t-4 p-4 transition duration-150 hover:shadow-lift ${styles}`}>
       <p className="text-xs font-semibold text-slate-500">{label}</p>
       <p className="mt-1 text-2xl font-black tabular-nums sm:text-3xl">{value}</p>
       {sub && <p className="mt-1 text-xs font-medium text-slate-500">{sub}</p>}
@@ -51,10 +51,10 @@ function formatHours(minutes: number) {
 
 function DueToday({ due }: { due: DashboardStats["dueToday"] }) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/90 sm:p-6">
+    <section className="surface p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-base font-bold text-slate-900">⚡ Từ cần ôn hôm nay</h2>
-        <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200/80">
+        <h2 className="text-base font-bold text-slate-800">⚡ Từ cần ôn hôm nay</h2>
+        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700 ring-1 ring-brand-200/80">
           {due.total} từ
         </span>
       </div>
@@ -68,7 +68,7 @@ function DueToday({ due }: { due: DashboardStats["dueToday"] }) {
                 key={`${w.deckId}-${w.headword}`}
                 className="rounded-xl bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 ring-1 ring-slate-200/80"
               >
-                <span className="font-bold text-slate-900">{w.headword}</span>
+                <span className="font-bold text-slate-800">{w.headword}</span>
                 {w.meaningVi && <span className="text-slate-500"> · {w.meaningVi}</span>}
               </li>
             ))}
@@ -86,7 +86,7 @@ function DueToday({ due }: { due: DashboardStats["dueToday"] }) {
                 </span>
                 <Link
                   href={`/flashcards/${d.deckId}/review`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-gradient-to-r from-sky-600 to-sky-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:from-orange-500 hover:to-amber-500 hover:shadow-md hover:shadow-orange-500/30 active:translate-y-0"
+                  className="btn-primary shrink-0 px-3.5 py-1.5 text-xs"
                 >
                   Ôn ngay ➔
                 </Link>
@@ -124,17 +124,17 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
       )}
 
       {/* Hero Welcome Banner */}
-      <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 p-6 text-white shadow-md ring-1 ring-white/10 sm:p-7">
+      <div className="surface relative mb-6 overflow-hidden bg-gradient-to-br from-brand-50 via-white to-accent-50 p-6 sm:p-7">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Xin chào, {user.fullName}! 👋</h1>
-            <p className="mt-1 text-sm text-slate-300">
+            <h1 className="text-2xl font-black tracking-tight text-slate-800 sm:text-3xl">Xin chào, {user.fullName}! 👋</h1>
+            <p className="mt-1 text-sm text-slate-600">
               Chào mừng bạn quay trở lại. Hãy tiếp tục học tập và duy trì chuỗi thành tích hôm nay nhé!
             </p>
           </div>
           <Link
             href="/path"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/30 transition-all duration-200 hover:-translate-y-0.5 hover:from-amber-600 hover:to-orange-600 hover:shadow-lg hover:shadow-orange-500/40 active:translate-y-0"
+            className="btn-primary"
           >
             Tiếp tục học ngay ➔
           </Link>
@@ -198,15 +198,15 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
 function DashboardSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true">
-      <div className="h-8 w-56 animate-pulse rounded bg-gray-200" />
+      <div className="h-8 w-56 animate-pulse rounded bg-slate-200" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-2xl bg-gray-200" />
+          <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-200" />
         ))}
       </div>
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="h-72 animate-pulse rounded-2xl bg-gray-200 lg:col-span-3" />
-        <div className="h-72 animate-pulse rounded-2xl bg-gray-200 lg:col-span-2" />
+        <div className="h-72 animate-pulse rounded-2xl bg-slate-200 lg:col-span-3" />
+        <div className="h-72 animate-pulse rounded-2xl bg-slate-200 lg:col-span-2" />
       </div>
     </div>
   );

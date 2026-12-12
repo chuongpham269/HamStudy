@@ -17,17 +17,17 @@ export default async function AdminWritingPage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-gray-900">Đề Viết</h1>
-        <Link href="/admin/writing/new" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <h1 className="text-2xl font-semibold text-slate-800">Đề Viết</h1>
+        <Link href="/admin/writing/new" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
           + Thêm đề Viết
         </Link>
       </div>
       {prompts.length === 0 ? (
-        <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">Chưa có đề Viết nào.</p>
+        <p className="rounded-xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Chưa có đề Viết nào.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-gray-200">
+        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-slate-200">
           <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-medium">Tên đề</th>
                 <th className="px-4 py-3 font-medium">Cấp độ · Dạng</th>
@@ -36,24 +36,24 @@ export default async function AdminWritingPage() {
                 <th className="px-4 py-3 text-right font-medium">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {prompts.map((p) => (
                 <tr key={p.id}>
-                  <td className="px-4 py-3 font-medium text-gray-900">
-                    <Link href={`/admin/writing/${p.id}`} className="hover:text-blue-600">
+                  <td className="px-4 py-3 font-medium text-slate-800">
+                    <Link href={`/admin/writing/${p.id}`} className="hover:text-brand-600">
                       {p.title}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">
+                  <td className="px-4 py-3 text-slate-600">
                     {p.level} · {WRITING_KIND_LABEL[p.kind as keyof typeof WRITING_KIND_LABEL] ?? p.kind}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-600">
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-600">
                     {p.minWords}–{p.maxWords}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-gray-600">{p.submissions}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-600">{p.submissions}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-3">
-                      <Link href={`/admin/writing/${p.id}`} className="text-sm font-medium text-blue-600 hover:underline">
+                      <Link href={`/admin/writing/${p.id}`} className="text-sm font-medium text-brand-600 hover:underline">
                         Sửa
                       </Link>
                       <SimpleDeleteButton

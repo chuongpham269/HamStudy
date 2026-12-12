@@ -51,7 +51,7 @@ export function UserMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Mở menu tài khoản"
-        className="flex items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="flex items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <Avatar name={fullName} url={avatarUrl} />
       </button>
@@ -59,17 +59,17 @@ export function UserMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl bg-white py-1 shadow-lg ring-1 ring-gray-200"
+          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl bg-white py-1 shadow-lg ring-1 ring-slate-200"
         >
-          <div className="border-b border-gray-100 px-4 py-3">
-            <p className="truncate text-sm font-medium text-gray-900">{fullName}</p>
-            <p className="truncate text-xs text-gray-500">{email}</p>
+          <div className="border-b border-slate-100 px-4 py-3">
+            <p className="truncate text-sm font-medium text-slate-800">{fullName}</p>
+            <p className="truncate text-xs text-slate-500">{email}</p>
           </div>
           <Link
             href="/profile"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
           >
             Hồ sơ
           </Link>
@@ -78,7 +78,7 @@ export function UserMenu({
             role="menuitem"
             onClick={logout}
             disabled={loggingOut}
-            className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50 disabled:opacity-60"
+            className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-slate-50 disabled:opacity-60"
           >
             {loggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
           </button>

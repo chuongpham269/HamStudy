@@ -94,7 +94,7 @@ export function ReadingLesson({ cues, lessonId }: { cues: Cue[]; lessonId: strin
 
   if (!cues.length) {
     return (
-      <p className="rounded-2xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">
+      <p className="rounded-2xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">
         Bài học này chưa có nội dung.
       </p>
     );
@@ -102,24 +102,24 @@ export function ReadingLesson({ cues, lessonId }: { cues: Cue[]; lessonId: strin
 
   return (
     <WordLookupProvider lessonId={lessonId}>
-      <div className="sticky top-14 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white/95 p-2 ring-1 ring-gray-200 backdrop-blur">
-        <div role="group" aria-label="Cỡ chữ" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+      <div className="sticky top-14 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white/95 p-2 ring-1 ring-slate-200 backdrop-blur">
+        <div role="group" aria-label="Cỡ chữ" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
           <button
             type="button"
             onClick={() => step(-1)}
             disabled={fontSize <= FONT_SIZES[0]}
             aria-label="Giảm cỡ chữ"
-            className="px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+            className="px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
             A-
           </button>
-          <span className="border-x border-gray-300 px-2 py-1.5 text-xs tabular-nums text-gray-500">{fontSize}px</span>
+          <span className="border-x border-slate-300 px-2 py-1.5 text-xs tabular-nums text-slate-500">{fontSize}px</span>
           <button
             type="button"
             onClick={() => step(1)}
             disabled={fontSize >= FONT_SIZES[FONT_SIZES.length - 1]}
             aria-label="Tăng cỡ chữ"
-            className="px-3 py-1.5 text-base font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+            className="px-3 py-1.5 text-base font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
             A+
           </button>
@@ -129,7 +129,7 @@ export function ReadingLesson({ cues, lessonId }: { cues: Cue[]; lessonId: strin
             type="button"
             onClick={() => setShowVi((v) => !v)}
             aria-pressed={showVi}
-            className="ml-auto rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+            className="ml-auto rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
           >
             {showVi ? "Ẩn bản dịch" : "Hiện bản dịch"}
           </button>
@@ -137,11 +137,11 @@ export function ReadingLesson({ cues, lessonId }: { cues: Cue[]; lessonId: strin
       </div>
 
       <article
-        className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-8"
+        className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-8"
         style={{ fontSize }}
       >
         {bilingual && (
-          <div className="mb-3 hidden grid-cols-2 gap-x-10 text-xs font-semibold uppercase tracking-wide text-gray-400 md:grid">
+          <div className="mb-3 hidden grid-cols-2 gap-x-10 text-xs font-semibold uppercase tracking-wide text-slate-400 md:grid">
             <span>English</span>
             <span>Tiếng Việt</span>
           </div>
@@ -152,11 +152,11 @@ export function ReadingLesson({ cues, lessonId }: { cues: Cue[]; lessonId: strin
               key={`${cue.startMs}-${i}`}
               className={bilingual ? "grid gap-y-1.5 md:grid-cols-2 md:gap-x-10" : "mx-auto max-w-3xl"}
             >
-              <p className="leading-relaxed text-gray-900">
+              <p className="leading-relaxed text-slate-800">
                 <ClickableText text={cue.en} />
               </p>
               {bilingual && (
-                <p className="leading-relaxed text-gray-500">{cue.vi ?? ""}</p>
+                <p className="leading-relaxed text-slate-500">{cue.vi ?? ""}</p>
               )}
             </section>
           ))}

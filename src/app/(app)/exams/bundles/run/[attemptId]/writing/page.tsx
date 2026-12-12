@@ -25,9 +25,9 @@ export default async function BundleWritingPage({ params }: PageProps<"/exams/bu
   return (
     <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-10">
       <ActivityPing kind="WRITING" />
-      <section className="rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
-        <p className="text-xs font-medium text-blue-700">Phần 3 · Viết</p>
-        <h1 className="mt-1 text-xl font-semibold text-gray-900">{prompt.title}</h1>
+      <section className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+        <p className="text-xs font-medium text-brand-700">Phần 3 · Viết</p>
+        <h1 className="mt-1 text-xl font-semibold text-slate-800">{prompt.title}</h1>
         <div className="mt-3">
           <Markdown>{prompt.prompt}</Markdown>
         </div>

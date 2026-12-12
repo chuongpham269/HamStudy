@@ -14,12 +14,12 @@ export default async function NewExamPage() {
   const lessons = await listLinkableLessons();
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
-      <Link href="/admin/exams" className="text-sm text-blue-600 hover:underline">
+      <Link href="/admin/exams" className="text-sm text-brand-600 hover:underline">
         ← Đề thi
       </Link>
-      <h1 className="mt-2 mb-5 text-2xl font-semibold text-gray-900">Thêm đề thi</h1>
+      <h1 className="mt-2 mb-5 text-2xl font-semibold text-slate-800">Thêm đề thi</h1>
       <ExamMetaForm lessons={lessons} />
-      <p className="mt-3 text-sm text-gray-500">Sau khi tạo, bạn có thể thêm câu hỏi hoặc nhập từ CSV.</p>
+      <p className="mt-3 text-sm text-slate-500">Sau khi tạo, bạn có thể thêm câu hỏi hoặc nhập từ CSV.</p>
     </main>
   );
 }

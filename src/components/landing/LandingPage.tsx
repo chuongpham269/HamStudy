@@ -43,7 +43,7 @@ const STEPS = [
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 const primaryBtn =
-  "inline-flex items-center justify-center rounded-xl bg-sky-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600";
+  "inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 const secondaryBtn =
   "inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-base font-semibold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50";
 
@@ -61,7 +61,7 @@ export function LandingPage() {
             <Link href="/login" className="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
               Đăng nhập
             </Link>
-            <Link href="/register" className="whitespace-nowrap rounded-xl bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700">
+            <Link href="/register" className="whitespace-nowrap rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">
               Đăng ký
             </Link>
           </nav>
@@ -70,14 +70,14 @@ export function LandingPage() {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="bg-gradient-to-b from-sky-50 to-white">
+        <section className="bg-gradient-to-b from-brand-50 to-white">
           <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:py-20">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
                 Học tiếng Anh trực tuyến miễn phí
               </p>
-              <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl">
-                Học tiếng Anh theo <span className="text-sky-600">lộ trình rõ ràng</span>
+              <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-800 sm:text-5xl">
+                Học tiếng Anh theo <span className="text-brand-600">lộ trình rõ ràng</span>
               </h1>
               <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
                 Kiểm tra đầu vào, học từng Unit từ A1 đến C1, qua bài mới được học tiếp, và ôn từ vựng mỗi ngày.
@@ -104,7 +104,7 @@ export function LandingPage() {
 
         {/* Features */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20" aria-labelledby="features-title">
-          <h2 id="features-title" className="text-center text-2xl font-bold text-slate-900 sm:text-3xl">
+          <h2 id="features-title" className="text-center text-2xl font-bold text-slate-800 sm:text-3xl">
             Mọi thứ bạn cần để tiến bộ mỗi ngày
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
@@ -112,11 +112,11 @@ export function LandingPage() {
           </p>
           <ul className="mt-10 flex flex-wrap justify-center gap-4">
             {FEATURES.map((f) => (
-              <li key={f.title} className="w-full rounded-2xl bg-white p-5 sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] ring-1 ring-slate-200 transition hover:shadow-md hover:ring-sky-200">
-                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-2xl">
+              <li key={f.title} className="w-full rounded-2xl bg-white p-5 sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] ring-1 ring-slate-200 transition hover:shadow-lift hover:ring-brand-200">
+                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-2xl">
                   {f.icon}
                 </span>
-                <h3 className="mt-4 font-bold text-slate-900">{f.title}</h3>
+                <h3 className="mt-4 font-bold text-slate-800">{f.title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-600">{f.text}</p>
               </li>
             ))}
@@ -126,14 +126,14 @@ export function LandingPage() {
         {/* How it works */}
         <section className="bg-slate-50" aria-labelledby="steps-title">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-            <h2 id="steps-title" className="text-center text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 id="steps-title" className="text-center text-2xl font-bold text-slate-800 sm:text-3xl">
               Bắt đầu chỉ với 3 bước
             </h2>
             <ol className="mt-10 grid gap-4 md:grid-cols-3">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-600 font-bold text-white">{i + 1}</span>
-                  <h3 className="mt-4 font-bold text-slate-900">{s.title}</h3>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 font-bold text-white">{i + 1}</span>
+                  <h3 className="mt-4 font-bold text-slate-800">{s.title}</h3>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">{s.text}</p>
                 </li>
               ))}
@@ -143,13 +143,13 @@ export function LandingPage() {
 
         {/* Final call to action */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-          <div className="rounded-3xl bg-gradient-to-br from-sky-600 to-blue-700 px-6 py-10 text-center text-white sm:px-10 sm:py-14">
+          <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 px-6 py-10 text-center text-white sm:px-10 sm:py-14">
             <Image src="/logo.png" alt="" width={72} height={72} className="mx-auto h-16 w-16 rounded-full bg-white p-1" />
             <h2 className="mt-4 text-2xl font-bold sm:text-3xl">Sẵn sàng học cùng HamStudy?</h2>
-            <p className="mx-auto mt-2 max-w-xl text-sky-100">Tạo tài khoản miễn phí và bắt đầu bài học đầu tiên ngay hôm nay.</p>
+            <p className="mx-auto mt-2 max-w-xl text-brand-100">Tạo tài khoản miễn phí và bắt đầu bài học đầu tiên ngay hôm nay.</p>
             <Link
               href="/register"
-              className="mt-6 inline-flex items-center justify-center rounded-xl bg-white px-6 py-3 font-semibold text-sky-700 shadow-sm transition hover:bg-sky-50"
+              className="mt-6 inline-flex items-center justify-center rounded-xl bg-white px-6 py-3 font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
             >
               Đăng ký miễn phí
             </Link>

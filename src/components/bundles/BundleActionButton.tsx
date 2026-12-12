@@ -49,7 +49,7 @@ export function BundleActionButton({
         type="button"
         onClick={go}
         disabled={busy}
-        className="w-full rounded-xl bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
+        className="w-full rounded-xl bg-brand-600 px-6 py-3 font-medium text-white hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
       >
         {busy ? "Đang chuẩn bị..." : label}
       </button>

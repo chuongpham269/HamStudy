@@ -23,17 +23,17 @@ const ts = (ms: number) => {
 
 function CuePreview({ cues, total, title }: { cues: Cue[]; total: number; title: string }) {
   return (
-    <div className="rounded-lg border border-gray-200">
-      <p className="border-b border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-600">
+    <div className="rounded-lg border border-slate-200">
+      <p className="border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
         {title} · {Math.min(5, total)}/{total} cue đầu
       </p>
-      <ol className="divide-y divide-gray-100 text-sm">
+      <ol className="divide-y divide-slate-100 text-sm">
         {cues.slice(0, 5).map((c, i) => (
           <li key={i} className="flex gap-3 px-3 py-2">
-            <span className="w-10 shrink-0 font-mono text-xs text-gray-400">{ts(c.startMs)}</span>
+            <span className="w-10 shrink-0 font-mono text-xs text-slate-400">{ts(c.startMs)}</span>
             <span className="min-w-0">
-              <span className="block text-gray-900">{c.en}</span>
-              {c.vi && <span className="block text-gray-500">{c.vi}</span>}
+              <span className="block text-slate-800">{c.en}</span>
+              {c.vi && <span className="block text-slate-500">{c.vi}</span>}
             </span>
           </li>
         ))}
@@ -157,24 +157,24 @@ export function CuesManager({
   }
 
   const fileInput = (which: "en" | "vi", label: string, file: File | null) => (
-    <label className="block rounded-lg border border-dashed border-gray-300 p-3 text-sm hover:bg-gray-50">
-      <span className="font-medium text-gray-700">{label}</span>
+    <label className="block rounded-lg border border-dashed border-slate-300 p-3 text-sm hover:bg-slate-50">
+      <span className="font-medium text-slate-700">{label}</span>
       <input
         key={inputsKey}
         type="file"
         accept=".srt"
         onChange={(e) => void pickSrt(which, e.target.files?.[0] ?? null)}
-        className="mt-1 block w-full text-xs text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-gray-200 file:px-2 file:py-1"
+        className="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-slate-200 file:px-2 file:py-1"
       />
-      {file && <span className="mt-1 block text-xs text-gray-500">{(file.size / 1024).toFixed(1)}KB</span>}
+      {file && <span className="mt-1 block text-xs text-slate-500">{(file.size / 1024).toFixed(1)}KB</span>}
     </label>
   );
 
   return (
-    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <section className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       <div>
-        <h2 className="font-semibold text-gray-900">{mode === "srt" ? "Phụ đề (SRT)" : "Nội dung song ngữ"}</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="font-semibold text-slate-800">{mode === "srt" ? "Phụ đề (SRT)" : "Nội dung song ngữ"}</h2>
+        <p className="text-sm text-slate-500">
           Hiện có {cueCount} cue. Lưu mới sẽ <strong>ghi đè toàn bộ</strong> (tối đa {CUE_LIMIT} cue).
         </p>
       </div>
@@ -195,14 +195,14 @@ export function CuesManager({
             ] as const
           ).map(([label, value, setter]) => (
             <label key={label} className="block text-sm">
-              <span className="mb-1 block font-medium text-gray-700">{label}</span>
+              <span className="mb-1 block font-medium text-slate-700">{label}</span>
               <textarea
                 rows={10}
                 value={value}
                 maxLength={TEXT_MAX_CHARS}
                 onChange={(e) => setter(e.target.value)}
                 placeholder="Mỗi đoạn cách nhau bằng một dòng trống."
-                className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm"
               />
             </label>
           ))}
@@ -221,7 +221,7 @@ export function CuesManager({
         type="button"
         onClick={save}
         disabled={busy || blocked}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
       >
         {busy ? "Đang lưu..." : build ? `Lưu ${build.cues.length} cue (ghi đè)` : "Lưu"}
       </button>

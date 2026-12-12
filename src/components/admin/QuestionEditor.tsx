@@ -8,7 +8,7 @@ import { MAX_QUESTIONS, questionsSchema } from "@/lib/exam-questions";
 
 const LETTERS = ["A", "B", "C", "D"];
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 export type EditableQuestion = {
   id?: string;
@@ -125,7 +125,7 @@ export function QuestionEditor({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-gray-900">Câu hỏi ({rows.length})</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Câu hỏi ({rows.length})</h2>
         {dirty && <span className="text-sm text-amber-700">Có thay đổi chưa lưu</span>}
       </div>
 
@@ -138,16 +138,16 @@ export function QuestionEditor({
 
       <ol className="space-y-4">
         {rows.map((q, i) => (
-          <li key={q.uid} className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 sm:p-5">
+          <li key={q.uid} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-gray-900">Câu {i + 1}</span>
+              <span className="text-sm font-semibold text-slate-800">Câu {i + 1}</span>
               <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={() => move(i, -1)}
                   disabled={i === 0}
                   aria-label={`Đưa câu ${i + 1} lên`}
-                  className="rounded-lg px-2 py-1 text-sm text-gray-600 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-30"
+                  className="rounded-lg px-2 py-1 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-30"
                 >
                   ↑
                 </button>
@@ -156,7 +156,7 @@ export function QuestionEditor({
                   onClick={() => move(i, 1)}
                   disabled={i === rows.length - 1}
                   aria-label={`Đưa câu ${i + 1} xuống`}
-                  className="rounded-lg px-2 py-1 text-sm text-gray-600 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-30"
+                  className="rounded-lg px-2 py-1 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-30"
                 >
                   ↓
                 </button>
@@ -183,7 +183,7 @@ export function QuestionEditor({
                 <label
                   key={oi}
                   className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ring-1 ${
-                    q.correctIndex === oi ? "bg-green-50 ring-green-300" : "ring-gray-200"
+                    q.correctIndex === oi ? "bg-green-50 ring-green-300" : "ring-slate-200"
                   }`}
                 >
                   <input
@@ -193,7 +193,7 @@ export function QuestionEditor({
                     onChange={() => update(q.uid, { correctIndex: oi })}
                     aria-label={`Đáp án đúng là ${LETTERS[oi]}`}
                   />
-                  <span className="w-4 text-sm font-semibold text-gray-700">{LETTERS[oi]}</span>
+                  <span className="w-4 text-sm font-semibold text-slate-700">{LETTERS[oi]}</span>
                   <input
                     value={opt}
                     onChange={(e) => {
@@ -235,7 +235,7 @@ export function QuestionEditor({
         </p>
       )}
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-gray-200 bg-gray-50/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur">
         <button
           type="button"
           onClick={() => {
@@ -243,7 +243,7 @@ export function QuestionEditor({
             setDirty(true);
           }}
           disabled={rows.length >= MAX_QUESTIONS}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-white disabled:opacity-50"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white disabled:opacity-50"
         >
           + Thêm câu hỏi
         </button>
@@ -251,7 +251,7 @@ export function QuestionEditor({
           type="button"
           onClick={requestSave}
           disabled={busy || !dirty}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
         >
           {busy ? "Đang lưu..." : "Lưu câu hỏi"}
         </button>

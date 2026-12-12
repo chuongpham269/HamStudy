@@ -22,7 +22,7 @@ function filterHref(type?: string, skill?: string) {
 
 const chip = (active: boolean) =>
   `rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition ${
-    active ? "bg-blue-600 text-white ring-blue-600" : "bg-white text-gray-700 ring-gray-300 hover:bg-gray-50"
+    active ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
   }`;
 
 async function ExamList({ searchParams }: { searchParams: Search }) {
@@ -36,7 +36,7 @@ async function ExamList({ searchParams }: { searchParams: Search }) {
     <>
       <div className="mb-6 space-y-3">
         <nav aria-label="Lọc theo dạng đề" className="flex flex-wrap items-center gap-2">
-          <span className="w-16 text-sm text-gray-500">Dạng đề</span>
+          <span className="w-16 text-sm text-slate-500">Dạng đề</span>
           <Link href={filterHref(undefined, skill)} className={chip(!type)}>
             Tất cả
           </Link>
@@ -47,7 +47,7 @@ async function ExamList({ searchParams }: { searchParams: Search }) {
           ))}
         </nav>
         <nav aria-label="Lọc theo kỹ năng" className="flex flex-wrap items-center gap-2">
-          <span className="w-16 text-sm text-gray-500">Kỹ năng</span>
+          <span className="w-16 text-sm text-slate-500">Kỹ năng</span>
           <Link href={filterHref(type, undefined)} className={chip(!skill)}>
             Tất cả
           </Link>
@@ -67,7 +67,7 @@ async function ExamList({ searchParams }: { searchParams: Search }) {
       </div>
 
       {exams.length === 0 ? (
-        <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">
+        <p className="rounded-xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">
           Không có đề thi phù hợp bộ lọc.
         </p>
       ) : (
@@ -76,14 +76,14 @@ async function ExamList({ searchParams }: { searchParams: Search }) {
             <li key={e.id}>
               <Link
                 href={`/exams/${e.id}`}
-                className="block h-full rounded-2xl bg-white p-5 ring-1 ring-gray-200 transition hover:shadow-md hover:ring-blue-300"
+                className="block h-full rounded-2xl bg-white p-5 ring-1 ring-slate-200 transition hover:shadow-lift hover:ring-brand-300"
               >
                 <div className="flex gap-2 text-xs font-medium">
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{TYPE_LABEL[e.type]}</span>
-                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{SKILL_LABEL[e.skill]}</span>
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">{TYPE_LABEL[e.type]}</span>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{SKILL_LABEL[e.skill]}</span>
                 </div>
-                <h2 className="mt-2 font-semibold text-gray-900">{e.title}</h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <h2 className="mt-2 font-semibold text-slate-800">{e.title}</h2>
+                <p className="mt-1 text-sm text-slate-500">
                   {e.questionCount} câu · {e.durationMin} phút
                 </p>
               </Link>
@@ -100,7 +100,7 @@ async function BundleList() {
   const bundles = await listBundles();
   if (bundles.length === 0) {
     return (
-      <p className="rounded-xl bg-white p-8 text-center text-gray-500 ring-1 ring-gray-200">Chưa có bộ đề trọn bộ nào.</p>
+      <p className="rounded-xl bg-white p-8 text-center text-slate-500 ring-1 ring-slate-200">Chưa có bộ đề trọn bộ nào.</p>
     );
   }
   return (
@@ -109,14 +109,14 @@ async function BundleList() {
         <li key={b.id}>
           <Link
             href={`/exams/bundles/${b.id}`}
-            className="block h-full rounded-2xl bg-white p-5 ring-1 ring-gray-200 transition hover:shadow-md hover:ring-blue-300"
+            className="block h-full rounded-2xl bg-white p-5 ring-1 ring-slate-200 transition hover:shadow-lift hover:ring-brand-300"
           >
             <div className="flex gap-2 text-xs font-medium">
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">{b.type}</span>
-              {b.level && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{b.level}</span>}
+              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">{b.type}</span>
+              {b.level && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{b.level}</span>}
             </div>
-            <h2 className="mt-2 font-semibold text-gray-900">{b.title}</h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <h2 className="mt-2 font-semibold text-slate-800">{b.title}</h2>
+            <p className="mt-1 text-sm text-slate-500">
               {b.parts.map((p) => PART_LABEL[p.skill]).join(" → ")} · {b.totalMin} phút
             </p>
           </Link>
@@ -130,7 +130,7 @@ async function ModeContent({ searchParams }: { searchParams: Search }) {
   const full = (await searchParams).mode === "full";
   return (
     <>
-      <nav aria-label="Chế độ luyện thi" className="mb-5 inline-flex rounded-xl bg-gray-100 p-1">
+      <nav aria-label="Chế độ luyện thi" className="mb-5 inline-flex rounded-xl bg-slate-100 p-1">
         <Link href="/exams" aria-current={!full ? "page" : undefined} className={tab(!full)}>
           Từng kỹ năng
         </Link>
@@ -144,17 +144,17 @@ async function ModeContent({ searchParams }: { searchParams: Search }) {
 }
 
 const tab = (active: boolean) =>
-  `rounded-lg px-4 py-2 text-sm font-medium transition ${active ? "bg-white text-blue-700 shadow-sm" : "text-gray-600 hover:text-gray-900"}`;
+  `rounded-lg px-4 py-2 text-sm font-medium transition ${active ? "bg-white text-brand-700 shadow-sm" : "text-slate-600 hover:text-slate-800"}`;
 
 export default function ExamsPage({ searchParams }: PageProps<"/exams">) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10">
-      <h1 className="mb-4 text-2xl font-semibold text-gray-900 sm:text-3xl">Luyện thi</h1>
+      <h1 className="mb-4 text-2xl font-semibold text-slate-800 sm:text-3xl">Luyện thi</h1>
       <Suspense
         fallback={
           <div className="grid gap-4 sm:grid-cols-2">
             {[0, 1].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl bg-gray-200" />
+              <div key={i} className="h-28 animate-pulse rounded-2xl bg-slate-200" />
             ))}
           </div>
         }

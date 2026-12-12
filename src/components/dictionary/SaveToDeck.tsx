@@ -123,12 +123,12 @@ export function SaveToDeck({
     return <p className="text-xs text-red-600">Không tải được danh sách deck.</p>;
   }
   if (!decks) {
-    return <div className="h-9 animate-pulse rounded-lg bg-gray-100" aria-label="Đang tải deck" />;
+    return <div className="h-9 animate-pulse rounded-lg bg-slate-100" aria-label="Đang tải deck" />;
   }
 
   return (
-    <div className="space-y-2 rounded-lg bg-gray-50 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Lưu vào deck</p>
+    <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Lưu vào deck</p>
 
       {creating ? (
         <div className="flex gap-2">
@@ -146,13 +146,13 @@ export function SaveToDeck({
             maxLength={60}
             placeholder="Tên deck mới"
             aria-label="Tên deck mới"
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
           />
           <button
             type="button"
             onClick={createDeck}
             disabled={busy}
-            className="rounded-lg bg-gray-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-900 disabled:opacity-50"
+            className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
           >
             Tạo
           </button>
@@ -160,7 +160,7 @@ export function SaveToDeck({
             <button
               type="button"
               onClick={() => setCreating(false)}
-              className="px-1 text-sm text-gray-500 hover:text-gray-800"
+              className="px-1 text-sm text-slate-500 hover:text-slate-800"
             >
               Hủy
             </button>
@@ -172,7 +172,7 @@ export function SaveToDeck({
             value={deckId}
             onChange={(e) => setDeckId(e.target.value)}
             aria-label="Chọn deck"
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm"
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm"
           >
             {decks.map((d) => (
               <option key={d.id} value={d.id}>
@@ -184,7 +184,7 @@ export function SaveToDeck({
             type="button"
             onClick={save}
             disabled={busy || !deckId}
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {busy ? "Đang lưu..." : "Lưu"}
           </button>
@@ -198,7 +198,7 @@ export function SaveToDeck({
             setCreating(true);
             setError("");
           }}
-          className="text-xs font-medium text-blue-600 hover:underline"
+          className="text-xs font-medium text-brand-600 hover:underline"
         >
           + Tạo deck mới
         </button>

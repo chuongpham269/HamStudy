@@ -46,11 +46,11 @@ export function PlacementForm({ initial }: { initial: BankQuestion[] }) {
           );
         })}
       </ul>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-slate-500">
         Mỗi lượt rút {PLACEMENT_PER_LEVEL} câu mỗi cấp. Dòng đầu mỗi câu: &quot;[A1] nội dung&quot;; thêm dòng &quot;~ câu đọc to&quot; cho câu nghe
         (trình duyệt đọc bằng giọng tiếng Anh).
       </p>
-      <textarea rows={30} value={text} onChange={(e) => setText(e.target.value)} className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm" />
+      <textarea rows={30} value={text} onChange={(e) => setText(e.target.value)} className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm" />
       {errors.length > 0 && (
         <ul role="alert" className="space-y-1 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
           {errors.map((e, i) => (
@@ -58,7 +58,7 @@ export function PlacementForm({ initial }: { initial: BankQuestion[] }) {
           ))}
         </ul>
       )}
-      <button type="button" onClick={save} disabled={busy} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+      <button type="button" onClick={save} disabled={busy} className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
         {busy ? "Đang lưu..." : "Lưu"}
       </button>
     </div>

@@ -18,7 +18,7 @@ import {
 } from "@/lib/term-import";
 
 const control =
-  "rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 const FIELD_SEPS = [
   { id: "tab", label: "Tab", value: "\t" },
@@ -153,7 +153,7 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700" htmlFor="import-file">
+        <label className="block text-sm font-medium text-slate-700" htmlFor="import-file">
           Chọn file (.txt, .csv, .tsv, tối đa 1MB) hoặc dán nội dung
         </label>
         <input id="import-file" type="file" accept=".txt,.csv,.tsv,text/plain,text/csv,text/tab-separated-values" onChange={(e) => onFile(e.target.files?.[0])} className="block w-full text-sm" />
@@ -168,8 +168,8 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
         />
       </div>
 
-      <div className="grid gap-3 rounded-xl bg-gray-50 p-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm text-gray-700">
+      <div className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
+        <label className="space-y-1 text-sm text-slate-700">
           <span className="block font-medium">Ngăn cách các phần (cột)</span>
           <span className="flex gap-2">
             <select value={sepId} onChange={(e) => setSepId(e.target.value)} className={control}>
@@ -184,7 +184,7 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
             )}
           </span>
         </label>
-        <label className="space-y-1 text-sm text-gray-700">
+        <label className="space-y-1 text-sm text-slate-700">
           <span className="block font-medium">Ngăn cách các dòng</span>
           <span className="flex gap-2">
             <select value={rowMode} onChange={(e) => setRowMode(e.target.value as "newline" | "custom")} className={control}>
@@ -196,11 +196,11 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
             )}
           </span>
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={hasHeader} onChange={(e) => setHasHeader(e.target.checked)} className="h-4 w-4" />
           Dòng đầu là tiêu đề (bỏ qua)
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={aiFill} onChange={(e) => setAiFill(e.target.checked)} className="h-4 w-4" />
           Dùng AI điền nghĩa còn thiếu (tối đa 30 từ mỗi lần)
         </label>
@@ -208,11 +208,11 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
 
       {rows.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-xl ring-1 ring-gray-200">
+          <div className="overflow-x-auto rounded-xl ring-1 ring-slate-200">
             <table className="w-full min-w-[480px] text-left text-sm">
-              <thead className="bg-gray-50">
+              <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-2 py-2 text-xs font-medium text-gray-500">#</th>
+                  <th className="px-2 py-2 text-xs font-medium text-slate-500">#</th>
                   {Array.from({ length: columnCount }, (_, col) => (
                     <th key={col} className="px-2 py-2">
                       <select aria-label={`Vai trò cột ${col + 1}`} value={columns[col] ?? "skip"} onChange={(e) => setRole(col, e.target.value as ColumnRole)} className={`${control} w-full`}>
@@ -224,18 +224,18 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
                       </select>
                     </th>
                   ))}
-                  <th className="px-2 py-2 text-xs font-medium text-gray-500">Trạng thái</th>
+                  <th className="px-2 py-2 text-xs font-medium text-slate-500">Trạng thái</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100">
                 {rows.slice(0, 20).map((r) => {
                   const status = r.errors.length ? r.errors.join("; ") : r.duplicateInFile ? "Trùng trong file" : existing.has(r.term!) ? "Đã có trong deck" : "OK";
                   const ok = status === "OK";
                   return (
                     <tr key={r.line} className={ok ? "" : "bg-red-50/50"}>
-                      <td className="px-2 py-1.5 text-xs text-gray-400">{r.line}</td>
+                      <td className="px-2 py-1.5 text-xs text-slate-400">{r.line}</td>
                       {Array.from({ length: columnCount }, (_, col) => (
-                        <td key={col} className="max-w-[14rem] truncate px-2 py-1.5 text-gray-800" title={r.fields[col]}>
+                        <td key={col} className="max-w-[14rem] truncate px-2 py-1.5 text-slate-800" title={r.fields[col]}>
                           {r.fields[col]}
                         </td>
                       ))}
@@ -246,14 +246,14 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
               </tbody>
             </table>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
             <span>{summary.total} dòng</span>
             <span className="text-green-700">{toImport.length} sẽ được nhập</span>
             {summary.invalid > 0 && <span className="text-red-700">{summary.invalid} lỗi</span>}
             {summary.duplicates > 0 && <span className="text-amber-700">{summary.duplicates} trùng trong file</span>}
             {inDeck > 0 && <span className="text-amber-700">{inDeck} đã có trong deck</span>}
             {(summary.invalid > 0 || summary.duplicates > 0) && (
-              <button type="button" onClick={downloadErrors} className="font-medium text-blue-600 hover:underline">
+              <button type="button" onClick={downloadErrors} className="font-medium text-brand-600 hover:underline">
                 Tải danh sách dòng lỗi
               </button>
             )}
@@ -265,10 +265,10 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
 
       {progress && (
         <div aria-live="polite">
-          <div className="h-2 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
-            <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+          <div className="h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
+            <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
           </div>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-slate-600">
             Đang nhập {progress.done}/{progress.total}...
           </p>
         </div>
@@ -278,7 +278,7 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
         type="button"
         onClick={() => void runImport()}
         disabled={!!progress || !hasTermColumn || !toImport.length || toImport.length > MAX_IMPORT_ROWS}
-        className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
+        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50 sm:w-auto"
       >
         {progress ? "Đang nhập..." : `Nhập ${toImport.length} từ`}
       </button>
@@ -290,14 +290,14 @@ export function TermImport({ deckId, existingTerms }: { deckId: string; existing
       )}
 
       {results && (
-        <div className="space-y-2 rounded-xl bg-gray-50 p-3 text-sm" aria-live="polite">
-          <p className="font-medium text-gray-900">
+        <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-sm" aria-live="polite">
+          <p className="font-medium text-slate-800">
             Đã thêm {added.length} thẻ
             {added.some((r) => r.missingMeaning) && <span className="text-amber-700"> ({added.filter((r) => r.missingMeaning).length} thẻ chưa có nghĩa)</span>}
-            {notAdded.length > 0 && <span className="text-gray-600"> · {notAdded.length} dòng không thêm</span>}
+            {notAdded.length > 0 && <span className="text-slate-600"> · {notAdded.length} dòng không thêm</span>}
           </p>
           {notAdded.length > 0 && (
-            <ul className="max-h-40 space-y-0.5 overflow-y-auto text-gray-600">
+            <ul className="max-h-40 space-y-0.5 overflow-y-auto text-slate-600">
               {notAdded.map((r) => (
                 <li key={`${r.line}-${r.term}`}>
                   Dòng {r.line} · <strong>{r.term}</strong>: {r.message ?? (r.status === "duplicate" ? "Trùng" : "Lỗi")}

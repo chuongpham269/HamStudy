@@ -18,15 +18,15 @@ export default function ComingSoonPage({ searchParams }: PageProps<"/coming-soon
       <div className="text-5xl" aria-hidden>
         🚧
       </div>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">
+      <h1 className="mt-4 text-2xl font-semibold text-slate-800">
         <Suspense fallback="Tính năng sắp ra mắt">
           <FeatureName searchParams={searchParams} />
         </Suspense>
       </h1>
-      <p className="mt-2 text-gray-600">Chúng tôi đang hoàn thiện phần này. Bạn quay lại sau nhé!</p>
+      <p className="mt-2 text-slate-600">Chúng tôi đang hoàn thiện phần này. Bạn quay lại sau nhé!</p>
       <Link
         href="/dashboard"
-        className="mt-6 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+        className="mt-6 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
       >
         Về trang chủ
       </Link>

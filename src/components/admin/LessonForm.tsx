@@ -14,7 +14,7 @@ const TYPE_LABEL: Record<(typeof LESSON_TYPES)[number], string> = {
 };
 
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 type Values = { title: string; lessonType: string; order: string; content: string; section: string; skill: string; level: string };
 type Initial = Omit<Values, "order"> & { order: number };
@@ -84,7 +84,7 @@ export function LessonForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
       {errors.form && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {errors.form}
@@ -92,14 +92,14 @@ export function LessonForm({
       )}
       <div className="grid gap-4 sm:grid-cols-[1fr_160px_110px]">
         <div>
-          <label htmlFor="l-title" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="l-title" className="mb-1 block text-sm font-medium text-slate-700">
             Tên bài học
           </label>
           <input id="l-title" value={values.title} onChange={set("title")} className={input} aria-invalid={!!errors.title} />
           {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
         </div>
         <div>
-          <label htmlFor="l-type" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="l-type" className="mb-1 block text-sm font-medium text-slate-700">
             Loại bài
           </label>
           <select id="l-type" value={values.lessonType} onChange={changeType} className={input}>
@@ -111,7 +111,7 @@ export function LessonForm({
           </select>
         </div>
         <div>
-          <label htmlFor="l-order" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="l-order" className="mb-1 block text-sm font-medium text-slate-700">
             Thứ tự
           </label>
           <input
@@ -130,7 +130,7 @@ export function LessonForm({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="l-section" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="l-section" className="mb-1 block text-sm font-medium text-slate-700">
             Mục hiển thị
           </label>
           <select id="l-section" value={values.section} onChange={set("section")} className={input}>
@@ -143,7 +143,7 @@ export function LessonForm({
           {errors.section && <p className="mt-1 text-sm text-red-600">{errors.section}</p>}
         </div>
         <div>
-          <label htmlFor="l-skill" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="l-skill" className="mb-1 block text-sm font-medium text-slate-700">
             Kỹ năng
           </label>
           <select id="l-skill" value={values.skill} onChange={set("skill")} className={input}>
@@ -156,7 +156,7 @@ export function LessonForm({
           {errors.skill && <p className="mt-1 text-sm text-red-600">{errors.skill}</p>}
         </div>
         <div>
-          <label htmlFor="l-level" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="l-level" className="mb-1 block text-sm font-medium text-slate-700">
             Cấp độ
           </label>
           <select id="l-level" value={values.level} onChange={set("level")} className={input}>
@@ -169,14 +169,14 @@ export function LessonForm({
           {errors.level && <p className="mt-1 text-sm text-red-600">{errors.level}</p>}
         </div>
       </div>
-      <p className="-mt-2 text-xs text-gray-500">
+      <p className="-mt-2 text-xs text-slate-500">
         Kỹ năng được gợi ý theo loại bài.
       </p>
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-sm font-medium text-gray-700">Nội dung (Markdown)</span>
-          <div role="tablist" className="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+          <span className="text-sm font-medium text-slate-700">Nội dung (Markdown)</span>
+          <div role="tablist" className="flex overflow-hidden rounded-lg ring-1 ring-slate-300">
             {(["write", "preview"] as const).map((t) => (
               <button
                 key={t}
@@ -184,7 +184,7 @@ export function LessonForm({
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`px-3 py-1 text-xs font-medium ${tab === t ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
+                className={`px-3 py-1 text-xs font-medium ${tab === t ? "bg-brand-600 text-white" : "bg-white text-slate-700 hover:bg-slate-50"}`}
               >
                 {t === "write" ? "Viết" : "Xem trước"}
               </button>
@@ -201,16 +201,16 @@ export function LessonForm({
             className={`${input} font-mono`}
           />
         ) : (
-          <div className="min-h-[18rem] rounded-lg border border-gray-200 bg-white p-4">
+          <div className="min-h-[18rem] rounded-lg border border-slate-200 bg-white p-4">
             {values.content.trim() ? (
               <Markdown>{values.content}</Markdown>
             ) : (
-              <p className="text-sm text-gray-400">Chưa có nội dung để xem trước.</p>
+              <p className="text-sm text-slate-400">Chưa có nội dung để xem trước.</p>
             )}
           </div>
         )}
         {errors.content && <p className="mt-1 text-sm text-red-600">{errors.content}</p>}
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-slate-500">
           {lessonId
             ? "Video/audio và phụ đề được quản lý ở các mục bên dưới."
             : "Lưu bài học trước, sau đó có thể thêm video/audio và phụ đề."}
@@ -221,14 +221,14 @@ export function LessonForm({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
         >
           {busy ? "Đang lưu..." : lessonId ? "Lưu thay đổi" : "Tạo bài học"}
         </button>
         <button
           type="button"
           onClick={() => router.push(`/admin/courses/${courseId}`)}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
         >
           Hủy
         </button>

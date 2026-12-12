@@ -23,7 +23,7 @@ export default async function ReviewPage({ params }: PageProps<"/flashcards/[dec
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
       <BackLink href={`/flashcards/${deck.id}`}>{deck.name}</BackLink>
-      <h1 className="mt-2 mb-6 text-2xl font-semibold text-gray-900">Ôn tập</h1>
+      <h1 className="mt-2 mb-6 text-2xl font-semibold text-slate-800">Ôn tập</h1>
       <ReviewSession deckId={deck.id} />
     </main>
   );

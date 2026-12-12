@@ -8,7 +8,7 @@ import { formatQuestions, formatVocab, parseQuestions, parseVocab } from "@/lib/
 import type { UnitInput } from "@/lib/validation/unit";
 
 const input =
-  "block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm";
+  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 const area = `${input} font-mono`;
 
 type Option = { id: string; label: string };
@@ -16,17 +16,17 @@ type Option = { id: string; label: string };
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
+      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-gray-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-xl bg-white p-5 ring-1 ring-gray-200">
-      <legend className="px-1 text-sm font-semibold text-gray-900">{title}</legend>
+    <fieldset className="space-y-4 rounded-xl bg-white p-5 ring-1 ring-slate-200">
+      <legend className="px-1 text-sm font-semibold text-slate-800">{title}</legend>
       {children}
     </fieldset>
   );
@@ -119,7 +119,7 @@ export function UnitForm({ unitId, initial, tasks }: { unitId?: string; initial?
           <Field label="Thứ tự trong cấp">
             <input type="number" min={1} value={v.order} onChange={set("order")} className={input} />
           </Field>
-          <label className="flex items-center gap-2 pt-6 text-sm text-gray-700">
+          <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
             <input type="checkbox" checked={v.published} onChange={set("published")} /> Hiển thị cho học viên
           </label>
         </div>
@@ -211,7 +211,7 @@ export function UnitForm({ unitId, initial, tasks }: { unitId?: string; initial?
           ))}
         </ul>
       )}
-      <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+      <button type="submit" disabled={busy} className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
         {busy ? "Đang lưu..." : unitId ? "Lưu thay đổi" : "Tạo Unit"}
       </button>
     </form>

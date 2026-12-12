@@ -14,10 +14,10 @@ async function CurrentUserMenu() {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-gray-50">
+    <div className="flex min-h-full flex-1 flex-col">
       <AppHeader
         userMenu={
-          <Suspense fallback={<span className="block h-9 w-9 animate-pulse rounded-full bg-gray-200" />}>
+          <Suspense fallback={<span className="block h-9 w-9 animate-pulse rounded-full bg-slate-200" />}>
             <CurrentUserMenu />
           </Suspense>
         }

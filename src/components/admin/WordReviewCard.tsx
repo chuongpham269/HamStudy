@@ -9,7 +9,7 @@ import type { WordSense } from "@/lib/word-entry";
 
 const SOURCE_LABEL: Record<ReviewWord["source"], string> = { DICT: "Từ điển", API: "API", AI: "AI" };
 const input =
-  "w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-gray-900 ring-1 ring-gray-300 focus:ring-2 focus:ring-blue-500";
+  "w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-300 focus:ring-2 focus:ring-brand-500";
 
 const emptySense = (): WordSense => ({ pos: "", meaningVi: "", definitionEn: "", examples: [{ en: "", vi: "" }, { en: "", vi: "" }] });
 
@@ -72,11 +72,11 @@ export function WordReviewCard({ word }: { word: ReviewWord }) {
   }
 
   return (
-    <li className="rounded-xl bg-white p-4 ring-1 ring-gray-200">
+    <li className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <p className="text-lg font-semibold text-gray-900">{word.headword}</p>
+        <p className="text-lg font-semibold text-slate-800">{word.headword}</p>
         <span className="ml-auto flex flex-wrap gap-1.5 text-xs">
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">Nguồn: {SOURCE_LABEL[word.source]}</span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">Nguồn: {SOURCE_LABEL[word.source]}</span>
           {word.reportedCount > 0 && (
             <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">{word.reportedCount} báo sai</span>
           )}
@@ -86,7 +86,7 @@ export function WordReviewCard({ word }: { word: ReviewWord }) {
         </span>
       </div>
 
-      <label className="mt-3 block text-sm font-medium text-gray-700">
+      <label className="mt-3 block text-sm font-medium text-slate-700">
         Phiên âm (US)
         <input
           value={ipa}
@@ -101,9 +101,9 @@ export function WordReviewCard({ word }: { word: ReviewWord }) {
 
       <ol className="mt-3 space-y-3">
         {senses.map((s, i) => (
-          <li key={i} className="space-y-2 rounded-lg bg-gray-50 p-3">
+          <li key={i} className="space-y-2 rounded-lg bg-slate-50 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-gray-700">Nghĩa {i + 1}</span>
+              <span className="text-sm font-semibold text-slate-700">Nghĩa {i + 1}</span>
               {senses.length > 1 && (
                 <button type="button" onClick={() => change(senses.filter((_, j) => j !== i))} className="text-xs font-medium text-red-600 hover:underline">
                   Xóa nghĩa
@@ -125,7 +125,7 @@ export function WordReviewCard({ word }: { word: ReviewWord }) {
         ))}
       </ol>
       {senses.length < 4 && (
-        <button type="button" onClick={() => change([...senses, emptySense()])} className="mt-2 text-sm font-medium text-blue-600 hover:underline">
+        <button type="button" onClick={() => change([...senses, emptySense()])} className="mt-2 text-sm font-medium text-brand-600 hover:underline">
           + Thêm nghĩa
         </button>
       )}
@@ -140,7 +140,7 @@ export function WordReviewCard({ word }: { word: ReviewWord }) {
           type="button"
           onClick={() => submit("save")}
           disabled={!!busy || !dirty}
-          className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-50"
+          className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
         >
           {busy === "save" ? "Đang lưu..." : "Lưu"}
         </button>

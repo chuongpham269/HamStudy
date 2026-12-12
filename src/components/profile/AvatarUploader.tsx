@@ -71,7 +71,7 @@ export function AvatarUploader({ name, avatarUrl }: { name: string; avatarUrl?: 
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-900">Ảnh đại diện</h2>
+      <h2 className="text-lg font-semibold text-slate-800">Ảnh đại diện</h2>
       {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
       <div className="flex items-center gap-4">
         <Avatar name={name} url={current} size={72} />
@@ -87,11 +87,11 @@ export function AvatarUploader({ name, avatarUrl }: { name: string; avatarUrl?: 
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={status === "uploading"}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
             {status === "uploading" ? "Đang tải lên..." : "Chọn ảnh mới"}
           </button>
-          <p className="mt-1 text-xs text-gray-500">PNG, JPG hoặc WEBP, tối đa 2MB.</p>
+          <p className="mt-1 text-xs text-slate-500">PNG, JPG hoặc WEBP, tối đa 2MB.</p>
         </div>
       </div>
     </section>

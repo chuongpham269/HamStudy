@@ -51,14 +51,14 @@ export function NewDeckForm() {
           placeholder="Tên deck mới, ví dụ: Từ vựng giao tiếp"
           aria-label="Tên deck mới"
           aria-invalid={!!error}
-          className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+          className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 sm:text-sm"
         />
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
       </div>
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {busy ? "Đang tạo..." : "Tạo deck"}
       </button>

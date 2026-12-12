@@ -18,25 +18,25 @@ export function Pagination({
     const s = qs.toString();
     return s ? `${basePath}?${s}` : basePath;
   };
-  const cls = "rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ring-gray-300";
+  const cls = "rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ring-slate-300";
   return (
-    <nav aria-label="Phân trang" className="mt-4 flex items-center justify-between gap-2 text-sm text-gray-600">
+    <nav aria-label="Phân trang" className="mt-4 flex items-center justify-between gap-2 text-sm text-slate-600">
       {page > 1 ? (
-        <Link href={href(page - 1)} className={`${cls} bg-white text-gray-700 hover:bg-gray-50`}>
+        <Link href={href(page - 1)} className={`${cls} bg-white text-slate-700 hover:bg-slate-50`}>
           ← Trước
         </Link>
       ) : (
-        <span className={`${cls} text-gray-300`}>← Trước</span>
+        <span className={`${cls} text-slate-300`}>← Trước</span>
       )}
       <span>
         Trang {page}/{pageCount}
       </span>
       {page < pageCount ? (
-        <Link href={href(page + 1)} className={`${cls} bg-white text-gray-700 hover:bg-gray-50`}>
+        <Link href={href(page + 1)} className={`${cls} bg-white text-slate-700 hover:bg-slate-50`}>
           Sau →
         </Link>
       ) : (
-        <span className={`${cls} text-gray-300`}>Sau →</span>
+        <span className={`${cls} text-slate-300`}>Sau →</span>
       )}
     </nav>
   );

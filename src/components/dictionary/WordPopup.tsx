@@ -126,18 +126,18 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
     <div className="space-y-3">
       {state.status === "loading" && (
         <div aria-busy="true" aria-label="Đang tra từ" className="space-y-3">
-          <div className="h-6 w-32 animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-24 animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-4/5 animate-pulse rounded bg-gray-200" />
+          <div className="h-6 w-32 animate-pulse rounded bg-slate-200" />
+          <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
+          <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
+          <div className="h-4 w-4/5 animate-pulse rounded bg-slate-200" />
         </div>
       )}
 
       {state.status === "error" && (
         <div role="alert" className="space-y-2">
-          <p className="font-semibold text-gray-900">{target.word}</p>
+          <p className="font-semibold text-slate-800">{target.word}</p>
           <p className="text-sm text-red-600">{state.message}</p>
-          <button type="button" onClick={retry} className="text-sm font-medium text-blue-600 hover:underline">
+          <button type="button" onClick={retry} className="text-sm font-medium text-brand-600 hover:underline">
             Thử lại
           </button>
         </div>
@@ -146,29 +146,29 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
       {state.status === "ready" && (
         <>
           <div className="flex items-center gap-2">
-            <p className="text-xl font-semibold text-gray-900">{state.entry.headword}</p>
+            <p className="text-xl font-semibold text-slate-800">{state.entry.headword}</p>
             {state.entry.ipa && (
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-slate-500">
                 US <span className="font-mono">{state.entry.ipa}</span>
               </span>
             )}
             {canSpeak && <SpeakButton label="Nghe phát âm" onClick={() => speak(state.entry.headword, "en-US")} />}
           </div>
-          {state.entry.lemma !== state.entry.headword && <p className="-mt-2 text-xs text-gray-500">Dạng gốc: {state.entry.lemma}</p>}
+          {state.entry.lemma !== state.entry.headword && <p className="-mt-2 text-xs text-slate-500">Dạng gốc: {state.entry.lemma}</p>}
 
           {state.entry.senses.length === 0 ? (
-            <p className="text-sm text-gray-400">Chưa có nghĩa cho từ này.</p>
+            <p className="text-sm text-slate-400">Chưa có nghĩa cho từ này.</p>
           ) : (
             <ol className="space-y-3">
               {state.entry.senses.map((s, i) => (
                 <li key={i} className="space-y-1">
                   <p className="text-sm">
-                    {s.pos && <span className="mr-1.5 text-gray-500">{posAbbr(s.pos)}</span>}
-                    <span className="font-semibold text-gray-900">{s.meaningVi}</span>
+                    {s.pos && <span className="mr-1.5 text-slate-500">{posAbbr(s.pos)}</span>}
+                    <span className="font-semibold text-slate-800">{s.meaningVi}</span>
                   </p>
-                  {s.definitionEn && <p className="text-xs text-gray-500">{s.definitionEn}</p>}
+                  {s.definitionEn && <p className="text-xs text-slate-500">{s.definitionEn}</p>}
                   {s.examples.map((ex, k) => (
-                    <p key={k} className="text-sm leading-6 text-gray-700">
+                    <p key={k} className="text-sm leading-6 text-slate-700">
                       {highlightParts(ex.en, [state.entry.headword, state.entry.lemma, target.word]).map(([t, hit], j) =>
                         hit ? (
                           <span key={j} className="font-medium text-pink-600">
@@ -178,7 +178,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
                           <span key={j}>{t}</span>
                         )
                       )}
-                      {ex.vi && <span className="text-gray-500"> {ex.vi}</span>}
+                      {ex.vi && <span className="text-slate-500"> {ex.vi}</span>}
                     </p>
                   ))}
                 </li>
@@ -188,7 +188,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
 
           <SaveToDeck headword={state.entry.headword} sentence={target.sentence} lessonId={lessonId} />
 
-          <div className="flex items-center justify-between border-t border-gray-100 pt-2">
+          <div className="flex items-center justify-between border-t border-slate-100 pt-2">
             {state.entry.source === "AI" && !state.entry.verified ? (
               <span className="text-xs text-amber-600">AI – chưa duyệt</span>
             ) : (
@@ -204,7 +204,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
                 type="button"
                 onClick={() => sendReport(state.entry.headword)}
                 disabled={report === "sending"}
-                className="text-xs text-gray-500 hover:text-red-600 disabled:opacity-50"
+                className="text-xs text-slate-500 hover:text-red-600 disabled:opacity-50"
               >
                 {report === "error" ? "Gửi lỗi, thử lại" : "Báo sai nghĩa"}
               </button>
@@ -225,7 +225,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
           aria-label={`Tra từ ${target.word}`}
           className="absolute inset-x-0 bottom-0 max-h-[75vh] overflow-y-auto rounded-t-2xl bg-white p-5 pb-8 shadow-xl"
         >
-          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-gray-300" aria-hidden />
+          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300" aria-hidden />
           {body}
         </div>
       </div>,
@@ -239,7 +239,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
       role="dialog"
       aria-label={`Tra từ ${target.word}`}
       style={{ width: POPUP_WIDTH, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-      className="fixed z-[60] max-h-[70vh] overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-gray-200"
+      className="fixed z-[60] max-h-[70vh] overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-slate-200"
     >
       {body}
     </div>,
@@ -249,7 +249,7 @@ export function WordPopup({ target, cache, lessonId, onClose }: Props) {
 
 function SpeakButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="shrink-0 rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-blue-600">
+    <button type="button" onClick={onClick} aria-label={label} className="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-brand-600">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
         <path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" />
         <path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" strokeLinecap="round" />

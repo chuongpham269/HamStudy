@@ -24,10 +24,10 @@ export default async function SpeakingTopicPage({ params }: PageProps<"/speaking
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
       <ActivityPing kind="SPEAKING" />
       <BackLink href="/skills/speaking">Tất cả chủ đề</BackLink>
-      <div className="mb-4 mt-4 rounded-2xl bg-white p-5 ring-1 ring-gray-200 sm:p-6">
-        <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{topic.level}</span>
-        <h1 className="mt-2 text-xl font-semibold text-gray-900 sm:text-2xl">{topic.title}</h1>
-        <p className="mt-3 text-gray-800">{topic.prompt}</p>
+      <div className="mb-4 mt-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{topic.level}</span>
+        <h1 className="mt-2 text-xl font-semibold text-slate-800 sm:text-2xl">{topic.title}</h1>
+        <p className="mt-3 text-slate-800">{topic.prompt}</p>
       </div>
       <SpeakingRecorder topicId={topic.id} />
     </main>
