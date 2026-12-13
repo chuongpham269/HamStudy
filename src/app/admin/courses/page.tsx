@@ -60,13 +60,13 @@ export default async function AdminCoursesPage() {
 
       {/* Quick Stat Summary Cards */}
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <div className="rounded-2xl bg-gradient-to-br from-white to-brand-50/40 p-4 shadow-soft ring-1 ring-brand-200/70">
+        <div className="rounded-2xl bg-white bg-gradient-to-br from-transparent to-brand-50/40 p-4 shadow-soft ring-1 ring-brand-200/70">
           <p className="text-xs font-medium text-slate-500">Tổng khóa học</p>
           <p className="mt-1 text-2xl font-extrabold text-brand-800 tabular-nums">
             {totalCourses} <span className="text-xs font-semibold text-slate-500">khóa</span>
           </p>
         </div>
-        <div className="rounded-2xl bg-gradient-to-br from-white to-orange-50/40 p-4 shadow-soft ring-1 ring-orange-200/70">
+        <div className="rounded-2xl bg-white bg-gradient-to-br from-transparent to-orange-50/40 p-4 shadow-soft ring-1 ring-orange-200/70">
           <p className="text-xs font-medium text-slate-500">Tổng số bài học</p>
           <p className="mt-1 text-2xl font-extrabold text-orange-600 tabular-nums">
             {totalLessons} <span className="text-xs font-semibold text-slate-500">bài</span>

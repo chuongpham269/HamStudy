@@ -4,6 +4,7 @@
   /* Soft blue-grey page and slate text: readable without stark black on white. */
   --background: #f4f6fb;
   --foreground: #1e293b;
+  --surface: #ffffff;
 }
 
 @theme inline {
@@ -52,7 +53,7 @@ body {
 /* ---------- shared building blocks ---------- */
 
 @utility surface {
-  @apply rounded-2xl bg-white shadow-soft ring-1 ring-slate-200/70;
+  @apply rounded-2xl bg-(--surface) shadow-soft ring-1 ring-slate-200/70;
 }
 
 @utility btn {
@@ -68,5 +69,181 @@ body {
 }
 
 @utility btn-secondary {
-  @apply btn bg-white text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50;
+  @apply btn bg-(--surface) text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50;
+}
+
+/* ---------- dark theme ---------- */
+/* Toggled by the "dark" class on <html> (see ThemeScript). Rather than adding dark: variants
+ * to every component, the colour tokens are remapped: the slate scale is inverted and tinted
+ * hues become translucent, so existing classes adapt automatically. */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --background: #10141f;
+  --foreground: #dce1eb;
+  --surface: #181d2b;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px -6px rgb(0 0 0 / 0.45);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 14px 30px -10px rgb(0 0 0 / 0.55);
+  --color-slate-50: #1c2232;
+  --color-slate-100: #222a3c;
+  --color-slate-200: #2c3447;
+  --color-slate-300: #3a4358;
+  --color-slate-400: #68718a;
+  --color-slate-500: #8a93a8;
+  --color-slate-600: #a5adbf;
+  --color-slate-700: #c2c8d5;
+  --color-slate-800: #dce1eb;
+  --color-slate-900: #eceff5;
+  --color-slate-950: #f5f7fa;
+  --color-brand-50: color-mix(in oklab, #6070d6 12%, transparent);
+  --color-brand-100: color-mix(in oklab, #6070d6 20%, transparent);
+  --color-brand-200: color-mix(in oklab, #6070d6 32%, transparent);
+  --color-brand-300: color-mix(in oklab, #6070d6 55%, transparent);
+  --color-accent-50: color-mix(in oklab, #e2813d 12%, transparent);
+  --color-accent-100: color-mix(in oklab, #e2813d 20%, transparent);
+  --color-accent-200: color-mix(in oklab, #e2813d 32%, transparent);
+  --color-red-50: color-mix(in oklab, oklch(63.7% 0.237 25.331) 12%, transparent);
+  --color-red-100: color-mix(in oklab, oklch(63.7% 0.237 25.331) 20%, transparent);
+  --color-red-200: color-mix(in oklab, oklch(63.7% 0.237 25.331) 32%, transparent);
+  --color-red-300: color-mix(in oklab, oklch(63.7% 0.237 25.331) 55%, transparent);
+  --color-green-50: color-mix(in oklab, oklch(72.3% 0.219 149.579) 12%, transparent);
+  --color-green-100: color-mix(in oklab, oklch(72.3% 0.219 149.579) 20%, transparent);
+  --color-green-200: color-mix(in oklab, oklch(72.3% 0.219 149.579) 32%, transparent);
+  --color-green-300: color-mix(in oklab, oklch(72.3% 0.219 149.579) 55%, transparent);
+  --color-amber-50: color-mix(in oklab, oklch(76.9% 0.188 70.08) 12%, transparent);
+  --color-amber-100: color-mix(in oklab, oklch(76.9% 0.188 70.08) 20%, transparent);
+  --color-amber-200: color-mix(in oklab, oklch(76.9% 0.188 70.08) 32%, transparent);
+  --color-amber-300: color-mix(in oklab, oklch(76.9% 0.188 70.08) 55%, transparent);
+  --color-emerald-50: color-mix(in oklab, oklch(69.6% 0.17 162.48) 12%, transparent);
+  --color-emerald-100: color-mix(in oklab, oklch(69.6% 0.17 162.48) 20%, transparent);
+  --color-emerald-200: color-mix(in oklab, oklch(69.6% 0.17 162.48) 32%, transparent);
+  --color-emerald-300: color-mix(in oklab, oklch(69.6% 0.17 162.48) 55%, transparent);
+  --color-orange-50: color-mix(in oklab, oklch(70.5% 0.213 47.604) 12%, transparent);
+  --color-orange-100: color-mix(in oklab, oklch(70.5% 0.213 47.604) 20%, transparent);
+  --color-orange-200: color-mix(in oklab, oklch(70.5% 0.213 47.604) 32%, transparent);
+  --color-orange-300: color-mix(in oklab, oklch(70.5% 0.213 47.604) 55%, transparent);
+  --color-rose-50: color-mix(in oklab, oklch(64.5% 0.246 16.439) 12%, transparent);
+  --color-rose-100: color-mix(in oklab, oklch(64.5% 0.246 16.439) 20%, transparent);
+  --color-rose-200: color-mix(in oklab, oklch(64.5% 0.246 16.439) 32%, transparent);
+  --color-rose-300: color-mix(in oklab, oklch(64.5% 0.246 16.439) 55%, transparent);
+  --color-indigo-50: color-mix(in oklab, oklch(58.5% 0.233 277.117) 12%, transparent);
+  --color-indigo-100: color-mix(in oklab, oklch(58.5% 0.233 277.117) 20%, transparent);
+  --color-indigo-200: color-mix(in oklab, oklch(58.5% 0.233 277.117) 32%, transparent);
+  --color-indigo-300: color-mix(in oklab, oklch(58.5% 0.233 277.117) 55%, transparent);
+  --color-yellow-50: color-mix(in oklab, oklch(79.5% 0.184 86.047) 12%, transparent);
+  --color-yellow-100: color-mix(in oklab, oklch(79.5% 0.184 86.047) 20%, transparent);
+  --color-yellow-200: color-mix(in oklab, oklch(79.5% 0.184 86.047) 32%, transparent);
+  --color-yellow-300: color-mix(in oklab, oklch(79.5% 0.184 86.047) 55%, transparent);
+  --color-violet-50: color-mix(in oklab, oklch(60.6% 0.25 292.717) 12%, transparent);
+  --color-violet-100: color-mix(in oklab, oklch(60.6% 0.25 292.717) 20%, transparent);
+  --color-violet-200: color-mix(in oklab, oklch(60.6% 0.25 292.717) 32%, transparent);
+  --color-violet-300: color-mix(in oklab, oklch(60.6% 0.25 292.717) 55%, transparent);
+  --color-teal-50: color-mix(in oklab, oklch(70.4% 0.14 182.503) 12%, transparent);
+  --color-teal-100: color-mix(in oklab, oklch(70.4% 0.14 182.503) 20%, transparent);
+  --color-teal-200: color-mix(in oklab, oklch(70.4% 0.14 182.503) 32%, transparent);
+  --color-teal-300: color-mix(in oklab, oklch(70.4% 0.14 182.503) 55%, transparent);
+  --color-pink-50: color-mix(in oklab, oklch(65.6% 0.241 354.308) 12%, transparent);
+  --color-pink-100: color-mix(in oklab, oklch(65.6% 0.241 354.308) 20%, transparent);
+  --color-pink-200: color-mix(in oklab, oklch(65.6% 0.241 354.308) 32%, transparent);
+  --color-pink-300: color-mix(in oklab, oklch(65.6% 0.241 354.308) 55%, transparent);
+  --color-sky-50: color-mix(in oklab, oklch(68.5% 0.169 237.323) 12%, transparent);
+  --color-sky-100: color-mix(in oklab, oklch(68.5% 0.169 237.323) 20%, transparent);
+  --color-sky-200: color-mix(in oklab, oklch(68.5% 0.169 237.323) 32%, transparent);
+  --color-sky-300: color-mix(in oklab, oklch(68.5% 0.169 237.323) 55%, transparent);
+}
+
+/* Text on dark surfaces: deep shades (600–900) read as light tints instead. */
+.dark .text-brand-600, .dark .hover\:text-brand-600:hover { color: #7f90e4; }
+.dark .text-accent-600, .dark .hover\:text-accent-600:hover { color: #ee9b5b; }
+.dark .text-red-600, .dark .hover\:text-red-600:hover { color: oklch(70.4% 0.191 22.216); }
+.dark .text-green-600, .dark .hover\:text-green-600:hover { color: oklch(79.2% 0.209 151.711); }
+.dark .text-amber-600, .dark .hover\:text-amber-600:hover { color: oklch(82.8% 0.189 84.429); }
+.dark .text-emerald-600, .dark .hover\:text-emerald-600:hover { color: oklch(76.5% 0.177 163.223); }
+.dark .text-orange-600, .dark .hover\:text-orange-600:hover { color: oklch(75% 0.183 55.934); }
+.dark .text-rose-600, .dark .hover\:text-rose-600:hover { color: oklch(71.2% 0.194 13.428); }
+.dark .text-indigo-600, .dark .hover\:text-indigo-600:hover { color: oklch(67.3% 0.182 276.935); }
+.dark .text-yellow-600, .dark .hover\:text-yellow-600:hover { color: oklch(85.2% 0.199 91.936); }
+.dark .text-violet-600, .dark .hover\:text-violet-600:hover { color: oklch(70.2% 0.183 293.541); }
+.dark .text-teal-600, .dark .hover\:text-teal-600:hover { color: oklch(77.7% 0.152 181.912); }
+.dark .text-pink-600, .dark .hover\:text-pink-600:hover { color: oklch(71.8% 0.202 349.761); }
+.dark .text-sky-600, .dark .hover\:text-sky-600:hover { color: oklch(74.6% 0.16 232.661); }
+.dark .text-brand-700, .dark .hover\:text-brand-700:hover { color: #a7b6f1; }
+.dark .text-brand-800, .dark .hover\:text-brand-800:hover { color: #cbd5f8; }
+.dark .text-brand-900, .dark .hover\:text-brand-900:hover { color: #e4eafc; }
+.dark .text-accent-700, .dark .hover\:text-accent-700:hover { color: #ee9b5b; }
+.dark .text-accent-800, .dark .hover\:text-accent-800:hover { color: #f9cfa8; }
+.dark .text-accent-900, .dark .hover\:text-accent-900:hover { color: #fde8d4; }
+.dark .text-red-700, .dark .hover\:text-red-700:hover { color: oklch(80.8% 0.114 19.571); }
+.dark .text-red-800, .dark .hover\:text-red-800:hover { color: oklch(88.5% 0.062 18.334); }
+.dark .text-red-900, .dark .hover\:text-red-900:hover { color: oklch(93.6% 0.032 17.717); }
+.dark .text-green-700, .dark .hover\:text-green-700:hover { color: oklch(87.1% 0.15 154.449); }
+.dark .text-green-800, .dark .hover\:text-green-800:hover { color: oklch(92.5% 0.084 155.995); }
+.dark .text-green-900, .dark .hover\:text-green-900:hover { color: oklch(96.2% 0.044 156.743); }
+.dark .text-amber-700, .dark .hover\:text-amber-700:hover { color: oklch(87.9% 0.169 91.605); }
+.dark .text-amber-800, .dark .hover\:text-amber-800:hover { color: oklch(92.4% 0.12 95.746); }
+.dark .text-amber-900, .dark .hover\:text-amber-900:hover { color: oklch(96.2% 0.059 95.617); }
+.dark .text-emerald-700, .dark .hover\:text-emerald-700:hover { color: oklch(84.5% 0.143 164.978); }
+.dark .text-emerald-800, .dark .hover\:text-emerald-800:hover { color: oklch(90.5% 0.093 164.15); }
+.dark .text-emerald-900, .dark .hover\:text-emerald-900:hover { color: oklch(95% 0.052 163.051); }
+.dark .text-orange-700, .dark .hover\:text-orange-700:hover { color: oklch(83.7% 0.128 66.29); }
+.dark .text-orange-800, .dark .hover\:text-orange-800:hover { color: oklch(90.1% 0.076 70.697); }
+.dark .text-orange-900, .dark .hover\:text-orange-900:hover { color: oklch(95.4% 0.038 75.164); }
+.dark .text-rose-700, .dark .hover\:text-rose-700:hover { color: oklch(81% 0.117 11.638); }
+.dark .text-rose-800, .dark .hover\:text-rose-800:hover { color: oklch(89.2% 0.058 10.001); }
+.dark .text-rose-900, .dark .hover\:text-rose-900:hover { color: oklch(94.1% 0.03 12.58); }
+.dark .text-indigo-700, .dark .hover\:text-indigo-700:hover { color: oklch(78.5% 0.115 274.713); }
+.dark .text-indigo-800, .dark .hover\:text-indigo-800:hover { color: oklch(87% 0.065 274.039); }
+.dark .text-indigo-900, .dark .hover\:text-indigo-900:hover { color: oklch(93% 0.034 272.788); }
+.dark .text-yellow-700, .dark .hover\:text-yellow-700:hover { color: oklch(90.5% 0.182 98.111); }
+.dark .text-yellow-800, .dark .hover\:text-yellow-800:hover { color: oklch(94.5% 0.129 101.54); }
+.dark .text-yellow-900, .dark .hover\:text-yellow-900:hover { color: oklch(97.3% 0.071 103.193); }
+.dark .text-violet-700, .dark .hover\:text-violet-700:hover { color: oklch(81.1% 0.111 293.571); }
+.dark .text-violet-800, .dark .hover\:text-violet-800:hover { color: oklch(89.4% 0.057 293.283); }
+.dark .text-violet-900, .dark .hover\:text-violet-900:hover { color: oklch(94.3% 0.029 294.588); }
+.dark .text-teal-700, .dark .hover\:text-teal-700:hover { color: oklch(85.5% 0.138 181.071); }
+.dark .text-teal-800, .dark .hover\:text-teal-800:hover { color: oklch(91% 0.096 180.426); }
+.dark .text-teal-900, .dark .hover\:text-teal-900:hover { color: oklch(95.3% 0.051 180.801); }
+.dark .text-pink-700, .dark .hover\:text-pink-700:hover { color: oklch(82.3% 0.12 346.018); }
+.dark .text-pink-800, .dark .hover\:text-pink-800:hover { color: oklch(89.9% 0.061 343.231); }
+.dark .text-pink-900, .dark .hover\:text-pink-900:hover { color: oklch(94.8% 0.028 342.258); }
+.dark .text-sky-700, .dark .hover\:text-sky-700:hover { color: oklch(82.8% 0.111 230.318); }
+.dark .text-sky-800, .dark .hover\:text-sky-800:hover { color: oklch(90.1% 0.058 230.902); }
+.dark .text-sky-900, .dark .hover\:text-sky-900:hover { color: oklch(95.1% 0.026 236.824); }
+
+/* White cards become the dark surface (text-white and translucent white overlays are kept). */
+.dark :is(.bg-white, .hover\:bg-white:hover, .focus\:bg-white:focus):not(.theme-fixed *) { background-color: var(--surface); }
+.dark .bg-white\/95 { background-color: rgb(24 29 43 / 0.95); }
+.dark .bg-white\/85 { background-color: rgb(24 29 43 / 0.85); }
+.dark .bg-white\/80 { background-color: rgb(24 29 43 / 0.8); }
+.dark .bg-white\/60 { background-color: rgb(24 29 43 / 0.6); }
+.dark body {
+  background-image:
+    radial-gradient(60rem 30rem at 100% -10%, rgb(96 112 214 / 0.12), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 10%, rgb(226 129 61 / 0.06), transparent 70%);
+}
+/* Logo wordmark is dark ink: lift it on the dark header. */
+.dark img[src*="hamstudy.png"] { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+
+/* Areas whose colours never change (admin sidebar, toasts, indigo brand panels): keep light-theme tokens. */
+.dark .theme-fixed {
+  --color-brand-50: #f2f5fe;
+  --color-brand-100: #e4eafc;
+  --color-brand-200: #cbd5f8;
+  --color-brand-300: #a7b6f1;
+  --color-accent-50: #fff6ee;
+  --color-accent-100: #fde8d4;
+  --color-accent-200: #f9cfa8;
+  --color-slate-50: oklch(98.4% 0.003 247.858);
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-slate-700: oklch(37.2% 0.044 257.287);
+  --color-slate-800: oklch(27.9% 0.041 260.031);
+  --color-slate-900: oklch(20.8% 0.042 265.755);
+  --color-slate-950: oklch(12.9% 0.042 264.695);
 }

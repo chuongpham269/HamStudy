@@ -141,7 +141,7 @@ async function PathContent() {
 
   return (
     <>
-      <div className="surface relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-accent-50 p-6 sm:p-7">
+      <div className="surface relative overflow-hidden bg-gradient-to-br from-brand-50 via-transparent to-accent-50 p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-5">
           <div className="min-w-0 flex-1">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ToastProvider } from "@/components/ui/Toast";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -19,7 +20,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
   if (user.role !== "ADMIN") redirect("/dashboard");
   return (
     <div className="flex min-h-full flex-1 flex-col bg-slate-50 md:flex-row">
-      <aside className="shrink-0 bg-gradient-to-b from-slate-800 to-slate-900 border-r border-slate-800/80 px-3 py-3 md:w-64 md:px-4 md:py-6">
+      <aside className="theme-fixed shrink-0 bg-gradient-to-b from-slate-800 to-slate-900 border-r border-slate-800/80 px-3 py-3 md:w-64 md:px-4 md:py-6">
         <div className="mb-2 flex items-center justify-between md:mb-6 md:block">
           <Link href="/admin" aria-label="HamStudy Admin" className="flex items-center gap-2 px-2">
             <Image src="/logo.png" alt="" width={36} height={36} className="h-8 w-8 drop-shadow-xs" />
@@ -32,6 +33,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-emerald-400" />
             {user.fullName}
           </p>
+          <ThemeToggle onDark className="md:mt-3 md:ml-2" />
         </div>
         <AdminNav />
       </aside>
@@ -47,7 +49,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <Suspense
       fallback={
         <div className="flex min-h-full flex-1">
-          <div className="hidden w-60 bg-slate-900 md:block" />
+          <div className="theme-fixed hidden w-60 bg-slate-900 md:block" />
           <div className="flex-1 p-8">
             <div className="h-8 w-56 animate-pulse rounded bg-slate-200" />
           </div>

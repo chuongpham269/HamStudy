@@ -69,17 +69,17 @@ export function MinutesChart({ activity30 }: { activity30: DayActivity[] }) {
       <div className="mt-2 h-56">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 224 }}>
           <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -20 }} barCategoryGap={range === 7 ? "30%" : "15%"}>
-            <CartesianGrid vertical={false} stroke="#e8ebf3" />
+            <CartesianGrid vertical={false} stroke="var(--color-slate-200)" />
             <XAxis
               dataKey="date"
               tickFormatter={shortDate}
-              tick={{ fontSize: 11, fill: "#52514e" }}
+              tick={{ fontSize: 11, fill: "var(--color-slate-500)" }}
               tickLine={false}
-              axisLine={{ stroke: "#d6d5d0" }}
+              axisLine={{ stroke: "var(--color-slate-300)" }}
               interval={range === 7 ? 0 : 4}
             />
-            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#52514e" }} tickLine={false} axisLine={false} />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-slate-500)" }} tickLine={false} axisLine={false} />
+            <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--color-slate-100)" }} />
             {/* White stroke gives the 2px gap between stacked segments. */}
             <Bar dataKey="watchMin" stackId="m" fill={WATCH} stroke="#fff" strokeWidth={2} isAnimationActive={false} />
             <Bar dataKey="readMin" stackId="m" fill={READ} stroke="#fff" strokeWidth={2} radius={[4, 4, 0, 0]} isAnimationActive={false} />

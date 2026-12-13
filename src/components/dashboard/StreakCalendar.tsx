@@ -1,8 +1,8 @@
 import type { DayActivity } from "@/lib/dashboard";
 
 // Sequential blue ramp (steps 200/350/500/650); empty days use the neutral gray.
-const EMPTY = "#e8ebf3";
-const STEPS = ["#cbd5f8", "#a7b6f1", "#6070d6", "#424a9f"];
+const EMPTY = "var(--color-slate-100)";
+const STEPS = ["var(--color-brand-200)", "var(--color-brand-300)", "var(--color-brand-500)", "var(--color-brand-600)"];
 
 /** Whether the day kept the streak: the same counters that update it (heartbeat minutes alone do not). */
 function isActive(d: DayActivity) {

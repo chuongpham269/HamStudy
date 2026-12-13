@@ -124,7 +124,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/dashboard
       )}
 
       {/* Hero Welcome Banner */}
-      <div className="surface relative mb-6 overflow-hidden bg-gradient-to-br from-brand-50 via-white to-accent-50 p-6 sm:p-7">
+      <div className="surface relative mb-6 overflow-hidden bg-gradient-to-br from-brand-50 via-transparent to-accent-50 p-6 sm:p-7">
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-800 sm:text-3xl">Xin chào, {user.fullName}! 👋</h1>

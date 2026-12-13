@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.kind === "error" ? "alert" : "status"}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white shadow-lg ${
+            className={`theme-fixed rounded-lg px-4 py-2 text-sm font-medium text-white shadow-lg ${
               t.kind === "success" ? "bg-slate-900" : "bg-red-600"
             }`}
           >

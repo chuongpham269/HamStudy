@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const PERKS = [
   { icon: "🧭", title: "Lộ trình A1 → C1", text: "Kiểm tra đầu vào, học đúng cấp của bạn." },
@@ -12,7 +13,7 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 /** Brand panel shown beside the form on large screens. */
 function BrandPanel() {
   return (
-    <aside className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-10 text-white lg:flex lg:flex-col">
+    <aside className="theme-fixed relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-10 text-white lg:flex lg:flex-col">
       {/* soft decorative shapes, low opacity so nothing glows */}
       <div aria-hidden className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10" />
       <div aria-hidden className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-accent-400/15" />
@@ -72,7 +73,8 @@ export function AuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
+    <main className="relative flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
+      <ThemeToggle className="absolute top-4 right-4 bg-white" />
       <div className="grid w-full max-w-5xl gap-6 lg:grid-cols-2 lg:gap-8">
         <BrandPanel />
 

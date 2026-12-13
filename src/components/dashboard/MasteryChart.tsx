@@ -5,9 +5,9 @@ import type { DashboardStats } from "@/lib/dashboard";
 
 // Ordinal blue ramp (validated): new -> learning -> mastered, light to dark.
 const LEVELS = [
-  { key: "NEW", label: "Mới", color: "#cbd5f8" },
+  { key: "NEW", label: "Mới", color: "var(--color-brand-200)" },
   { key: "LEARNING", label: "Đang học", color: "#7f90e4" },
-  { key: "MASTERED", label: "Đã thuộc", color: "#424a9f" },
+  { key: "MASTERED", label: "Đã thuộc", color: "var(--color-brand-600)" },
 ] as const;
 
 export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" | "decks">) {
@@ -42,7 +42,7 @@ export function MasteryChart({ mastery, decks }: Pick<DashboardStats, "mastery" 
                   </Pie>
                   <Tooltip
                     formatter={(value) => [`${value} từ`, ""]}
-                    contentStyle={{ borderRadius: 8, fontSize: 12 }}
+                    contentStyle={{ borderRadius: 8, fontSize: 12, background: "var(--surface, #fff)", borderColor: "var(--color-slate-200)", color: "var(--color-slate-800)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>

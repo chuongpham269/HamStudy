@@ -152,7 +152,7 @@ export function SaveToDeck({
             type="button"
             onClick={createDeck}
             disabled={busy}
-            className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
+            className="theme-fixed rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-900 disabled:opacity-50"
           >
             Tạo
           </button>

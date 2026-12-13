@@ -146,7 +146,7 @@ export function VideoLesson({
                 title="Đổi chế độ phụ đề"
                 className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ring-1 ring-slate-300 hover:bg-slate-50"
               >
-                <span className="rounded bg-slate-800 px-1 text-[10px] leading-4 text-white">CC</span>
+                <span className="theme-fixed rounded bg-slate-800 px-1 text-[10px] leading-4 text-white">CC</span>
                 {CC_LABEL[mode]}
               </button>
             </div>

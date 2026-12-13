@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { NAV_ITEMS, type NavItem } from "@/components/layout/nav-items";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 function isActive(pathname: string, item: NavItem) {
   return [item.href.split("?")[0], ...(item.match ?? [])].some(
@@ -57,7 +58,10 @@ export function AppHeader({ userMenu }: { userMenu: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="ml-auto">{userMenu}</div>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
+          {userMenu}
+        </div>
       </div>
 
       {open && (

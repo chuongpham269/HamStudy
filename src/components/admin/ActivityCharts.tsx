@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import type { ActivityPoint, Period } from "@/lib/admin-stats";
 
 // Categorical slot 1 of the validated reference palette (light surface).
-const FILL = "#2a78d6";
+const FILL = "#6070d6";
 
 const PERIODS: { value: Period; label: string }[] = [
   { value: "day", label: "Ngày" },
@@ -70,21 +70,21 @@ export function ActivityCharts({ series }: { series: Record<Period, ActivityPoin
               <div className="mt-2 h-48">
                 <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 300, height: 192 }}>
                   <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -20 }} barCategoryGap="20%">
-                    <CartesianGrid vertical={false} stroke="#ecebe8" />
+                    <CartesianGrid vertical={false} stroke="var(--color-slate-200)" />
                     <XAxis
                       dataKey="key"
                       tickFormatter={(k: string) => label(k, period)}
-                      tick={{ fontSize: 11, fill: "#52514e" }}
+                      tick={{ fontSize: 11, fill: "var(--color-slate-500)" }}
                       tickLine={false}
-                      axisLine={{ stroke: "#d6d5d0" }}
+                      axisLine={{ stroke: "var(--color-slate-300)" }}
                       interval={period === "day" ? 6 : 2}
                     />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#52514e" }} tickLine={false} axisLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-slate-500)" }} tickLine={false} axisLine={false} />
                     <Tooltip
-                      cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                      cursor={{ fill: "var(--color-slate-100)" }}
                       labelFormatter={(k) => tooltipTitle(String(k), period)}
                       formatter={(v) => [`${Number(v).toLocaleString("vi-VN")} ${m.unit}`, m.title]}
-                      contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                      contentStyle={{ fontSize: 12, borderRadius: 8, background: "var(--surface, #fff)", borderColor: "var(--color-slate-200)", color: "var(--color-slate-800)" }}
                     />
                     <Bar dataKey={m.key} fill={FILL} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                   </BarChart>
