@@ -58,7 +58,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       {error && (
-        <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">
+        <div role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
           {error}
         </div>
       )}
@@ -78,13 +78,13 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn-primary w-full py-3 text-[15px]"
       >
         {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
       </button>
       <p className="text-center text-sm text-slate-600">
         Đã có tài khoản?{" "}
-        <Link href="/login" className="font-medium text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline">
           Đăng nhập
         </Link>
       </p>

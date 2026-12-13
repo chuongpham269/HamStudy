@@ -85,12 +85,12 @@ export function ForgotPasswordForm() {
   }
 
   const button =
-    "w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60";
+    "btn-primary w-full py-3 text-[15px]";
 
   return (
     <form onSubmit={step === "email" ? sendCode : reset} noValidate className="space-y-4">
       {error && (
-        <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">
+        <div role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
           {error}
         </div>
       )}
@@ -105,7 +105,7 @@ export function ForgotPasswordForm() {
         </>
       ) : (
         <>
-          {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 ring-1 ring-green-200">{info}</p>}
+          {info && <p className="rounded-xl bg-green-50 px-3.5 py-2.5 text-sm text-green-700 ring-1 ring-green-200">{info}</p>}
           <Field label="Mã xác minh" name="code" autoComplete="one-time-code" inputMode="numeric" maxLength={6}
             value={form.code} onChange={set("code")} error={fieldErrors.code} />
           <Field label="Mật khẩu mới" name="password" type="password" autoComplete="new-password" hint="Tối thiểu 6 ký tự"
@@ -119,14 +119,14 @@ export function ForgotPasswordForm() {
             type="button"
             onClick={() => void sendCode()}
             disabled={cooldown.left > 0 || loading}
-            className="w-full text-center text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+            className="w-full text-center text-sm font-semibold text-brand-600 hover:text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
           >
             {cooldown.left > 0 ? `Gửi lại mã sau ${cooldown.left} giây` : "Gửi lại mã"}
           </button>
         </>
       )}
       <p className="text-center text-sm text-slate-600">
-        <Link href="/login" className="font-medium text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline">
           ← Quay lại đăng nhập
         </Link>
       </p>

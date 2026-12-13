@@ -59,7 +59,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   if (verifyEmail) {
     return (
       <div className="space-y-3">
-        <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">
+        <p role="alert" className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800 ring-1 ring-amber-200">
           {MSG.needsVerification}
         </p>
         <VerifyEmailForm email={verifyEmail} next={next} sendOnMount />
@@ -70,12 +70,12 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       {notice && !error && (
-        <div role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 ring-1 ring-green-200">
+        <div role="status" className="rounded-xl bg-green-50 px-3.5 py-2.5 text-sm text-green-700 ring-1 ring-green-200">
           {notice}
         </div>
       )}
       {error && (
-        <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">
+        <div role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
           {error}
         </div>
       )}
@@ -84,20 +84,20 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
       <Field label="Mật khẩu" name="password" type="password" autoComplete="current-password"
         value={password} onChange={setPassword} error={fieldErrors.password} />
       <div className="-mt-2 text-right">
-        <Link href="/forgot-password" className="text-sm font-medium text-brand-600 hover:underline">
+        <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:text-brand-700 hover:underline">
           Quên mật khẩu?
         </Link>
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn-primary w-full py-3 text-[15px]"
       >
         {loading ? "Đang đăng nhập..." : "Đăng nhập"}
       </button>
       <p className="text-center text-sm text-slate-600">
         Chưa có tài khoản?{" "}
-        <Link href="/register" className="font-medium text-brand-600 hover:underline">
+        <Link href="/register" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline">
           Đăng ký
         </Link>
       </p>
