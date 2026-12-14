@@ -26,6 +26,7 @@ export function ExamTaker({
   data,
   afterSubmitHref,
   inline = false,
+  compact = false,
 }: {
   examId: string;
   title: string;
@@ -34,6 +35,8 @@ export function ExamTaker({
   afterSubmitHref?: string;
   /** Shown inside another page (e.g. under a lesson video): refresh it after submitting. */
   inline?: boolean;
+  /** Narrow side column (next to a reading passage): one column, header not sticky. */
+  compact?: boolean;
 }) {
   const router = useRouter();
   const questions = data.questions;
@@ -146,7 +149,13 @@ export function ExamTaker({
   return (
     <div>
       {/* Sticky header: title, timer, save state */}
-      <div className="sticky top-14 z-10 -mx-4 mb-5 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur">
+      <div
+        className={
+          compact
+            ? "surface mb-4 px-4 py-3"
+            : "sticky top-14 z-10 -mx-4 mb-5 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur"
+        }
+      >
         <div className="flex items-center gap-3">
           <p className="min-w-0 flex-1 truncate font-medium text-slate-800">{title}</p>
           <span
@@ -177,7 +186,7 @@ export function ExamTaker({
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
+      <div className={compact ? "grid gap-4" : "grid gap-6 lg:grid-cols-[1fr_260px]"}>
         {/* Current question */}
         <section aria-label={`Câu ${index + 1}`} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
           <p className="text-sm font-medium text-brand-700">
@@ -247,9 +256,9 @@ export function ExamTaker({
         </section>
 
         {/* Question navigator */}
-        <aside className="h-fit rounded-2xl bg-white p-4 ring-1 ring-slate-200 lg:sticky lg:top-36">
+        <aside className={`h-fit rounded-2xl bg-white p-4 ring-1 ring-slate-200 ${compact ? "" : "lg:sticky lg:top-36"}`}>
           <p className="mb-3 text-sm font-semibold text-slate-800">Danh sách câu</p>
-          <div className="grid grid-cols-8 gap-2 sm:grid-cols-10 lg:grid-cols-5">
+          <div className={`grid grid-cols-8 gap-2 ${compact ? "" : "sm:grid-cols-10 lg:grid-cols-5"}`}>
             {questions.map((x, i) => {
               const done = answers[x.id] !== undefined;
               return (

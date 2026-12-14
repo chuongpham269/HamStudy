@@ -55,11 +55,6 @@ function toSummary(e: Record<string, unknown>): ExamSummary {
   };
 }
 
-/** Lesson page of a listening exam that is attached to a video lesson. */
-export function lessonHrefOf(exam: ExamSummary): string | null {
-  return exam.skill === "LISTENING" && exam.lessonId ? `/lessons/${exam.lessonId}` : null;
-}
-
 /** Exam list without loading question bodies (count via $size). */
 export async function listExams(filter: { type?: ExamType; skill?: ExamSkill }): Promise<ExamSummary[]> {
   await connection(); // request-time data: keep out of prerendering

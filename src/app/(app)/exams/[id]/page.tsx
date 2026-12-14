@@ -3,7 +3,7 @@ import { BackLink } from "@/components/ui/BackLink";
 import { SKILL_LABEL, TYPE_LABEL } from "@/components/exams/labels";
 import { StartExamButton } from "@/components/exams/StartExamButton";
 import { getCurrentUser } from "@/lib/auth";
-import { getActiveAttempt, getExamSummary, lessonHrefOf } from "@/lib/exams";
+import { getActiveAttempt, getExamSummary } from "@/lib/exams";
 
 // Resolve the exam before streaming starts so an unknown id returns a real 404.
 export const instant = false;
@@ -19,9 +19,6 @@ export default async function ExamIntroPage({ params }: PageProps<"/exams/[id]">
   if (!user) redirect(`/login?next=/exams/${encodeURIComponent(id)}`);
   const exam = await getExamSummary(id);
   if (!exam) notFound();
-  // Listening questions attached to a video are taken under that video.
-  const lessonHref = lessonHrefOf(exam);
-  if (lessonHref) redirect(lessonHref);
   const active = await getActiveAttempt(user.id, exam.id);
 
   return (
