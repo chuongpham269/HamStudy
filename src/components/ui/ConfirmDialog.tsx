@@ -31,6 +31,12 @@ export function ConfirmDialog({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    // Next.js keeps a page we navigated away from mounted but hidden; a modal
+    // dialog left open there makes the whole new page inert (nothing clickable).
+    // Close it whenever this effect is torn down (hide, unmount, or state change).
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [open]);
 
   return (
