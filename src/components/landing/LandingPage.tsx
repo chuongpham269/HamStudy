@@ -6,11 +6,11 @@ const FEATURES = [
   {
     icon: "🧭",
     title: "Kiểm tra đầu vào",
-    text: "30 câu từ A1 đến C1 xếp bạn vào đúng cấp độ, không phải học lại những gì đã biết.",
+    text: "36 câu từ A1 đến C2 xếp bạn vào đúng cấp độ, không phải học lại những gì đã biết.",
   },
   {
     icon: "🎯",
-    title: "Lộ trình A1 → C1 chặt chẽ",
+    title: "Lộ trình A1 → C2 chặt chẽ",
     text: "Mỗi Unit gồm ngữ pháp, từ vựng, nghe và đọc. Đạt từ 70% bài kiểm tra mới mở bài tiếp theo.",
   },
   {
@@ -82,7 +82,7 @@ export function LandingPage() {
                 Học tiếng Anh theo <span className="text-brand-600">lộ trình rõ ràng</span>
               </h1>
               <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-                Kiểm tra đầu vào, học từng Unit từ A1 đến C1, qua bài mới được học tiếp, và ôn từ vựng mỗi ngày.
+                Kiểm tra đầu vào, học từng Unit từ A1 đến C2, qua bài mới được học tiếp, và ôn từ vựng mỗi ngày.
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/register" className={primaryBtn}>

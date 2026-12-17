@@ -1,7 +1,7 @@
 // Learning path rules (pure, no DB): placement, unlocking, quiz drawing and
 // grading. The store (path-store.ts) applies these to the database.
 
-export const PATH_LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
+export const PATH_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export type PathLevel = (typeof PATH_LEVELS)[number];
 
 export const UNIT_SECTIONS = ["grammar", "vocab", "listening", "reading"] as const;
@@ -27,7 +27,7 @@ export const PLACEMENT_SKIP_MIN = 4;
  * Minimum AI score (0-100) for the writing and speaking parts of a level exam.
  * The graders use an absolute scale, so lower levels need lower minimums.
  */
-export const PRODUCTION_PASS: Record<PathLevel, number> = { A1: 45, A2: 50, B1: 55, B2: 65, C1: 70 };
+export const PRODUCTION_PASS: Record<PathLevel, number> = { A1: 45, A2: 50, B1: 55, B2: 65, C1: 70, C2: 75 };
 
 export const isPathLevel = (v: unknown): v is PathLevel => (PATH_LEVELS as readonly unknown[]).includes(v);
 
@@ -39,7 +39,7 @@ export const passed = (correct: number, total: number) => total > 0 && correct *
 
 /** Start at the first level the learner did not clearly master. */
 export function placementLevel(correctByLevel: Partial<Record<PathLevel, number>>): PathLevel {
-  return PATH_LEVELS.find((l) => (correctByLevel[l] ?? 0) < PLACEMENT_SKIP_MIN) ?? "C1";
+  return PATH_LEVELS.find((l) => (correctByLevel[l] ?? 0) < PLACEMENT_SKIP_MIN) ?? "C2";
 }
 
 export type UnitRef = { id: string; level: PathLevel; order: number };

@@ -21,7 +21,7 @@ export default function PlacementPage() {
     <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
       <h1 className="text-2xl font-black text-slate-800 sm:text-3xl">Kiểm tra đầu vào</h1>
       <p className="mt-2 text-sm text-slate-600">
-        30 câu từ dễ đến khó (A1 → C1): ngữ pháp, từ vựng, đọc hiểu và nghe. Kết quả xếp bạn vào cấp độ phù hợp để bắt đầu lộ
+        36 câu từ dễ đến khó (A1 → C2): ngữ pháp, từ vựng, đọc hiểu và nghe. Kết quả xếp bạn vào cấp độ phù hợp để bắt đầu lộ
         trình. Bài chỉ làm một lần — hãy làm thật, đừng đoán bừa.
       </p>
       <div className="mt-6">

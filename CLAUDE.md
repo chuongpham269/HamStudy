@@ -15,4 +15,4 @@ Phân hệ: tài khoản, học video/truyện có phụ đề song ngữ + tra 
 - Trả lời ngắn gọn; chỉ liệt kê file đã tạo/sửa.
 
 ## Tiến độ
-(Cập nhật dòng này sau mỗi bước: Bước đã xong = 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25 — 24: lộ trình học A1→C1 + kiểm tra đầu vào; 25: xóa phim, truyện)
+(Cập nhật dòng này sau mỗi bước: Bước đã xong = 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 — 24: lộ trình học A1→C1 + kiểm tra đầu vào; 25: xóa phim, truyện; 26: thêm cấp C2)

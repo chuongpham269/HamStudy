@@ -1,4 +1,4 @@
-// Seed the learning path: 6 units per level (A1→C1) and the placement bank.
+// Seed the learning path: 6 units per level (A1→C2) and the placement bank.
 // Units reuse VOA listening/reading and grammar lessons where the content
 // files say so. Upserts by {level, order}; learner progress is kept.
 // Run: npm run seed:path
@@ -14,6 +14,7 @@ import { A2 } from "./content/path/a2";
 import { B1 } from "./content/path/b1";
 import { B2 } from "./content/path/b2";
 import { C1 } from "./content/path/c1";
+import { C2 } from "./content/path/c2";
 import { PLACEMENT } from "./content/path/placement";
 import type { PathUnitContent } from "./content/path/types";
 import { READING } from "./content/reading";
@@ -27,6 +28,7 @@ const LEVELS: [PathLevel, PathUnitContent[]][] = [
   ["B1", B1],
   ["B2", B2],
   ["C1", C1],
+  ["C2", C2],
 ];
 
 const upsertOpts = { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true } as const;

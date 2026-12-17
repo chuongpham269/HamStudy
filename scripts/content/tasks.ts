@@ -54,6 +54,11 @@ export const WRITING = [
     prompt: `Some tasks feel "like watching grass grow", yet many people say boredom helps creativity.\n\nWrite an **essay**: Is boredom useful in modern life, where phones keep us busy all the time? Support your view with reasons and examples.` + src("'Watching the Grass Grow' Is Not Fun", `${VOA}/a/watching-the-grass-grow-is-not-fun/8003108.html`),
     rubric: "Nuanced argument, idiomatic language, hedging, well-organised paragraphs.",
   },
+  {
+    title: "Công nghệ và quyền riêng tư", level: "C2", kind: "ESSAY", minWords: 300, maxWords: 400,
+    prompt: `Governments increasingly use facial recognition and data analysis to fight crime, while critics warn of a surveillance society.\n\nWrite an **essay**: To what extent should personal privacy be sacrificed for public safety? Evaluate competing arguments and reach a reasoned conclusion.`,
+    rubric: "Sophisticated, balanced argument; precise and idiomatic vocabulary; complex structures used naturally; cohesive, persuasive organisation.",
+  },
 ];
 
 export const SPEAKING = [
@@ -67,4 +72,5 @@ export const SPEAKING = [
   { title: "Phát minh thay đổi thế giới", level: "B2", prompt: "Which invention has changed people's lives the most: the airplane, the phone or the internet? Explain your choice with examples." },
   { title: "Giữ gìn công trình cổ", level: "B2", prompt: "Should governments spend money to protect old buildings and monuments? Give reasons for and against, then your opinion." },
   { title: "Lời khuyên cho người học tiếng Anh", level: "C1", prompt: "What advice would you give someone who wants to improve their English listening skills? Talk about methods that work, mistakes to avoid, and how to stay motivated." },
+  { title: "Trí tuệ nhân tạo và công việc", level: "C2", prompt: "Will artificial intelligence create more opportunities than it destroys? Discuss the likely effects on work and education, weigh the risks against the benefits, and explain what individuals and governments should do." },
 ];

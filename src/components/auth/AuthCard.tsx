@@ -3,12 +3,12 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const PERKS = [
-  { icon: "🧭", title: "Lộ trình A1 → C1", text: "Kiểm tra đầu vào, học đúng cấp của bạn." },
+  { icon: "🧭", title: "Lộ trình A1 → C2", text: "Kiểm tra đầu vào, học đúng cấp của bạn." },
   { icon: "🎧", title: "Nghe · Đọc · Ngữ pháp", text: "Mỗi Unit đủ 4 phần, qua bài khi đạt 70%." },
   { icon: "🧠", title: "Flashcard thông minh", text: "Ôn từ vựng đúng lúc sắp quên." },
 ];
 
-const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /** Brand panel shown beside the form on large screens. */
 function BrandPanel() {

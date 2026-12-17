@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "HamStudy", template: "%s | HamStudy" },
-  description: "HamStudy: học tiếng Anh theo lộ trình A1→C1, kiểm tra đầu vào, flashcard và luyện thi.",
+  description: "HamStudy: học tiếng Anh theo lộ trình A1→C2, kiểm tra đầu vào, flashcard và luyện thi.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

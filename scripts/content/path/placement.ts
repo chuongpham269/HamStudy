@@ -65,4 +65,14 @@ export const PLACEMENT: BankQuestion[] = [
   p("C1", "Not until the end of the film ___ who the killer was.", ["we realised", "did we realise", "we did realise", "realised we"], 1, "Đảo ngữ sau Not until."),
   p("C1", `${LISTEN} Người nói ngụ ý điều gì về nghiên cứu?`, ["Kết quả rất đáng tin", "Mẫu quá nhỏ để kết luận chắc chắn", "Nghiên cứu bị làm giả", "Cần thêm kinh phí"], 1, "\"with only forty participants, we should be wary of drawing firm conclusions\"", "The findings are certainly intriguing. That said, with only forty participants, we should be wary of drawing any firm conclusions."),
   p("C1", `${LISTEN} Vì sao chính sách bị chỉ trích?`, ["Quá tốn kém", "Ảnh hưởng không cân xứng đến người thu nhập thấp", "Quá phức tạp", "Thiếu thời gian thực hiện"], 1, "\"it falls disproportionately on those least able to pay\"", "Critics argue that, however well intentioned, the tax falls disproportionately on those least able to pay, and should therefore be reconsidered."),
+
+  // C2
+  p("C2", "Were it not for her timely intervention, the project ___.", ["would collapse", "would have collapsed", "had collapsed", "will have collapsed"], 1, "Đảo ngữ điều kiện loại 3: Were it not for… → would have V3."),
+  p("C2", "The minister's remarks were ___ to inflame an already tense situation.", ["bound", "doomed", "set", "due"], 0, "be bound to V = chắc chắn sẽ."),
+  p("C2", "Much ___ I admire his talent, I cannot condone his behaviour.", ["though", "as", "although", "even"], 1, "Much as + S + V = dù rất…"),
+  p("C2", "She has a ___ for saying exactly the wrong thing at the wrong moment.", ["knack", "flair", "gift", "talent"], 0, "have a knack for (thường mỉa mai) = có \"biệt tài\"."),
+  p("C2", "The new policy has been met with widespread ___ from teachers.", ["approbation", "opprobrium", "acclaim", "endorsement"], 1, "opprobrium = sự chỉ trích gay gắt (phù hợp ngữ cảnh tiêu cực \"met with\")."),
+  p("C2", "So ___ was the damage that the bridge had to be rebuilt entirely.", ["extent", "extensive", "extensively", "extend"], 1, "So + adj + be + S + that… (đảo ngữ)."),
+  p("C2", `${LISTEN} Thái độ của người nói đối với kế hoạch là gì?`, ["Hoàn toàn ủng hộ", "Hoài nghi, nghĩ rằng nó khó thực hiện", "Thờ ơ", "Phản đối vì lý do đạo đức"], 1, "\"I'll believe it when I see it… easier said than done\"", "On paper, the plan to halve emissions by next year sounds admirable. But frankly, I'll believe it when I see it. Overhauling an entire transport network is far easier said than done."),
+  p("C2", `${LISTEN} Người nói muốn nói gì về bằng chứng?`, ["Bằng chứng đã chứng minh giả thuyết", "Bằng chứng chưa đủ để kết luận, dù gợi ý", "Không có bằng chứng nào", "Bằng chứng mâu thuẫn hoàn toàn"], 1, "\"suggestive rather than conclusive\"", "I'd caution against overstating the case. The evidence is suggestive rather than conclusive, and until the study is replicated, any claims of a cure are premature."),
 ];

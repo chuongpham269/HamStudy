@@ -47,7 +47,8 @@ describe("scoring", () => {
   it("places at the first level not mastered", () => {
     expect(placementLevel({})).toBe("A1");
     expect(placementLevel({ A1: 6, A2: 4, B1: 3, B2: 6 })).toBe("B1");
-    expect(placementLevel({ A1: 6, A2: 6, B1: 6, B2: 6, C1: 6 })).toBe("C1");
+    expect(placementLevel({ A1: 6, A2: 6, B1: 6, B2: 6, C1: 6 })).toBe("C2");
+    expect(placementLevel({ A1: 6, A2: 6, B1: 6, B2: 6, C1: 6, C2: 6 })).toBe("C2");
   });
 });
 
