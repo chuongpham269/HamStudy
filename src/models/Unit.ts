@@ -16,6 +16,7 @@ export const bankQuestionSchema = new Schema(
     correctIndex: { type: Number, required: true, min: 0, max: 3 },
     explanation: { type: String },
     say: { type: String },
+    unitId: { type: String },
   },
   { _id: false }
 );

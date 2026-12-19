@@ -54,11 +54,12 @@ async function LevelContent({ level }: { level: PathLevel }) {
   return (
     <div className="space-y-4">
       <Part n={1} title={`Trắc nghiệm (${LEVEL_QUIZ_SIZE} câu, đạt từ 70%)`} done={exam.quizPassed}>
-        {exam.quizPassed ? (
-          <p className="text-sm text-slate-600">Bạn đã qua phần trắc nghiệm.</p>
-        ) : (
-          <PathQuizRunner start={{ kind: "LEVEL", target: level }} startLabel="Bắt đầu phần trắc nghiệm" />
-        )}
+        {exam.quizPassed && <p className="mb-3 text-sm text-slate-600">Bạn đã qua phần trắc nghiệm.</p>}
+        {/* Always rendered: passing refreshes the page and must not drop the result. */}
+        <PathQuizRunner
+          start={{ kind: "LEVEL", target: level }}
+          startLabel={exam.quizPassed ? "Làm lại để ôn" : "Bắt đầu phần trắc nghiệm"}
+        />
       </Part>
 
       {prompt && exam.writing && (

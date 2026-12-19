@@ -5,7 +5,7 @@
 import "dotenv/config";
 import mongoose, { type Types } from "mongoose";
 import { connectDB } from "../src/lib/db";
-import { PLACEMENT_SETTING_KEY, type BankQuestion, type PathLevel } from "../src/lib/path";
+import { PLACEMENT_SETTING_KEY, UNIT_SECTIONS, type BankQuestion, type PathLevel } from "../src/lib/path";
 import { Setting, SpeakingTopic, Unit, WritingPrompt } from "../src/models";
 import { GRAMMAR } from "./content/grammar";
 import { LISTENING } from "./content/listening";
@@ -15,6 +15,8 @@ import { B1 } from "./content/path/b1";
 import { B2 } from "./content/path/b2";
 import { C1 } from "./content/path/c1";
 import { C2 } from "./content/path/c2";
+import { EXTRA_A1_B1 } from "./content/path/extra-a1-b1";
+import { EXTRA_B2_C2 } from "./content/path/extra-b2-c2";
 import { PLACEMENT } from "./content/path/placement";
 import type { PathUnitContent } from "./content/path/types";
 import { READING } from "./content/reading";
@@ -30,6 +32,8 @@ const LEVELS: [PathLevel, PathUnitContent[]][] = [
   ["C1", C1],
   ["C2", C2],
 ];
+
+const EXTRA = { ...EXTRA_A1_B1, ...EXTRA_B2_C2 };
 
 const upsertOpts = { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true } as const;
 
@@ -92,6 +96,14 @@ function buildUnit(level: PathLevel, u: PathUnitContent, ids: Awaited<ReturnType
   } else {
     reading = { title: u.reading.title, paragraphs: u.reading.paragraphs, credit: "" };
     questions.push(...tag("reading", u.reading.questions));
+  }
+
+  // Appended last: the short checks keep using each section's first questions.
+  const extra = must(EXTRA[`${level}-${u.order}`], `câu hỏi bổ sung ${level}-${u.order}`);
+  for (const section of UNIT_SECTIONS) {
+    for (const [content, right, wrong1, wrong2, wrong3, explanation] of extra[section]) {
+      questions.push({ section, content, options: [right, wrong1, wrong2, wrong3], correctIndex: 0, explanation });
+    }
   }
 
   return {

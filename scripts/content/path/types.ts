@@ -1,6 +1,7 @@
 // Learning path content. A unit either reuses existing material (VOA
 // listening/reading in seed-data, grammar lessons in ../grammar.ts, with their
 // questions) or carries its own. Questions are written for this app.
+import type { UnitSection } from "../../../src/lib/path";
 import type { Question } from "../types";
 
 export type Vocab = [term: string, meaningVi: string, example?: string];
@@ -21,3 +22,9 @@ export type PathUnitContent = {
   writing?: string;
   speaking?: string;
 };
+
+/** [question, right answer, three wrong answers, explanation] */
+export type ExtraRow = [content: string, right: string, wrong1: string, wrong2: string, wrong3: string, explanation: string];
+
+/** More questions per unit, keyed "<level>-<order>". */
+export type ExtraQuestions = Record<string, Record<UnitSection, ExtraRow[]>>;

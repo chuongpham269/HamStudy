@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PathQuizRunner } from "@/components/path/PathQuizRunner";
+import { PATH_LEVELS, PLACEMENT_PER_LEVEL } from "@/lib/path";
 import type { QuizResult } from "@/lib/path-store";
 
 /** Placement test, or "I'm a beginner" to start at A1 without it. */
@@ -45,7 +46,7 @@ export function PlacementStart() {
 
   return (
     <div className="space-y-4">
-      <PathQuizRunner start={{ kind: "PLACEMENT" }} startLabel="Bắt đầu kiểm tra (30 câu)" onDone={setResult} />
+      <PathQuizRunner start={{ kind: "PLACEMENT" }} startLabel={`Bắt đầu kiểm tra (${PATH_LEVELS.length * PLACEMENT_PER_LEVEL} câu)`} onDone={setResult} />
       <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
         <p className="text-sm text-slate-700">Bạn chưa từng học tiếng Anh, hoặc mất gốc hoàn toàn?</p>
         <button

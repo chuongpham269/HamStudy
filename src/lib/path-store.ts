@@ -5,8 +5,11 @@ import { connection } from "next/server";
 import { connectDB } from "@/lib/db";
 import { importBatch } from "@/lib/deck-terms";
 import {
-  drawQuestions,
-  LEVEL_QUIZ_SIZE,
+  CHECK_PASS_PERCENT,
+  drawCheck,
+  drawLevelTest,
+  drawUnitTest,
+  groupQuestions,
   levelExamOpen,
   PATH_LEVELS,
   passed,
@@ -17,7 +20,6 @@ import {
   PRODUCTION_PASS,
   shuffle,
   shuffleOptions,
-  UNIT_QUIZ_SIZE,
   UNIT_SECTIONS,
   unitStates,
   type BankQuestion,
@@ -29,6 +31,7 @@ import {
 } from "@/lib/path";
 import { addDailyStat } from "@/lib/stats";
 import { Deck, LearnerPath, PathQuiz, Result, Setting, Unit } from "@/models";
+import type { IUnit } from "@/models/Unit";
 
 
 export class PathError extends Error {
@@ -195,7 +198,7 @@ async function requireOpenUnit(userId: string, unitId: string) {
 export async function getUnitForLearner(userId: string, unitId: string) {
   await connection();
   const { doc, states, units } = await requireOpenUnit(userId, unitId);
-  const unit = await Unit.findById(unitId).select("-questions").lean();
+  const unit = await Unit.findById(unitId).lean();
   if (!unit) throw new PathError(404, "Không tìm thấy bài học.");
   const progress = doc.units.find((u) => String(u.unitId) === unitId);
   const next = units[units.findIndex((u) => u.id === unitId) + 1];
@@ -222,6 +225,8 @@ export async function getUnitForLearner(userId: string, unitId: string) {
     speakingTopicId: unit.speakingTopicId ? String(unit.speakingTopicId) : null,
     state: states.get(unitId)!,
     done: (progress?.sections ?? []) as string[],
+    /** Sections that end with a short check; the others are just marked as studied. */
+    checks: UNIT_SECTIONS.filter((s) => checkFor(unit, s).length > 0),
     bestPercent: progress?.bestPercent ?? null,
     next: next ? { id: next.id, open: states.get(next.id) !== "locked" } : null,
   };
@@ -257,8 +262,36 @@ async function addVocabToDeck(userId: string, unitId: string) {
   );
 }
 
-export async function completeSection(userId: string, unitId: string, section: UnitSection) {
+type CheckSource = Pick<IUnit, "questions" | "vocab" | "listening" | "reading">;
+
+function checkFor(unit: CheckSource, section: UnitSection) {
+  return drawCheck(
+    unit.questions as BankQuestion[],
+    {
+      vocab: unit.vocab.map((v) => ({ term: v.term, meaningVi: v.meaningVi })),
+      transcript: unit.listening?.transcript ?? [],
+      paragraphs: unit.reading?.paragraphs ?? [],
+    },
+    section
+  );
+}
+
+async function sectionQuestions(userId: string, unitId: string, section: UnitSection) {
   await requireOpenUnit(userId, unitId);
+  const unit = await Unit.findById(unitId).select("questions vocab listening reading").lean();
+  if (!unit) throw new PathError(404, "Không tìm thấy bài học.");
+  return checkFor(unit, section);
+}
+
+/** Mark a section without a check as studied. Sections with one need the check passed. */
+export async function completeSection(userId: string, unitId: string, section: UnitSection) {
+  if ((await sectionQuestions(userId, unitId, section)).length) {
+    throw new PathError(403, "Hãy làm phần kiểm tra nhanh để hoàn thành phần này.");
+  }
+  await saveSection(userId, unitId, section);
+}
+
+async function saveSection(userId: string, unitId: string, section: UnitSection) {
   await ensureProgress(userId, unitId);
   await LearnerPath.updateOne({ userId, "units.unitId": unitId }, { $addToSet: { "units.$.sections": section } });
   if (section === "vocab") await addVocabToDeck(userId, unitId);
@@ -266,17 +299,55 @@ export async function completeSection(userId: string, unitId: string, section: U
 
 // ---------- quizzes ----------
 
-export type QuizKind = "PLACEMENT" | "UNIT" | "LEVEL";
+export type QuizKind = "PLACEMENT" | "SECTION" | "UNIT" | "LEVEL";
+
+export type QuizPart = {
+  section: string;
+  /** Indexes into `questions`. */
+  indexes: number[];
+  /** The recording or text the questions are about, to replay or reread. */
+  title?: string;
+  audioUrl?: string;
+  /** Read aloud by the browser when there is no audio file. */
+  lines?: string[];
+  paragraphs?: string[];
+};
+
+type QuizDoc = { _id: unknown; kind: string; target: string; questions: BankQuestion[] };
+
+/** Parts of a unit test or level exam, each with the material it asks about. */
+async function quizParts(quiz: QuizDoc): Promise<QuizPart[]> {
+  if (quiz.kind !== "UNIT" && quiz.kind !== "LEVEL") return [];
+  const unitIdOf = (g: { unitId?: string }) => g.unitId ?? (quiz.kind === "UNIT" ? quiz.target : undefined);
+  const groups = groupQuestions(quiz.questions);
+  const ids = groups.filter((g) => g.section === "listening" || g.section === "reading").flatMap((g) => unitIdOf(g) ?? []);
+  const units = await Unit.find({ _id: { $in: [...new Set(ids)] } }).select("listening reading").lean();
+  return groups.map((g) => {
+    const part: QuizPart = { section: g.section, indexes: g.indexes };
+    const unit = units.find((u) => String(u._id) === unitIdOf(g));
+    if (g.section === "listening" && unit?.listening) {
+      const { title, audioUrl, transcript } = unit.listening;
+      return { ...part, title: title ?? "", ...(audioUrl ? { audioUrl } : { lines: [...(transcript ?? [])] }) };
+    }
+    if (g.section === "reading" && unit?.reading) {
+      return { ...part, title: unit.reading.title ?? "", paragraphs: [...(unit.reading.paragraphs ?? [])] };
+    }
+    return part;
+  });
+}
 
 export type QuizView = {
   quizId: string;
   questions: { content: string; options: string[]; say?: string }[];
+  /** Empty for the placement test and short checks. */
+  parts: QuizPart[];
 };
 
-function toView(quiz: { _id: unknown; questions: BankQuestion[] }): QuizView {
+async function toView(quiz: QuizDoc): Promise<QuizView> {
   return {
     quizId: String(quiz._id),
     questions: quiz.questions.map((q) => ({ content: q.content, options: [...q.options], ...(q.say ? { say: q.say } : {}) })),
+    parts: await quizParts(quiz),
   };
 }
 
@@ -297,7 +368,7 @@ async function levelQuestions(userId: string, level: PathLevel) {
   const exam = await getLevelExam(userId, level);
   if (!exam?.exam.open) throw new PathError(403, "Bài thi lên cấp chưa mở.");
   const units = await Unit.find({ level, published: true }).select("questions").lean();
-  return drawQuestions(units.flatMap((u) => u.questions as BankQuestion[]), LEVEL_QUIZ_SIZE);
+  return drawLevelTest(units.map((u) => ({ id: String(u._id), questions: u.questions as BankQuestion[] })));
 }
 
 async function unitQuestions(userId: string, unitId: string) {
@@ -308,7 +379,8 @@ async function unitQuestions(userId: string, unitId: string) {
   if (requiredSections(unit).some((s) => !done.includes(s))) {
     throw new PathError(403, "Hãy học hết các phần trước khi làm bài kiểm tra.");
   }
-  return drawQuestions(unit.questions as BankQuestion[], UNIT_QUIZ_SIZE);
+  const retake = !!(await PathQuiz.exists({ userId, kind: "UNIT", target: unitId, submitted: true }));
+  return drawUnitTest(unit.questions as BankQuestion[], retake);
 }
 
 /** Sections that have material (an admin may leave one empty). */
@@ -333,25 +405,28 @@ export async function startQuiz(userId: string, kind: QuizKind, target: string):
   await connectDB();
   if (kind === "PLACEMENT" && (await LearnerPath.exists({ userId }))) throw new PathError(409, "Bạn đã kiểm tra đầu vào rồi.");
 
+  const [unitId, section] = target.split(":");
   const questions =
     kind === "PLACEMENT"
       ? null
-      : kind === "UNIT"
-        ? await unitQuestions(userId, target)
-        : await levelQuestions(userId, target as PathLevel);
+      : kind === "SECTION"
+        ? await sectionQuestions(userId, unitId, section as UnitSection)
+        : kind === "UNIT"
+          ? await unitQuestions(userId, target)
+          : await levelQuestions(userId, target as PathLevel);
   const key = { userId, kind, target, submitted: false };
   const open = await PathQuiz.findOne(key).lean();
-  if (open) return toView(open as { _id: unknown; questions: BankQuestion[] });
+  if (open) return toView(open as unknown as QuizDoc);
 
   const drawn = questions ?? (await placementQuestions());
   if (!drawn.length) throw new PathError(400, "Bài này chưa có câu hỏi.");
   try {
     const quiz = await PathQuiz.create({ ...key, questions: drawn });
-    return toView(quiz.toObject() as unknown as { _id: unknown; questions: BankQuestion[] });
+    return toView(quiz.toObject() as unknown as QuizDoc);
   } catch (err) {
     if ((err as { code?: number }).code !== 11000) throw err;
     const again = await PathQuiz.findOne(key).lean();
-    return toView(again as unknown as { _id: unknown; questions: BankQuestion[] });
+    return toView(again as unknown as QuizDoc);
   }
 }
 
@@ -362,7 +437,7 @@ export type QuizResult = {
   passed: boolean;
   /** Set for the placement test. */
   startLevel?: PathLevel;
-  /** Wrong answers; keys and explanations are only revealed after a pass. */
+  /** Wrong answers. Tests reveal keys and explanations only after a pass; short checks always do. */
   review: { content: string; section: string; chosen: string | null; answer?: string; explanation?: string }[];
 };
 
@@ -378,7 +453,8 @@ export async function submitQuiz(userId: string, quizId: string, answers: (numbe
   const correct = right.filter(Boolean).length;
   const total = questions.length;
   const percent = percentOf(correct, total);
-  const ok = passed(correct, total);
+  const ok = quiz.kind === "SECTION" ? passed(correct, total, CHECK_PASS_PERCENT) : passed(correct, total);
+  const reveal = ok || quiz.kind === "SECTION";
 
   let startLevel: PathLevel | undefined;
   if (quiz.kind === "PLACEMENT") {
@@ -388,6 +464,9 @@ export async function submitQuiz(userId: string, quizId: string, answers: (numbe
     });
     startLevel = placementLevel(byLevel);
     await createPath(userId, startLevel);
+  } else if (quiz.kind === "SECTION") {
+    const [unitId, section] = quiz.target.split(":");
+    if (ok) await saveSection(userId, unitId, section as UnitSection);
   } else if (quiz.kind === "UNIT") {
     await ensureProgress(userId, quiz.target);
     await LearnerPath.updateOne({ userId, "units.unitId": quiz.target }, { $max: { "units.$.bestPercent": percent } });
@@ -424,7 +503,7 @@ export async function submitQuiz(userId: string, quizId: string, answers: (numbe
                       content: q.content,
                       section: q.section,
                       chosen: answers[i] == null ? null : q.options[answers[i]],
-                      ...(ok ? { answer: q.options[q.correctIndex], explanation: q.explanation ?? undefined } : {}),
+                      ...(reveal ? { answer: q.options[q.correctIndex], explanation: q.explanation ?? undefined } : {}),
                     },
                   ]
           ),

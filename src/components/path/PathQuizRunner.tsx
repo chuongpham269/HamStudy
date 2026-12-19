@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OPTION_LETTERS } from "@/components/exams/labels";
+import { QuizParts } from "@/components/path/QuizParts";
 import type { QuizResult, QuizView } from "@/lib/path-store";
-import { SECTION_LABEL, type UnitSection } from "@/lib/path";
+import { CHECK_PASS_PERCENT, SECTION_LABEL, type UnitSection } from "@/lib/path";
 
-type Start = { kind: "PLACEMENT" } | { kind: "UNIT"; target: string } | { kind: "LEVEL"; target: string };
+type Start = { kind: "PLACEMENT" } | { kind: "SECTION"; target: string } | { kind: "UNIT"; target: string } | { kind: "LEVEL"; target: string };
 
 async function post<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -26,8 +27,8 @@ function speak(text: string) {
 }
 
 /**
- * Start, take and submit a path quiz (placement, unit test or level exam).
- * Questions are shown one at a time; grading happens on the server.
+ * Start, take and submit a path quiz. Placement questions are shown one at a
+ * time, the other quizzes part by part. Grading happens on the server.
  */
 export function PathQuizRunner({
   start,
@@ -97,10 +98,14 @@ export function PathQuizRunner({
           </p>
           <p className="mt-1 text-sm text-slate-700">
             {result.passed
-              ? start.kind === "UNIT"
-                ? "Bạn đã mở khóa bài tiếp theo."
-                : "Bạn đã qua phần trắc nghiệm của bài thi lên cấp."
-              : "Cần đạt từ 70%. Hãy xem lại các phần bên dưới rồi làm lại — câu hỏi sẽ được đổi."}
+              ? start.kind === "SECTION"
+                ? "Bạn đã hoàn thành phần này."
+                : start.kind === "UNIT"
+                  ? "Bạn đã mở khóa bài tiếp theo."
+                  : "Bạn đã qua phần trắc nghiệm của bài thi lên cấp."
+              : start.kind === "SECTION"
+                ? `Cần đúng từ ${CHECK_PASS_PERCENT}%. Xem giải thích bên dưới, học lại rồi thử lần nữa.`
+                : "Cần đạt từ 70%. Hãy xem lại các phần bên dưới rồi làm lại — câu hỏi sẽ được đổi."}
           </p>
         </div>
         {result.review.length > 0 && (
@@ -112,14 +117,14 @@ export function PathQuizRunner({
                   <p className="text-xs font-semibold text-slate-500">
                     {SECTION_LABEL[r.section as UnitSection] ?? r.section}
                   </p>
-                  <p className="mt-1 text-slate-800">{r.content}</p>
+                  <p className="mt-1 whitespace-pre-line text-slate-800">{r.content}</p>
                   <p className="mt-1 text-red-700">Bạn chọn: {r.chosen ?? "(bỏ trống)"}</p>
                   {r.answer && <p className="text-emerald-700">Đáp án: {r.answer}</p>}
                   {r.explanation && <p className="mt-1 text-slate-600">{r.explanation}</p>}
                 </li>
               ))}
             </ul>
-            {!result.passed && (
+            {!result.passed && start.kind !== "SECTION" && (
               <p className="mt-3 text-xs text-slate-500">Đáp án chỉ hiện khi bạn đã đạt, để lần làm lại vẫn có giá trị.</p>
             )}
           </div>
@@ -131,7 +136,7 @@ export function PathQuizRunner({
             disabled={busy}
             className="btn-primary"
           >
-            {busy ? "Đang tạo đề..." : "Làm lại (đề mới)"}
+            {busy ? "Đang tạo đề..." : start.kind === "SECTION" ? "Làm lại" : "Làm lại (đề mới)"}
           </button>
         )}
         {errorBox}
@@ -152,6 +157,21 @@ export function PathQuizRunner({
         </button>
         {errorBox}
       </div>
+    );
+  }
+
+  if (start.kind !== "PLACEMENT") {
+    return (
+      <>
+        <QuizParts
+          quiz={quiz}
+          answers={answers}
+          onAnswer={(i, option) => setAnswers((a) => a.map((v, k) => (k === i ? option : v)))}
+          onSubmit={submit}
+          busy={busy}
+        />
+        {errorBox}
+      </>
     );
   }
 

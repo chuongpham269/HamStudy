@@ -8,7 +8,7 @@ import { WordLookupProvider } from "@/components/dictionary/WordLookupProvider";
 import { Markdown } from "@/components/Markdown";
 import { PathQuizRunner } from "@/components/path/PathQuizRunner";
 import { TtsPlayer } from "@/components/path/TtsPlayer";
-import { SECTION_LABEL, type UnitSection } from "@/lib/path";
+import { CHECK_PASS_PERCENT, SECTION_LABEL, type UnitSection } from "@/lib/path";
 import type { UnitView } from "@/lib/path-store";
 
 const ICON: Record<UnitSection | "quiz", string> = { grammar: "📘", vocab: "🔤", listening: "🎧", reading: "📖", quiz: "📝" };
@@ -25,6 +25,11 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
 
   const allDone = required.every((s) => done.includes(s));
 
+  function goNext(finished: string[]) {
+    setTab(required.find((s) => !finished.includes(s)) ?? "quiz");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function markDone(section: UnitSection) {
     setBusy(true);
     setError("");
@@ -37,8 +42,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Không lưu được. Vui lòng thử lại.");
       const next = [...new Set([...done, section])];
       setDone(next);
-      setTab(required.find((s) => !next.includes(s)) ?? "quiz");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      goNext(next);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -46,19 +50,44 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
     }
   }
 
-  const doneButton = (section: UnitSection, label: string) =>
-    done.includes(section) ? (
-      <p className="mt-6 text-sm font-semibold text-emerald-700">✓ Đã học xong phần {SECTION_LABEL[section].toLowerCase()}</p>
-    ) : (
-      <button
-        type="button"
-        onClick={() => markDone(section)}
-        disabled={busy}
-        className="btn-success mt-6"
-      >
-        {busy ? "Đang lưu..." : label}
-      </button>
+  /** End of a section: its short check, or a plain button when there is nothing to ask. */
+  const finish = (section: UnitSection) => {
+    const isDone = done.includes(section);
+    const doneRow = isDone && (
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm font-semibold text-emerald-700">✓ Đã hoàn thành phần {SECTION_LABEL[section].toLowerCase()}</p>
+        <button type="button" onClick={() => goNext(done)} className="btn-primary ml-auto py-2">
+          {allDone ? "Đến đề vượt bài →" : "Học phần tiếp theo →"}
+        </button>
+      </div>
     );
+    if (!unit.checks.includes(section)) {
+      return (
+        doneRow || (
+          <button type="button" onClick={() => markDone(section)} disabled={busy} className="btn-success mt-6">
+            {busy ? "Đang lưu..." : "Tôi đã học xong phần này"}
+          </button>
+        )
+      );
+    }
+    return (
+      <div className="mt-8 border-t border-slate-200 pt-6">
+        <h3 className="font-bold text-slate-800">✏️ Kiểm tra nhanh: {SECTION_LABEL[section]}</h3>
+        <p className="mt-1 mb-4 text-sm text-slate-600">
+          Vài câu ngắn về phần vừa học, đúng từ {CHECK_PASS_PERCENT}% để hoàn thành. Bạn có thể kéo lên xem lại bài bất cứ lúc nào.
+        </p>
+        <PathQuizRunner
+          key={section}
+          start={{ kind: "SECTION", target: `${unit.id}:${section}` }}
+          startLabel={isDone ? "Làm lại để ôn" : "Làm kiểm tra nhanh"}
+          onDone={(r) => {
+            if (r.passed) setDone((d) => [...new Set([...d, section])]);
+          }}
+        />
+        {doneRow}
+      </div>
+    );
+  };
 
   const tabs: (UnitSection | "quiz")[] = [...required, "quiz"];
 
@@ -80,7 +109,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
               }`}
             >
               <span aria-hidden>{locked ? "🔒" : isDone ? "✅" : ICON[t]}</span>
-              {t === "quiz" ? "Kiểm tra" : SECTION_LABEL[t]}
+              {t === "quiz" ? "Đề vượt bài" : SECTION_LABEL[t]}
             </button>
           );
         })}
@@ -90,14 +119,14 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
         {tab === "grammar" && (
           <>
             <Markdown>{unit.grammar}</Markdown>
-            {doneButton("grammar", "Tôi đã hiểu phần ngữ pháp")}
+            {finish("grammar")}
           </>
         )}
 
         {tab === "vocab" && (
           <>
             <p className="text-sm text-slate-600">
-              Học {unit.vocab.length} từ dưới đây. Khi đánh dấu xong, các từ được thêm vào bộ thẻ <strong>Lộ trình {unit.level}</strong>{" "}
+              Học {unit.vocab.length} từ dưới đây. Khi qua phần kiểm tra nhanh, các từ được thêm vào bộ thẻ <strong>Lộ trình {unit.level}</strong>{" "}
               để ôn hằng ngày.
             </p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -110,7 +139,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
                 </li>
               ))}
             </ul>
-            {doneButton("vocab", "Tôi đã học hết từ vựng")}
+            {finish("vocab")}
           </>
         )}
 
@@ -147,7 +176,7 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
                 <Markdown>{unit.listening.credit}</Markdown>
               </div>
             )}
-            {doneButton("listening", "Tôi đã nghe xong")}
+            {finish("listening")}
           </>
         )}
 
@@ -167,37 +196,43 @@ export function UnitStudy({ unit, required }: { unit: UnitView; required: UnitSe
                 <Markdown>{unit.reading.credit}</Markdown>
               </div>
             )}
-            {doneButton("reading", "Tôi đã đọc xong")}
+            {finish("reading")}
           </>
         )}
 
         {tab === "quiz" &&
           (allDone ? (
             <>
-              <h2 className="font-bold text-slate-800">Bài kiểm tra cuối Unit</h2>
-              <p className="mt-1 mb-4 text-sm text-slate-600">
-                12 câu rút ngẫu nhiên từ ngữ pháp, từ vựng, nghe và đọc của Unit. Cần đạt từ 70% để mở bài tiếp theo.
-                {unit.bestPercent != null && ` Điểm cao nhất của bạn: ${unit.bestPercent}%.`}
-              </p>
+              <h2 className="font-bold text-slate-800">Đề kiểm tra vượt bài</h2>
               {unit.state === "passed" ? (
-                <div className="space-y-4">
-                  <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                <div className="mt-3 mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-200">
+                  {unit.bestPercent != null && <span className="text-3xl font-black text-emerald-700">{unit.bestPercent}%</span>}
+                  <p className="text-sm font-semibold text-emerald-800">
                     ✓ Bạn đã qua Unit này.
+                    {unit.bestPercent != null && <span className="block text-xs font-medium">Điểm cao nhất của bạn</span>}
                   </p>
                   {unit.next?.open && (
-                    <Link href={`/units/${unit.next.id}`} className="btn-primary">
+                    <Link href={`/units/${unit.next.id}`} className="btn-primary ml-auto py-2">
                       Sang Unit tiếp theo →
                     </Link>
                   )}
-                  <PathQuizRunner start={{ kind: "UNIT", target: unit.id }} startLabel="Làm lại để ôn" />
                 </div>
               ) : (
-                <PathQuizRunner start={{ kind: "UNIT", target: unit.id }} onDone={() => router.refresh()} />
+                <p className="mt-1 mb-4 text-sm text-slate-600">
+                  Cần đạt từ 70% để mở bài tiếp theo.
+                  {unit.bestPercent != null && ` Điểm cao nhất của bạn: ${unit.bestPercent}%.`}
+                </p>
               )}
+              {/* One runner for both states: passing refreshes the page and must not drop the result. */}
+              <PathQuizRunner
+                start={{ kind: "UNIT", target: unit.id }}
+                startLabel={unit.state === "passed" ? "Làm lại để ôn" : undefined}
+                onDone={() => router.refresh()}
+              />
             </>
           ) : (
             <p className="text-sm text-slate-600">
-              🔒 Hãy học xong các phần: {required.filter((s) => !done.includes(s)).map((s) => SECTION_LABEL[s]).join(", ")} để mở bài kiểm tra.
+              🔒 Hãy học xong các phần: {required.filter((s) => !done.includes(s)).map((s) => SECTION_LABEL[s]).join(", ")} để mở đề vượt bài.
             </p>
           ))}
 

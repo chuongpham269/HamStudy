@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawQuestions, levelExamOpen, passed, placementLevel, shuffleOptions, unitStates, type PathLevel, type UnitRef } from "./path";
+import { drawCheck, drawLevelTest, drawQuestions, drawUnitTest, groupQuestions, levelExamOpen, passed, placementLevel, shuffleOptions, unitStates, type PathLevel, type UnitRef } from "./path";
 
 const units: UnitRef[] = [
   { id: "a1-1", level: "A1", order: 1 },
@@ -68,5 +68,56 @@ describe("drawing questions", () => {
       const q = shuffleOptions(bank[0]);
       expect(q.options[q.correctIndex]).toBe("c");
     }
+  });
+});
+
+describe("unit checks and tests", () => {
+  const bank = (["grammar", "vocab", "listening", "reading"] as const).flatMap((section) =>
+    Array.from({ length: { grammar: 8, vocab: 5, listening: 7, reading: 7 }[section] }, (_, i) => ({
+      section,
+      content: `${section}${i}`,
+      options: ["a", "b", "c", "d"],
+      correctIndex: 1,
+    }))
+  );
+  const lines = ["Anna: The small village market opens every morning.", "Tom: Farmers bring fresh tomatoes and potatoes there."];
+  const material = {
+    vocab: Array.from({ length: 6 }, (_, i) => ({ term: `w${i}`, meaningVi: `n${i}` })),
+    transcript: lines,
+    paragraphs: lines,
+  };
+
+  it("never asks a check question again in the first unit test", () => {
+    const test = new Set(drawUnitTest(bank, false).map((q) => q.content));
+    expect(test.size).toBe(20);
+    for (const s of ["grammar", "listening", "reading"] as const) {
+      const check = drawCheck(bank, material, s);
+      expect(check).toHaveLength(3);
+      for (const q of check) expect(test.has(q.content)).toBe(false);
+    }
+  });
+
+  it("builds checks whose key is correct", () => {
+    for (let i = 0; i < 20; i++) {
+      const vocab = drawCheck(bank, material, "vocab");
+      expect(vocab).toHaveLength(5);
+      for (const q of vocab) expect(q.options[q.correctIndex].slice(1)).toBe(q.content.match(/[wn](\d)"/)![1]);
+      const gap = drawCheck(bank, material, "listening").find((q) => q.content.includes("_____"))!;
+      const sentence = gap.content.split("\n")[1].replace("_____", gap.options[gap.correctIndex]);
+      expect(lines.some((l) => l.endsWith(sentence))).toBe(true);
+      expect(new Set(gap.options).size).toBe(4);
+    }
+  });
+
+  it("splits a level exam into whole texts", () => {
+    const levelUnits = Array.from({ length: 6 }, (_, u) => ({
+      id: `u${u}`,
+      questions: bank.map((q) => ({ ...q, content: `${u}${q.content}` })),
+    }));
+    const exam = drawLevelTest(levelUnits);
+    expect(exam).toHaveLength(30);
+    const parts = groupQuestions(exam);
+    expect(parts.map((p) => p.section)).toEqual(["grammar", "vocab", "listening", "listening", "reading", "reading"]);
+    expect(parts.slice(2).every((p) => p.unitId && p.indexes.length === 5)).toBe(true);
   });
 });
