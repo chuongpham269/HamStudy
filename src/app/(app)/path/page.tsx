@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { LEVEL_THEME } from "@/components/path/level-theme";
-import { PASS_PERCENT, type PathLevel } from "@/lib/path";
+import { PASS_PERCENT, PATH_LEVELS, type PathLevel } from "@/lib/path";
 import { getPathOverview, type LevelExamStatus, type UnitCard } from "@/lib/path-store";
 
 export const instant = false;
@@ -97,11 +97,11 @@ function UnitTile({ unit, level }: { unit: UnitCard; level: PathLevel }) {
   );
 }
 
-function ExamTile({ level, exam, waived }: { level: PathLevel; exam: LevelExamStatus; waived: boolean }) {
+function ExamTile({ level, exam, placedAbove }: { level: PathLevel; exam: LevelExamStatus; placedAbove: boolean }) {
   const theme = LEVEL_THEME[level];
   const cls = exam.passed
     ? "bg-emerald-50 ring-1 ring-emerald-200"
-    : exam.open
+    : exam.ready
       ? `${theme.soft} ring-2 ${theme.ring} shadow-lift`
       : "bg-white/60 ring-1 ring-slate-200/70";
   return (
@@ -115,12 +115,19 @@ function ExamTile({ level, exam, waived }: { level: PathLevel; exam: LevelExamSt
           <p className="mt-1 font-bold text-slate-800">Trắc nghiệm + Viết + Nói</p>
           {exam.passed ? (
             <p className="mt-2 text-sm font-bold text-emerald-700">✓ Đã qua</p>
-          ) : exam.open ? (
+          ) : exam.ready ? (
             <Link href={`/path/level/${level}`} className="btn-primary mt-3 px-4 py-2 text-xs">
               Vào thi →
             </Link>
+          ) : exam.open ? (
+            <>
+              <p className="mt-1 text-xs text-slate-500">Chưa học hết vẫn thi được. Qua bài thi sẽ mở khóa mọi Unit đến hết cấp {level}.</p>
+              <Link href={`/path/level/${level}`} className="btn-secondary mt-3 px-4 py-2 text-xs">
+                Thi vượt cấp →
+              </Link>
+            </>
           ) : (
-            <p className="mt-2 text-xs text-slate-500">{waived ? "Đã miễn theo kiểm tra đầu vào" : "Mở khi qua hết các Unit của cấp"}</p>
+            <p className="mt-2 text-xs text-slate-500">{placedAbove ? "Đã miễn theo kiểm tra đầu vào" : "Đã miễn nhờ qua bài thi cấp cao hơn"}</p>
           )}
         </div>
       </div>
@@ -136,7 +143,7 @@ async function PathContent() {
 
   const all = path.levels.flatMap((l) => l.units);
   const current = all.find((u) => u.state === "open");
-  const pendingExam = path.levels.find((l) => l.exam.open);
+  const pendingExam = path.levels.find((l) => l.exam.ready);
   const finished = all.filter((u) => u.state === "passed" || u.state === "review").length;
 
   return (
@@ -175,7 +182,7 @@ async function PathContent() {
       {path.levels.map(({ level, units, exam }) => {
         const theme = LEVEL_THEME[level];
         const passedCount = units.filter((u) => u.state === "passed" || u.state === "review").length;
-        const waived = units.length > 0 && units.every((u) => u.state === "review");
+        const placedAbove = PATH_LEVELS.indexOf(level) < PATH_LEVELS.indexOf(path.startLevel);
         return (
           <section key={level} className="mt-9" aria-labelledby={`level-${level}`}>
             <div className="flex flex-wrap items-center gap-3">
@@ -198,7 +205,7 @@ async function PathContent() {
               {units.map((u) => (
                 <UnitTile key={u.id} unit={u} level={level} />
               ))}
-              <ExamTile level={level} exam={exam} waived={waived} />
+              <ExamTile level={level} exam={exam} placedAbove={placedAbove} />
             </div>
           </section>
         );

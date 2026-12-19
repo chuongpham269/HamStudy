@@ -97,7 +97,7 @@ export default async function LevelExamPage({ params }: PageProps<"/path/level/[
       <BackLink href="/path">Lộ trình</BackLink>
       <h1 className="mt-4 text-2xl font-black text-slate-800 sm:text-3xl">Bài thi lên cấp {level}</h1>
       <p className="mt-1 mb-5 text-sm text-slate-600">
-        Qua đủ cả 3 phần để mở cấp tiếp theo. Mỗi phần làm lại được nhiều lần; phần trắc nghiệm đổi đề mỗi lần.
+        Qua đủ cả 3 phần để mở khóa mọi Unit đến hết cấp {level} và bài đầu của cấp tiếp theo. Mỗi phần làm lại được nhiều lần; phần trắc nghiệm đổi đề mỗi lần.
       </p>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-200" />}>
         <LevelContent level={level} />

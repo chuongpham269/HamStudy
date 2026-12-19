@@ -62,17 +62,20 @@ export type PathProgress = {
 
 const rank = (l: PathLevel) => PATH_LEVELS.indexOf(l);
 
+/** Levels up to the returned rank are done: an exam pass also covers every lower level. */
+const clearedRank = (p: PathProgress) => Math.max(rank(p.startLevel) - 1, ...[...p.passedLevels].map(rank));
+
 /**
- * State of every unit. Levels below the placement level are waived ("review":
- * open but not required). From the start level on, units open one at a time and
- * a level opens only once the previous level's exam is passed.
+ * State of every unit. Levels below the placement level, and levels up to the
+ * highest passed exam, are waived ("review": open but not required). After
+ * them units open one at a time, starting with the next level's first unit.
  */
 export function unitStates(units: UnitRef[], p: PathProgress): Map<string, UnitState> {
   const states = new Map<string, UnitState>();
   let blocked = false;
   for (const level of PATH_LEVELS) {
     const inLevel = units.filter((u) => u.level === level).sort((a, b) => a.order - b.order);
-    const waived = rank(level) < rank(p.startLevel);
+    const waived = rank(level) <= clearedRank(p);
     for (const u of inLevel) {
       if (p.passedUnits.has(u.id)) states.set(u.id, "passed");
       else if (waived) states.set(u.id, "review");
@@ -83,19 +86,20 @@ export function unitStates(units: UnitRef[], p: PathProgress): Map<string, UnitS
       }
     }
     // A level with units must have its exam passed before the next one opens.
-    if (!waived && inLevel.length && !p.passedLevels.has(level)) blocked = true;
+    if (!waived && inLevel.length) blocked = true;
   }
   return states;
 }
 
-/** The level exam opens once every unit of a non-waived level is passed. */
+/** The exam of every level not done yet is open, so learners can skip ahead. */
 export function levelExamOpen(level: PathLevel, units: UnitRef[], p: PathProgress) {
-  if (rank(level) < rank(p.startLevel) || p.passedLevels.has(level)) return false;
-  const inLevel = units.filter((u) => u.level === level);
-  if (!inLevel.length || !inLevel.every((u) => p.passedUnits.has(u.id))) return false;
-  return PATH_LEVELS.slice(rank(p.startLevel), rank(level)).every(
-    (l) => !units.some((u) => u.level === l) || p.passedLevels.has(l)
-  );
+  return rank(level) > clearedRank(p) && units.some((u) => u.level === level);
+}
+
+/** The learner has passed every unit of their current level: its exam is the next step. */
+export function levelExamReady(level: PathLevel, units: UnitRef[], p: PathProgress) {
+  const current = PATH_LEVELS.find((l) => levelExamOpen(l, units, p));
+  return level === current && units.filter((u) => u.level === level).every((u) => p.passedUnits.has(u.id));
 }
 
 // ---------- quizzes ----------

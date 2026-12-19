@@ -11,6 +11,7 @@ import {
   drawUnitTest,
   groupQuestions,
   levelExamOpen,
+  levelExamReady,
   PATH_LEVELS,
   passed,
   percentOf,
@@ -47,6 +48,8 @@ export type UnitCard = UnitRef & { title: string; description: string; state: Un
 
 export type LevelExamStatus = {
   open: boolean;
+  /** Every unit of the learner's current level is passed. */
+  ready: boolean;
   passed: boolean;
   quizPassed: boolean;
   minScore: number;
@@ -128,6 +131,7 @@ async function levelStatus(userId: string, level: PathLevel, units: LoadedUnit[]
 
   return {
     open: open && !isPassed,
+    ready: !isPassed && levelExamReady(level, units, progress),
     passed: isPassed,
     quizPassed: !!record?.quizPassedAt,
     minScore,
@@ -141,8 +145,14 @@ async function snapshot(userId: string) {
   const units = await loadUnits();
   let doc = await loadPath(userId);
   if (!doc) return null;
-  const pending = PATH_LEVELS.find((l) => levelExamOpen(l, units, progressOf(doc!)));
-  if (pending && (await levelStatus(userId, pending, units, doc)).passed) doc = (await loadPath(userId))!;
+  // Only exams whose quiz is passed can have become complete.
+  const progress = progressOf(doc);
+  const pending = doc.levels
+    .filter((l) => l.quizPassedAt && levelExamOpen(l.level as PathLevel, units, progress))
+    .map((l) => l.level as PathLevel);
+  for (const level of pending) {
+    if ((await levelStatus(userId, level, units, doc)).passed) doc = (await loadPath(userId))!;
+  }
   return { units, doc, states: unitStates(units, progressOf(doc)) };
 }
 

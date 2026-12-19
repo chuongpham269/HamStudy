@@ -24,7 +24,7 @@ async function UnitContent({ id }: { id: string }) {
       <ActivityPing kind="GRAMMAR" />
       <p className="mt-4 text-xs font-bold text-slate-400">
         Cấp {unit.level} · Unit {unit.order}
-        {unit.state === "review" && " · Ôn tập (đã miễn theo kiểm tra đầu vào)"}
+        {unit.state === "review" && " · Ôn tập (không bắt buộc)"}
       </p>
       <h1 className="mt-1 text-2xl font-black text-slate-800 sm:text-3xl">{unit.title}</h1>
       {unit.description && <p className="mt-1 text-sm text-slate-600">{unit.description}</p>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawCheck, drawLevelTest, drawQuestions, drawUnitTest, groupQuestions, levelExamOpen, passed, placementLevel, shuffleOptions, unitStates, type PathLevel, type UnitRef } from "./path";
+import { drawCheck, drawLevelTest, drawQuestions, drawUnitTest, groupQuestions, levelExamOpen, levelExamReady, passed, placementLevel, shuffleOptions, unitStates, type PathLevel, type UnitRef } from "./path";
 
 const units: UnitRef[] = [
   { id: "a1-1", level: "A1", order: 1 },
@@ -23,17 +23,31 @@ describe("unitStates", () => {
     expect(unitStates(units, progress("A1", ["a1-1", "a1-2"], ["A1"])).get("a2-1")).toBe("open");
   });
 
+  it("unlocks every unit up to a passed exam and the next level's first unit", () => {
+    const more: UnitRef[] = [...units, { id: "a2-2", level: "A2", order: 2 }, { id: "b1-1", level: "B1", order: 1 }, { id: "b1-2", level: "B1", order: 2 }];
+    // A1 exam taken early, then the A2 exam without ever passing the A1 one.
+    expect([...unitStates(more, progress("A1", ["a1-1"], ["A1"])).values()]).toEqual(["passed", "review", "open", "locked", "locked", "locked"]);
+    expect([...unitStates(more, progress("A1", ["a1-1"], ["A2"])).values()]).toEqual(["passed", "review", "review", "review", "open", "locked"]);
+  });
+
   it("waives levels below the placement level", () => {
     expect([...unitStates(units, progress("A2")).values()]).toEqual(["review", "review", "open"]);
   });
 });
 
 describe("levelExamOpen", () => {
-  it("needs every unit of the level", () => {
-    expect(levelExamOpen("A1", units, progress("A1", ["a1-1"]))).toBe(false);
-    expect(levelExamOpen("A1", units, progress("A1", ["a1-1", "a1-2"]))).toBe(true);
+  it("is open for every level not done yet", () => {
+    expect(levelExamOpen("A1", units, progress("A1"))).toBe(true);
+    expect(levelExamOpen("A2", units, progress("A1"))).toBe(true);
     expect(levelExamOpen("A1", units, progress("A2"))).toBe(false);
-    expect(levelExamOpen("A2", units, progress("A1", ["a2-1"]))).toBe(false);
+    expect(levelExamOpen("A1", units, progress("A1", [], ["A2"]))).toBe(false);
+    expect(levelExamOpen("B1", units, progress("A1"))).toBe(false); // no units
+  });
+
+  it("is the next step once the current level's units are passed", () => {
+    expect(levelExamReady("A1", units, progress("A1", ["a1-1"]))).toBe(false);
+    expect(levelExamReady("A1", units, progress("A1", ["a1-1", "a1-2"]))).toBe(true);
+    expect(levelExamReady("A2", units, progress("A1", ["a2-1"]))).toBe(false);
   });
 });
 
